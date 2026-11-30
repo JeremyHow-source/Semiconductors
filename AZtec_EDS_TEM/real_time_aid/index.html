@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AZtec EDS (TEM) Real-Time Engineering Console Aid</title>
+<style>
+  :root {
+    --bg: #0b111b;
+    --panel: #131c2b;
+    --panel-alt: #182336;
+    --border: #263650;
+    --text: #e6eef8;
+    --muted: #93a7c4;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Liberation Sans", "DejaVu Sans", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #0f1b2e 0%, #16263f 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    letter-spacing: 0.2px;
+  }
+  header .sub {
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .badge.green { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.4); color: var(--green); }
+  .badge.amber { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: var(--amber); }
+
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 24px;
+    background: #0e1624;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  nav.tabs button {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 15px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  nav.tabs button:hover { color: var(--text); border-color: var(--accent); }
+  nav.tabs button.active {
+    background: rgba(56, 189, 248, 0.18);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  main { max-width: 1320px; margin: 0 auto; padding: 20px 24px 48px; }
+  section.tab-panel { display: none; }
+  section.tab-panel.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .card h2, .card h3 { margin-top: 0; margin-bottom: 10px; font-size: 1.05rem; color: #fff; }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+
+  /* Triage buttons */
+  .symptom-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .symptom-btn {
+    text-align: left;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    transition: all 0.15s;
+  }
+  .symptom-btn:hover, .symptom-btn.selected {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.14);
+  }
+  .symptom-btn .tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    color: var(--amber);
+  }
+  .triage-detail {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 860px) { .triage-detail { grid-template-columns: 1fr; } }
+  .triage-detail img {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+  }
+  .action-box {
+    background: rgba(34, 197, 94, 0.1);
+    border-left: 4px solid var(--green);
+    padding: 12px 14px;
+    border-radius: 6px;
+    margin: 10px 0;
+  }
+  .warn-box {
+    background: rgba(239, 68, 68, 0.12);
+    border-left: 4px solid var(--red);
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin: 10px 0;
+    font-size: 0.9rem;
+  }
+
+  /* Video player */
+  .video-layout {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .video-layout { grid-template-columns: 1fr; } }
+  video {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #000;
+  }
+  .chapter-list { display: flex; flex-direction: column; gap: 8px; max-height: 540px; overflow-y: auto; }
+  .chapter-btn {
+    text-align: left;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.86rem;
+  }
+  .chapter-btn:hover, .chapter-btn.active {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.16);
+  }
+  .chapter-btn small { display: block; color: var(--muted); margin-top: 2px; }
+
+  /* Calculators */
+  label.field { display: block; margin-bottom: 12px; font-size: 0.88rem; color: var(--muted); }
+  select, input[type="number"], input[type="range"] {
+    width: 100%;
+    margin-top: 5px;
+    background: #0b111b;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.95rem;
+  }
+  .result-pill {
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    margin-top: 10px;
+    font-size: 0.92rem;
+  }
+
+  /* Checklist */
+  .chk-group { margin-bottom: 16px; }
+  .chk-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--panel-alt);
+    margin-bottom: 7px;
+    cursor: pointer;
+  }
+  .chk-item input { margin-top: 4px; transform: scale(1.2); }
+  .chk-item.done { opacity: 0.6; text-decoration: line-through; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+  th { background: var(--panel-alt); color: var(--accent); }
+  code {
+    background: rgba(56, 189, 248, 0.12);
+    color: #bae6fd;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-size: 0.86em;
+  }
+  .btn-small {
+    display: inline-block;
+    margin-top: 8px;
+    background: rgba(56, 189, 248, 0.18);
+    color: #fff;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1><span class="badge amber" style="vertical-align:middle; margin-right:8px;">WIP &bull; DRAFT</span>AZtec EDS (TEM) Real-Time Engineering Console Aid</h1>
+    <div class="sub">Work in progress (slated for further review &amp; refinement) &mdash; live decision triage, parameter advisors, session checklist &amp; narrated micro-videos grounded in Oxford Instruments AZtec EDS (TEM) User Guide</div>
+  </div>
+  <div class="badge-row">
+    <span class="badge green">100% Offline Ready</span>
+    <span class="badge">Tilt: 20–30°</span>
+    <span class="badge amber">Auto Stop: 300k cts</span>
+    <span class="badge">Quant Cutoff: 3σ (99.7%)</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="active" data-tab="triage">1. Live Symptom Triage</button>
+  <button data-tab="video">2. Narrated Video Walkthrough</button>
+  <button data-tab="calc">3. Parameter &amp; MiniQuant Advisor</button>
+  <button data-tab="checklist">4. Pre-Flight Checklist</button>
+  <button data-tab="ref">5. Heuristics &amp; Equations</button>
+</nav>
+
+<main>
+  <!-- TAB 1: LIVE SYMPTOM TRIAGE -->
+  <section id="triage" class="tab-panel active">
+    <div class="card">
+      <h2>What is happening at the TEM / AZtec console right now?</h2>
+      <p class="muted">Click any live symptom below for immediate root cause, exact AZtec click-path, reference figure, and targeted micro-video.</p>
+      <div class="symptom-grid" id="symptomGrid"></div>
+      <div class="triage-detail" id="triageDetail"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: NARRATED VIDEO WALKTHROUGH -->
+  <section id="video" class="tab-panel">
+    <div class="card">
+      <h2>Narrated Engineering Walkthrough &amp; Micro-Videos (1080p HD)</h2>
+      <p class="muted">Play the complete briefing or click any focused ~25s chapter clip for real-time guidance during acquisition.</p>
+      <div class="video-layout">
+        <div>
+          <video id="mainVideo" controls preload="metadata" src="videos/AZtec_EDS_TEM_Realtime_Walkthrough.mp4"></video>
+          <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong id="videoTitle">Full Walkthrough: Complete AZtec EDS (TEM) Real-Time Workflow</strong>
+            <button class="btn-small" onclick="loadVideo('videos/AZtec_EDS_TEM_Realtime_Walkthrough.mp4', 'Full Walkthrough: Complete AZtec EDS (TEM) Real-Time Workflow', null)">Play Full Video</button>
+          </div>
+          <p class="muted" id="videoCaption" style="margin-top:6px;">Covers pre-flight hardware/tilt, AZtecLive navigation, Process Time &amp; sum peaks, AutoLock drift, Confirm Elements &amp; MiniQuant, Cliff-Lorimer &amp; Mass-Thickness, QuantMap &amp; AutoPhaseMap, and Optimization.</p>
+        </div>
+        <div class="chapter-list" id="chapterList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PARAMETER & MINIQUANT ADVISOR -->
+  <section id="calc" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Energy Range &times; Channels Calculator (Sec 7.1.1)</h2>
+        <label class="field">Energy Range (keV)
+          <select id="energyRange" onchange="updateEvCalc()">
+            <option value="10">0 – 10 keV (≤ 10 kV or low-energy detail)</option>
+            <option value="20" selected>0 – 20 keV (Standard TEM/STEM)</option>
+            <option value="40">0 – 40 keV (Heavy high-energy K-lines)</option>
+          </select>
+        </label>
+        <label class="field">Number of Channels
+          <select id="numChannels" onchange="updateEvCalc()">
+            <option value="1024">1024 (1K)</option>
+            <option value="2048">2048 (2K)</option>
+            <option value="4096" selected>4096 (4K)</option>
+          </select>
+        </label>
+        <div class="result-pill" id="evResult"></div>
+        <hr style="border-color:var(--border); margin:16px 0;">
+        <h3>Process Time Trade-Off Selector (1 – 6)</h3>
+        <label class="field">Process Time: <strong id="ptVal">4</strong>
+          <input type="range" id="ptSlider" min="1" max="6" value="4" oninput="updatePtCalc()">
+        </label>
+        <div class="result-pill" id="ptResult"></div>
+      </div>
+
+      <div class="card">
+        <h2>MiniQuant Live Significance Advisor (Sec 7.1.3)</h2>
+        <p class="muted">Enter live <code>wt%</code> and <code>&sigma;</code> (wt% sigma) from AZtec MiniQuant to decide immediately whether to extend acquisition or stop.</p>
+        <label class="field">Measured Concentration (wt%)
+          <input type="number" id="mqWt" value="0.20" step="0.01" min="0" oninput="updateMqCalc()">
+        </label>
+        <label class="field">Statistical Error &sigma; (wt% sigma)
+          <input type="number" id="mqSig" value="0.12" step="0.01" min="0.001" oninput="updateMqCalc()">
+        </label>
+        <label class="field">Element Symbol Color in MiniQuant
+          <select id="mqRed" onchange="updateMqCalc()">
+            <option value="normal">Normal (Peak Area ≥ 10σ)</option>
+            <option value="red" selected>RED (Peak Area &lt; 10σ warning)</option>
+          </select>
+        </label>
+        <div class="result-pill" id="mqResult"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: PRE-FLIGHT CHECKLIST -->
+  <section id="checklist" class="tab-panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0;">Session Pre-Flight &amp; Live Verification Checklist</h2>
+        <button class="btn-small" onclick="resetChecklist()">Reset Session Checklist</button>
+      </div>
+      <p class="muted">Progress is saved locally in your browser so you can track each TEM specimen/site.</p>
+      <div id="checklistContainer"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: HEURISTICS & EQUATIONS -->
+  <section id="ref" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Core Quantitative &amp; Calibration Rules</h2>
+        <ul>
+          <li><strong>Cliff-Lorimer Thin-Film Ratio:</strong> <code>C_A / C_B = K_AB &middot; (I_A / I_B)</code> (Sec 16.2).</li>
+          <li><strong>Line Markers Color Code:</strong> <span style="color:#f87171;font-weight:700;">K = Red</span>, <span style="color:#4ade80;font-weight:700;">L = Green</span>, <span style="color:#c084fc;font-weight:700;">M = Purple</span> (Sec 7.2.2).</li>
+          <li><strong>Energy Calibration:</strong> Permitted elements <code>K–Zn</code>; prefer pure <code>Co</code>, <code>Ni</code>, or <code>Cu</code> with <strong>no peak within 100 eV</strong> (compounds shift up to 2 eV). Covers all Process Times, Ranges, and Channels automatically (Sec 7.1.1, 16.1.1).</li>
+          <li><strong>Threshold Quant Results:</strong> Default <code>3σ</code> (99.7% confidence) zeroes insignificant trace/negative values (Sec 14.1.1).</li>
+          <li><strong>Grid/Coating Peaks:</strong> Add Cu grid or carbon/oxide coating to <code>Strip Element Peaks</code> / <code>Deconvolve Elements</code> so they are stripped without being quantified (Sec 7.3.1, 14.1.1).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Mass-Thickness (Si₃N₄ P/N 51-1606-058) Hard Rules</h2>
+        <ul>
+          <li>Thin film on top facing beam; low-background Be holder; tilt <strong>&ge; 7°</strong> (Sec 9.1).</li>
+          <li><strong>Beam Measurement:</strong> Element = <code>Si</code>, <code>600k counts</code>, verify <strong>no spurious Al peak</strong>, repeat for <strong>&le; 2% fluctuation</strong>.</li>
+          <li>Check <strong>600 &times; 600 &mu;m</strong> X/Y grid around center for holder shadowing.</li>
+          <li>Ratio Standard <strong>must</strong> be <code>Si K</code>. <strong>Cannot</strong> combine with Oxide by Stoichiometry.</li>
+          <li>For inhomogeneous/layered specimens: check <code>Disable Absorption Correction</code> and use areal density (<code>&mu;g/cm²</code>).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>QuantMap &amp; AutoPhaseMap Tuning Matrix</h2>
+        <table>
+          <thead><tr><th>Control</th><th>Low / Off</th><th>High / On</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Map Mode</strong></td><td>Standard (Red) / TruMap (Yellow) — lost on switch</td><td><strong>QuantMap (Green)</strong> — deconvolves overlaps, persists; press <strong>Reprocess</strong> after edits</td></tr>
+            <tr><td><strong>Discrete Color</strong></td><td>Auto Brightness (each map 12 colors independently)</td><td><strong>Normalize Brightness</strong> (shared concentration bands across maps)</td></tr>
+            <tr><td><strong>Boundary Tolerance</strong></td><td>Pure phase spectra; mixed boundary pixels = black</td><td>All pixels forced to best-fit phase; slight neighbor bleed</td></tr>
+            <tr><td><strong>Grouping Level</strong></td><td>More phases (reveals small/trace compounds)</td><td>Fewer merged phases (lower first, then manual <code>Merge Into...</code>)</td></tr>
+            <tr><td><strong>Normalize</strong></td><td><strong>Default OFF</strong> (maximum phase selectivity)</td><td><strong>ON only</strong> for wide-FOV efficiency, beam drift, LAM, or variable thickness</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Classic Sum Peak Traps (Sec 1.2.3 &amp; 16.3)</h2>
+        <table>
+          <thead><tr><th>True Major Peaks</th><th>Phantom Sum Energy</th><th>Common Mis-ID</th></tr></thead>
+          <tbody>
+            <tr><td><code>Al K + Al K</code></td><td><code>2.97 keV</code></td><td><strong>Ag</strong> (or <strong>Ar K&alpha;</strong>)</td></tr>
+            <tr><td><code>O K + Al K</code></td><td><code>2.01 keV</code></td><td><strong>P</strong></td></tr>
+            <tr><td><code>Fe K&alpha; + Fe K&alpha;</code></td><td><code>~12.8 keV</code></td><td>Spurious high-E trace</td></tr>
+          </tbody>
+        </table>
+        <div class="action-box"><strong>Experimental Proof Test:</strong> Re-acquire at a lower beam current / count rate. A true sum peak shrinks or vanishes disproportionately.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const SYMPTOMS = [
+  {
+    id: "start_disabled",
+    tag: "Hardware",
+    title: "Start button disabled / Detector retracts",
+    cause: "SDD is not cooled (Standby/Cooling), not Fully In, or Low-Mag / Flux Protection auto-retracted the detector.",
+    actions: [
+      "Open Status Bar → EDS Detector Control → Thermal Control → click Operate and wait until status = Cold (right LED solid).",
+      "Check Insertion tab → click In until Status = Fully In and Activity = Stopped.",
+      "If Flux or Low-Mag Protection tripped: exit low-mag mode or lower TEM beam current before re-inserting."
+    ],
+    warn: "Custom Flux Protection thresholds revert to engineer defaults when AZtec closes and restore on reopen (Sec 2.4.3).",
+    img: "../images/tem_guide/fig_p021_02.png",
+    imgCap: "EDS Detector Position Controls and Status Indicators (Sec 2.4.1)",
+    video: "videos/chapters/01_preflight_hardware.mp4",
+    videoTitle: "Ch 1: Pre-Flight Hardware, Tilt & Detector Safety"
+  },
+  {
+    id: "cu_shadow",
+    tag: "Geometry",
+    title: "High Cu background or weak X-ray counts",
+    cause: "FIB lift-out Cu pillar or TEM holder is shadowing the detector line of sight (Config B or C).",
+    actions: [
+      "Rotate/mount specimen in Config A orientation with clear line of sight toward the EDS detector (Sec 2.2).",
+      "Tilt holder 20–30° toward the detector (≥ 7° minimum for Si₃N₄ mass-thickness).",
+      "In Quant Settings → Strip Element Peaks (or Deconvolve Elements), add Cu to strip grid fluorescence without quantifying it."
+    ],
+    warn: "Never quantify grid Cu as sample chemistry—always strip it so overlap deconvolution stays accurate.",
+    img: "../images/tem_guide/fig_p019_01.png",
+    imgCap: "FIB Lift-out Orientation Relative to EDS Detector: Config A Optimal (Sec 2.2)",
+    video: "videos/chapters/01_preflight_hardware.mp4",
+    videoTitle: "Ch 1: Pre-Flight Hardware, Tilt & Detector Safety"
+  },
+  {
+    id: "sum_peak",
+    tag: "Artifacts",
+    title: "Unexpected P (2.01 keV), Ag (2.97 keV), or 12.8 keV peak",
+    cause: "Pulse Pile-Up (Sum Peaks) at high count rate: O+Al = 2.01 keV (fake P), Al+Al = 2.97 keV (fake Ag/Ar), Fe+Fe = 12.8 keV.",
+    actions: [
+      "In Confirm Elements → Settings, check 'Show Without Pulse Pile-Up Correction' to expose removed sum peaks.",
+      "Confirm 'Pulse Pile-Up Correction' is enabled in Acquire Spectra Settings.",
+      "Verify experimentally: lower beam current / count rate and re-acquire—a sum peak disappears disproportionately."
+    ],
+    warn: "Sum peak correction assumes constant count rate per energy; it is less accurate on heterogeneous SmartMap reconstructions (Sec 7.1.1).",
+    img: "../images/tem_guide/fig_p065_02.png",
+    imgCap: "Overlay Showing Removed Sum Peaks in Al2O3 Spectrum (Sec 7.2.2)",
+    video: "videos/chapters/03_process_time_pileup.mp4",
+    videoTitle: "Ch 3: Process Time, Ballistic Deficit & Sum Peaks"
+  },
+  {
+    id: "rate_drop",
+    tag: "Throughput",
+    title: "Output count rate drops or peaks have low-E tails",
+    cause: "Pulse processor saturation (input rate past curve knee) or ballistic deficit from Process Time too short.",
+    actions: [
+      "Watch Acquisition Rate (Output), not Input Count Rate—reduce TEM spot size / beam current to sit on the optimal knee.",
+      "For quantitative accuracy, overlaps, or low-E tailing: increase Process Time toward 4–6.",
+      "For fast qualitative mapping: shorten Process Time (1–2) while monitoring sum peaks."
+    ],
+    warn: "Changing Process Time, Energy Range, or Channels does NOT require re-running Energy Calibration (Sec 7.1.1).",
+    img: "../images/tem_guide/fig_p012_01.png",
+    imgCap: "Throughput and Resolution Curves vs. Process Time (Sec 1.2.2)",
+    video: "videos/chapters/03_process_time_pileup.mp4",
+    videoTitle: "Ch 3: Process Time, Ballistic Deficit & Sum Peaks"
+  },
+  {
+    id: "drift_red",
+    tag: "Drift",
+    title: "AutoLock History shifts RIGHT or Drift Extent Yellow/Red",
+    cause: "Specimen drift exceeds tracking cadence or acquisition box is approaching the FOV edge.",
+    actions: [
+      "Check AutoLock History histogram: right-shifted peak means STOP acquisition and fix thermal/charging drift first.",
+      "Switch AutoLock to Custom → Extended Field Mode (enable Maintain Object Size) and raise Maximum Drift %.",
+      "Shorten Measurement Interval (5 s – 30 min), enable Frame-by-Frame for fast maps, or Predictive Drift if AutoLock Progress yellow trace is smooth & unidirectional."
+    ],
+    warn: "AutoLock cannot be configured on a Site that already contains data or >1 image set—create a new Site! AutoLock stays ON across Sites/restarts until turned Off (Sec 6.1).",
+    img: "../images/tem_guide/fig_p052_02.png",
+    imgCap: "AutoLock History Histogram: Left = Stable, Right = Unstable Drift (Sec 6.2.2)",
+    video: "videos/chapters/04_autolock_drift.mp4",
+    videoTitle: "Ch 4: AutoLock Drift Correction & Live Mini Views"
+  },
+  {
+    id: "miniquant_red",
+    tag: "Verification",
+    title: "Element symbol is RED in MiniQuant or fit looks off",
+    cause: "Peak area is < 10σ (low statistical confidence) or an overlapped/trace element is mis-labeled by AutoID.",
+    actions: [
+      "Start with largest peak → click '?' (Show Possible Elements) → double-click peak to inspect candidates.",
+      "Enable Show Markers (K=Red, L=Green, M=Purple) and Show Fitted Spectrum (FLS) to spot residual gaps.",
+      "Compare wt% vs σ: if wt% > σ (e.g., 0.2 ± 0.12), extend acquisition; if wt% < σ (e.g., 0.2 ± 0.4), stop (at/below DL)."
+    ],
+    warn: "MiniQuant and Calculate Composition share identical quant settings—changing one immediately updates the other (Sec 7.1.3).",
+    img: "../images/tem_guide/fig_p063_01.png",
+    imgCap: "Show Possible Elements Stacked Candidate View (Sec 7.2.1)",
+    video: "videos/chapters/05_confirm_miniquant.mp4",
+    videoTitle: "Ch 5: Confirm Elements & MiniQuant Significance"
+  },
+  {
+    id: "quantmap_stale",
+    tag: "Mapping",
+    title: "QuantMap looks wrong or colors don't match across maps",
+    cause: "QuantMap wasn't reprocessed after changing binning/elements, or Auto Brightness is scaling each map independently.",
+    actions: [
+      "Press Reprocess (or Apply and Save in QuantMap Settings) whenever you edit Element List, Pixel Binning, or QuantMap Settings.",
+      "Click Discrete Color + Normalize Brightness so identical color bands represent identical concentration ranges across all maps.",
+      "Use QuantMap (green icon) for overlapping peaks—switching from Standard (red) or TruMap (yellow) discards those maps."
+    ],
+    warn: "Turning Pulse Sum Peak Correction ON in QuantMap/QuantLine applies ONLY to QuantMap/QuantLine, nowhere else (Sec 14.1.1).",
+    img: "../images/tem_guide/fig_p104_03.png",
+    imgCap: "Discrete Color Scale & Normalization Controls (Sec 14.1.1)",
+    video: "videos/chapters/07_quantmap_phases.mp4",
+    videoTitle: "Ch 7: QuantMap, Discrete Color & AutoPhaseMap"
+  },
+  {
+    id: "phase_merged",
+    tag: "Phase Analysis",
+    title: "AutoPhaseMap merged distinct phases or split uniform regions",
+    cause: "Grouping Level too high, Boundary Tolerance misaligned, or variable sample thickness/FOV intensity without Normalize.",
+    actions: [
+      "Wait until map acquisition finishes and elements are confirmed before clicking Find Phases.",
+      "If real phases merged: lower Grouping Level until all expected phases separate, then right-click → Merge Into... on duplicates.",
+      "For pure phase spectra (black mixed edges): use Low Boundary Tolerance. Turn Normalize ON ONLY if thickness, beam current, or wide-FOV collection varies."
+    ],
+    warn: "Enabling Normalize reduces phase selectivity—leave OFF by default unless thickness/intensity gradients split identical phases (Sec 14.3.5).",
+    img: "../images/tem_guide/fig_p113_03.png",
+    imgCap: "Grouping Level & Normalize Phase Map Comparison (Sec 14.3.5)",
+    video: "videos/chapters/07_quantmap_phases.mp4",
+    videoTitle: "Ch 7: QuantMap, Discrete Color & AutoPhaseMap"
+  },
+  {
+    id: "mass_thick",
+    tag: "Mass-Thickness",
+    title: "Setting up Mass-Thickness / Absorption Correction",
+    cause: "Requires Si₃N₄ reference standard (P/N 51-1606-058) Beam Measurement and strict Ratio Standard rules.",
+    actions: [
+      "Load Si₃N₄ standard film-up in Be holder, tilt ≥ 7°, verify ~2 kcps @ Process Time 6 with NO spurious Al peak.",
+      "Optimize → Calibrate → Beam Measurement (Si, 600k counts); repeat for ≤ 2% fluctuation; check 600×600 µm for shadowing.",
+      "Keep Ratio Standard = Si K. For inhomogeneous/layered specimens, check Disable Absorption Correction and report µg/cm²."
+    ],
+    warn: "Mass-Thickness mode CANNOT combine with Oxide by Stoichiometry—use conventional Cliff-Lorimer with measured thickness instead (Sec 9.1).",
+    img: "../images/tem_guide/fig_p074_01.png",
+    imgCap: "Si3N4 Mass-Thickness Reference Standard Label (Sec 9)",
+    video: "videos/chapters/06_quant_mass_thickness.mp4",
+    videoTitle: "Ch 6: Cliff-Lorimer Quant & Mass-Thickness"
+  }
+];
+
+const CHAPTERS = [
+  { file: "videos/AZtec_EDS_TEM_Realtime_Walkthrough.mp4", title: "Full Walkthrough (All 8 Chapters)", desc: "Complete end-to-end narrated console guide" },
+  { file: "videos/chapters/01_preflight_hardware.mp4", title: "Ch 1: Pre-Flight Hardware, Tilt & Detector", desc: "Config A line-of-sight, 20–30° tilt, Cold/Fully In, Protection" },
+  { file: "videos/chapters/02_navigation_azteclive.mp4", title: "Ch 2: UI Layout, Guided vs Custom & AZtecLive", desc: "Real-time EDS while moving stage, Pre-defined Elements" },
+  { file: "videos/chapters/03_process_time_pileup.mp4", title: "Ch 3: Process Time, eV/ch & Sum Peaks", desc: "Process Time 1–6, ballistic deficit, Al+Al / O+Al phantom peaks" },
+  { file: "videos/chapters/04_autolock_drift.mp4", title: "Ch 4: AutoLock Drift & Live Mini Views", desc: "Extended vs In-Field, History histogram & Green/Yellow/Red extent" },
+  { file: "videos/chapters/05_confirm_miniquant.mp4", title: "Ch 5: Confirm Elements & MiniQuant", desc: "K/L/M markers, FLS Fitted Spectrum, <10σ red symbol rule" },
+  { file: "videos/chapters/06_quant_mass_thickness.mp4", title: "Ch 6: Cliff-Lorimer & Mass-Thickness", desc: "Peak stripping, 3σ threshold, Si₃N₄ 600k beam measurement" },
+  { file: "videos/chapters/07_quantmap_phases.mp4", title: "Ch 7: QuantMap, Linescan & AutoPhaseMap", desc: "Reprocess rule, Normalize Brightness, Boundary/Grouping/Normalize" },
+  { file: "videos/chapters/08_optimize_troubleshooting.mp4", title: "Ch 8: Optimize Calibration & Live Triage", desc: "K–Zn energy cal (100 eV rule), k-factors & rapid console triage" }
+];
+
+const CHECKLIST_GROUPS = [
+  {
+    name: "A. Hardware & Specimen Pre-Flight",
+    items: [
+      "Specimen mounted in Config A orientation (clear detector line of sight, no Cu grid shadowing)",
+      "Holder tilted 20–30° toward EDS detector (≥ 7° min for Si₃N₄ mass-thickness)",
+      "EDS Detector Control: Status = Fully In & Thermal Control = Cold (right LED solid)",
+      "Flux Protection & Low-Mag interlock verified",
+      "Describe Specimen: Pre-defined Elements marked green & AutoID enabled"
+    ]
+  },
+  {
+    name: "B. Acquisition & Drift Gate",
+    items: [
+      "Process Time chosen (1–2 fast mapping vs 4–6 quant/overlaps) & output count rate below rollover",
+      "Energy Range & Channels verified (e.g., 0–20 keV @ 4096 ch = 5 eV/ch) & Pulse Pile-Up Correction ON",
+      "AutoLock configured on a fresh Site (Extended Field + Maintain Object Size if drift expected)",
+      "AutoLock History histogram stays left-clustered & Drift Extent remains Green"
+    ]
+  },
+  {
+    name: "C. Verification, Quant & Mapping Audit",
+    items: [
+      "Confirm Elements checked with '?' Show Possible Elements, K/L/M markers & FLS Fitted Spectrum",
+      "Toggled Show Without Pulse Pile-Up Correction to rule out phantom sum peaks (P/Ag/Ar/12.8 keV)",
+      "MiniQuant red elements (<10σ) evaluated with wt% vs σ extend/stop rule",
+      "Grid/coating peaks added to Strip Element Peaks; Threshold Quant Results = 3σ",
+      "Clicked Reprocess after any QuantMap binning/element change & used Normalize Brightness for comparisons"
+    ]
+  }
+];
+
+// Tab switching
+document.querySelectorAll("nav.tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll("section.tab-panel").forEach(s => s.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+  });
+});
+
+// Render Symptom Triage
+const sGrid = document.getElementById("symptomGrid");
+const sDetail = document.getElementById("triageDetail");
+function showSymptom(idx) {
+  const s = SYMPTOMS[idx];
+  document.querySelectorAll(".symptom-btn").forEach((b, i) => b.classList.toggle("selected", i === idx));
+  sDetail.innerHTML = `
+    <div>
+      <span class="badge amber">${s.tag}</span>
+      <h3 style="margin-top:8px;">${s.title}</h3>
+      <p><strong>Likely Root Cause:</strong> ${s.cause}</p>
+      <div class="action-box">
+        <strong>Immediate AZtec Actions:</strong>
+        <ol style="margin:6px 0 0 18px; padding:0;">
+          ${s.actions.map(a => `<li style="margin-bottom:4px;">${a}</li>`).join("")}
+        </ol>
+      </div>
+      <div class="warn-box"><strong>Watch Out:</strong> ${s.warn}</div>
+      <button class="btn-small" onclick="jumpToVideo('${s.video}', '${s.videoTitle.replace(/'/g, "\\'")}')">&#9654; Watch ${s.videoTitle}</button>
+    </div>
+    <div>
+      <img src="${s.img}" alt="${s.imgCap}">
+      <div class="muted" style="margin-top:6px; text-align:center;">${s.imgCap}</div>
+    </div>
+  `;
+}
+SYMPTOMS.forEach((s, idx) => {
+  const b = document.createElement("button");
+  b.className = "symptom-btn";
+  b.innerHTML = `<span class="tag">${s.tag}</span><div>${s.title}</div>`;
+  b.onclick = () => showSymptom(idx);
+  sGrid.appendChild(b);
+});
+showSymptom(0);
+
+// Video Chapters
+const chList = document.getElementById("chapterList");
+function loadVideo(src, title, btnEl, desc) {
+  const v = document.getElementById("mainVideo");
+  v.src = src;
+  v.play().catch(() => {});
+  document.getElementById("videoTitle").textContent = title;
+  if (desc) document.getElementById("videoCaption").textContent = desc;
+  document.querySelectorAll(".chapter-btn").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+}
+function jumpToVideo(src, title) {
+  document.querySelector('nav.tabs button[data-tab="video"]').click();
+  const idx = CHAPTERS.findIndex(c => c.file === src);
+  const btns = document.querySelectorAll(".chapter-btn");
+  loadVideo(src, title, btns[idx >= 0 ? idx : 0], idx >= 0 ? CHAPTERS[idx].desc : "");
+}
+CHAPTERS.forEach((c, idx) => {
+  const b = document.createElement("button");
+  b.className = "chapter-btn" + (idx === 0 ? " active" : "");
+  b.innerHTML = `<strong>${c.title}</strong><small>${c.desc}</small>`;
+  b.onclick = () => loadVideo(c.file, c.title, b, c.desc);
+  chList.appendChild(b);
+});
+
+// Calculators
+function updateEvCalc() {
+  const rng = parseFloat(document.getElementById("energyRange").value);
+  const ch = parseFloat(document.getElementById("numChannels").value);
+  const ev = (rng * 1000) / ch;
+  let note = ev <= 5 ? "High spectral sampling — ideal for peak deconvolution & overlaps." :
+             ev <= 10 ? "Standard balanced resolution for general TEM EDS." :
+             "Coarse binning — fast overview only; avoid for tightly overlapped peaks.";
+  document.getElementById("evResult").innerHTML = `<strong>Dispersion: ${ev} eV / channel</strong><br><span class="muted">${note}</span>`;
+}
+function updatePtCalc() {
+  const pt = parseInt(document.getElementById("ptSlider").value, 10);
+  document.getElementById("ptVal").textContent = pt;
+  const info = {
+    1: ["Max Throughput / Lowest Resolution", "Use for rapid qualitative mapping. Watch closely for ballistic deficit (low-E tailing) and sum peaks."],
+    2: ["High Throughput Mapping", "Good for fast multi-frame maps when peaks are well separated."],
+    3: ["Balanced Fast Mapping & Survey", "Moderate resolution and throughput for general STEM EDS mapping."],
+    4: ["Balanced Standard Analysis", "Solid default for routine Point & ID, Analyser, and QuantMap with mild overlaps."],
+    5: ["High-Resolution Quantitative", "Preferred for overlapping peaks, light elements, and quantitative Cliff-Lorimer analysis."],
+    6: ["Maximum Resolution / Lowest Noise", "Best FWHM separation; recommended in guide for Si₃N₄ Mass-Thickness beam measurement (~2 kcps)."]
+  }[pt];
+  document.getElementById("ptResult").innerHTML = `<strong>PT ${pt}: ${info[0]}</strong><br><span class="muted">${info[1]}</span>`;
+}
+function updateMqCalc() {
+  const wt = parseFloat(document.getElementById("mqWt").value) || 0;
+  const sig = parseFloat(document.getElementById("mqSig").value) || 0.001;
+  const isRed = document.getElementById("mqRed").value === "red";
+  const ratio = wt / sig;
+  let verdict, color;
+  if (ratio >= 3 && !isRed) {
+    verdict = `ACCEPT (${ratio.toFixed(1)}σ): Above 3σ quant threshold and ≥10σ peak area — statistically reliable.`;
+    color = "var(--green)";
+  } else if (wt > sig) {
+    verdict = `EXTEND ACQUISITION (${ratio.toFixed(2)}σ${isRed ? ", Red <10σ" : ""}): Signal exceeds 1σ (like guide's 0.2 ± 0.12 wt% example) — longer live time will improve confidence.`;
+    color = "var(--amber)";
+  } else {
+    verdict = `STOP EXTENDING (${ratio.toFixed(2)}σ): wt% ≤ σ (like guide's 0.2 ± 0.4 wt% example) — extending time is pointless; treat as at/below detection limit.`;
+    color = "var(--red)";
+  }
+  document.getElementById("mqResult").innerHTML = `<strong style="color:${color};">${verdict}</strong>`;
+}
+updateEvCalc(); updatePtCalc(); updateMqCalc();
+
+// Persistent Checklist
+const STORE_KEY = "aztec_eds_tem_chk_v1";
+function loadChkState() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch { return {}; } }
+function saveChkState(st) { try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch {} }
+function renderChecklist() {
+  const st = loadChkState();
+  const c = document.getElementById("checklistContainer");
+  c.innerHTML = "";
+  CHECKLIST_GROUPS.forEach((g, gi) => {
+    const div = document.createElement("div");
+    div.className = "chk-group";
+    div.innerHTML = `<h3>${g.name}</h3>`;
+    g.items.forEach((txt, ii) => {
+      const k = `${gi}_${ii}`;
+      const checked = !!st[k];
+      const lbl = document.createElement("label");
+      lbl.className = "chk-item" + (checked ? " done" : "");
+      lbl.innerHTML = `<input type="checkbox" ${checked ? "checked" : ""}><span>${txt}</span>`;
+      lbl.querySelector("input").onchange = (e) => {
+        st[k] = e.target.checked;
+        saveChkState(st);
+        lbl.classList.toggle("done", e.target.checked);
+      };
+      div.appendChild(lbl);
+    });
+    c.appendChild(div);
+  });
+}
+function resetChecklist() { saveChkState({}); renderChecklist(); }
+renderChecklist();
+</script>
+</body>
+</html>

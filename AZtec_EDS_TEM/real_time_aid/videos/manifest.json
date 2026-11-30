@@ -1,0 +1,45 @@
+{
+  "total_duration_s": 326.54,
+  "chapters": [
+    {
+      "slug": "01_preflight_hardware",
+      "title": "Pre-Flight Hardware, Tilt & Detector Safety",
+      "duration_s": 38.03
+    },
+    {
+      "slug": "02_navigation_azteclive",
+      "title": "UI Layout, Guided vs Custom & AZtecLive",
+      "duration_s": 36.32
+    },
+    {
+      "slug": "03_process_time_pileup",
+      "title": "Process Time 1-6, eV/ch & Sum Peaks",
+      "duration_s": 43.13
+    },
+    {
+      "slug": "04_autolock_drift",
+      "title": "AutoLock Drift Correction & Live Mini Views",
+      "duration_s": 40.27
+    },
+    {
+      "slug": "05_confirm_miniquant",
+      "title": "Confirm Elements & MiniQuant Significance",
+      "duration_s": 42.7
+    },
+    {
+      "slug": "06_quant_mass_thickness",
+      "title": "Cliff-Lorimer Quant & Mass-Thickness",
+      "duration_s": 39.99
+    },
+    {
+      "slug": "07_quantmap_phases",
+      "title": "QuantMap, Linescan & AutoPhaseMap",
+      "duration_s": 42.2
+    },
+    {
+      "slug": "08_optimize_troubleshooting",
+      "title": "Optimize Calibration & Rapid Console Triage",
+      "duration_s": 43.9
+    }
+  ]
+}
