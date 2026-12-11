@@ -638,13 +638,16 @@ function showSymptom(idx) {
         </ol>
       </div>
       <div class="warn-box"><strong>Watch Out:</strong> ${s.warn}</div>
-      <button class="btn-small" onclick="jumpToVideo('${s.video}', '${s.videoTitle.replace(/'/g, "\\'")}')">&#9654; Watch ${s.videoTitle}</button>
+      <button class="btn-small" data-video="${s.video}" data-title="${s.videoTitle}">&#9654; Watch ${s.videoTitle}</button>
     </div>
     <div>
       <img src="${s.img}" alt="${s.imgCap}">
       <div class="muted" style="margin-top:6px; text-align:center;">${s.imgCap}</div>
     </div>
   `;
+  sDetail.querySelectorAll("button[data-video]").forEach(btn => {
+    btn.addEventListener("click", () => jumpToVideo(btn.dataset.video, btn.dataset.title));
+  });
 }
 SYMPTOMS.forEach((s, idx) => {
   const b = document.createElement("button");
@@ -670,7 +673,9 @@ function jumpToVideo(src, title) {
   document.querySelector('nav.tabs button[data-tab="video"]').click();
   const idx = CHAPTERS.findIndex(c => c.file === src);
   const btns = document.querySelectorAll(".chapter-btn");
-  loadVideo(src, title, btns[idx >= 0 ? idx : 0], idx >= 0 ? CHAPTERS[idx].desc : "");
+  // Only highlight a chapter button when the video actually is a chapter;
+  // the full walkthrough is not, so no chapter gets marked active.
+  loadVideo(src, title, idx >= 0 ? btns[idx] : null, idx >= 0 ? CHAPTERS[idx].desc : "");
 }
 CHAPTERS.forEach((c, idx) => {
   const b = document.createElement("button");
@@ -688,7 +693,7 @@ function updateEvCalc() {
   let note = ev <= 5 ? "High spectral sampling — ideal for peak deconvolution & overlaps." :
              ev <= 10 ? "Standard balanced resolution for general TEM EDS." :
              "Coarse binning — fast overview only; avoid for tightly overlapped peaks.";
-  document.getElementById("evResult").innerHTML = `<strong>Dispersion: ${ev} eV / channel</strong><br><span class="muted">${note}</span>`;
+  document.getElementById("evResult").innerHTML = `<strong>Dispersion: ${ev.toFixed(2)} eV / channel</strong><br><span class="muted">${note}</span>`;
 }
 function updatePtCalc() {
   const pt = parseInt(document.getElementById("ptSlider").value, 10);
@@ -709,14 +714,14 @@ function updateMqCalc() {
   const isRed = document.getElementById("mqRed").value === "red";
   const ratio = wt / sig;
   let verdict, color;
-  if (ratio >= 3 && !isRed) {
-    verdict = `ACCEPT (${ratio.toFixed(1)}σ): Above 3σ quant threshold and ≥10σ peak area — statistically reliable.`;
-    color = "var(--green)";
-  } else if (wt > sig) {
-    verdict = `EXTEND ACQUISITION (${ratio.toFixed(2)}σ${isRed ? ", Red <10σ" : ""}): Signal exceeds 1σ (like guide's 0.2 ± 0.12 wt% example) — longer live time will improve confidence.`;
-    color = "var(--amber)";
+  // Guide Sec 7.1.3 rule: extend if wt% > σ, stop if wt% ≤ σ; red symbol = peak area <10σ (low confidence flag)
+  if (wt > sig) {
+    verdict = isRed
+      ? `EXTEND ACQUISITION (${ratio.toFixed(2)}σ, Red <10σ): wt% > σ (like guide's 0.20 ± 0.12 wt% example), but the element symbol is RED — keep counting; do not report high-confidence wt% yet.`
+      : `EXTEND ACQUISITION (${ratio.toFixed(2)}σ): wt% > σ (like guide's 0.20 ± 0.12 wt% example) — longer live time will improve precision.`;
+    color = isRed ? "var(--red)" : "var(--amber)";
   } else {
-    verdict = `STOP EXTENDING (${ratio.toFixed(2)}σ): wt% ≤ σ (like guide's 0.2 ± 0.4 wt% example) — extending time is pointless; treat as at/below detection limit.`;
+    verdict = `STOP EXTENDING (${ratio.toFixed(2)}σ): wt% ≤ σ (like guide's 0.20 ± 0.4 wt% example) — extending time is pointless; accept as at/below detection limit.`;
     color = "var(--red)";
   }
   document.getElementById("mqResult").innerHTML = `<strong style="color:${color};">${verdict}</strong>`;

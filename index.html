@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Semiconductor Reading Notes</title>
 
-<!-- Marked.js for GFM Markdown Rendering -->
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<!-- Mermaid.js for Interactive Vector Diagram Rendering -->
-<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-<!-- KaTeX for Mathematical Equation Rendering -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<!-- Marked.js for GFM Markdown Rendering (vendored locally: 100% offline-ready, no CDN dependency) -->
+<script src="vendor/marked/marked.min.js"></script>
+<!-- Mermaid.js for Interactive Vector Diagram Rendering (vendored locally) -->
+<script src="vendor/mermaid/mermaid.min.js"></script>
+<!-- KaTeX for Mathematical Equation Rendering (vendored locally) -->
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script defer src="vendor/katex/katex.min.js"></script>
+<script defer src="vendor/katex/contrib/auto-render.min.js"></script>
 <!-- Embedded 18-Chapter 3D Microelectronic Packaging Bundle -->
 <script src="Packaging/pkg3d_embedded.js"></script>
 
@@ -32,13 +32,20 @@ html {
   box-sizing: inherit;
 }
 body {
-  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   line-height: 1.7;
   min-height: 100vh;
   width: 100%;
   overflow-x: hidden;
   background-color: inherit;
   transition: background 0.4s, color 0.4s;
+}
+
+/* Keyboard focus visibility (accessibility) */
+:focus-visible {
+  outline: 2px solid var(--accent, #38bdf8);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 /* ===== LANDING PAGE ===== */
@@ -108,7 +115,6 @@ body {
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  outline: none;
   transition: all 0.2s;
 }
 .control-btn:hover {
@@ -295,7 +301,9 @@ rt {
 .markdown-container{max-width:1080px;width:100%;margin:0 auto;padding:1.5rem 1.5rem;display:none;overflow-x:hidden;}
 .markdown-container.active{display:block !important;}
 
-.markdown-body{line-height:1.85;color:var(--text);overflow-x:hidden;word-wrap:break-word;}
+/* Long-form reading measure: 65-75ch optimal line length for prolonged reading */
+.markdown-body{max-width:74ch;margin-inline:auto;font-size:1.0625rem;line-height:1.75;color:var(--text);overflow-x:hidden;word-wrap:break-word;}
+.markdown-body h1,.markdown-body h2,.markdown-body h3,.markdown-body h4{text-wrap:balance;}
 .markdown-body h1{font-size:1.7rem;color:var(--accent);border-bottom:2px solid var(--border);padding-bottom:0.5rem;margin:1.6rem 0 1rem;word-break:break-word;}
 .markdown-body h2{font-size:1.35rem;color:var(--accent2);border-bottom:1px solid var(--border);padding-bottom:0.4rem;margin:1.5rem 0 0.8rem;word-break:break-word;}
 .markdown-body h3{font-size:1.15rem;color:var(--accent);margin:1.3rem 0 0.6rem;word-break:break-word;}
@@ -304,7 +312,7 @@ rt {
 .markdown-body ul,.markdown-body ol{padding-left:1.5rem;margin-bottom:1rem;}
 .markdown-body li{margin-bottom:0.4rem;word-break:break-word;}
 .markdown-body img {max-width:100%!important;height:auto!important;box-sizing:border-box;border-radius:8px;margin:1rem 0;border:1px solid var(--border);}
-.markdown-body table{width:100%;border-collapse:collapse;margin:1.2rem 0;font-size:0.85rem;overflow-x:auto;display:block;max-width:100%;-webkit-overflow-scrolling:touch;}
+.markdown-body table{width:100%;border-collapse:collapse;margin:1.2rem 0;font-size:0.9rem;overflow-x:auto;display:block;max-width:100%;-webkit-overflow-scrolling:touch;}
 .markdown-body th{background:var(--th);color:var(--accent);padding:0.6rem 0.8rem;text-align:left;font-weight:600;border:1px solid var(--border);}
 .markdown-body td{padding:0.5rem 0.8rem;border:1px solid var(--border);color:var(--text);}
 .markdown-body tr:nth-child(even) td{background:var(--tr-alt);}
@@ -313,6 +321,15 @@ rt {
 .markdown-body code{font-family:'Consolas','Courier New',monospace;background:var(--tag-bg);padding:0.15rem 0.4rem;border-radius:4px;color:var(--accent2);font-size:0.88em;word-break:break-word;}
 .markdown-body pre code{background:transparent;padding:0;color:inherit;white-space:pre;}
 .markdown-body hr{border:none;border-top:1px solid var(--border);margin:2rem 0;}
+.markdown-body .mermaid{display:flex;justify-content:center;margin:1.2rem 0;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1rem;overflow-x:auto;}
+.markdown-body .mermaid svg{max-width:100%;height:auto;}
+
+/* ===== READING PROGRESS BAR & BACK-TO-TOP ===== */
+.reading-progress{position:fixed;top:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--accent,#38bdf8),var(--accent2,#7dd3fc));z-index:1000;pointer-events:none;opacity:0;transition:width 0.12s linear,opacity 0.3s;}
+.reading-progress.active{opacity:1;}
+.back-top-btn{position:fixed;right:1.4rem;bottom:1.4rem;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--card,#132c50);color:var(--accent,#38bdf8);font-size:1.15rem;font-weight:700;cursor:pointer;z-index:1000;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity 0.25s,transform 0.25s,visibility 0.25s;box-shadow:0 4px 16px rgba(0,0,0,0.4);}
+.back-top-btn.show{opacity:1;visibility:visible;transform:translateY(0);}
+.back-top-btn:hover{border-color:var(--accent,#38bdf8);background:var(--tag-bg,#12365e);}
 .mermaid{display:flex;justify-content:center;margin:1.5rem 0;background:var(--bg2);padding:1rem;border-radius:8px;border:1px solid var(--border);max-width:100%;overflow-x:auto;}
 
 /* Stats bar */
@@ -1091,6 +1108,8 @@ rt {
 </style>
 </head>
 <body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<button class="back-top-btn" id="backTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top" aria-label="Back to top">↑</button>
 
 <!-- ===== LANDING PAGE ===== -->
 <div class="landing" id="landing">
@@ -2890,7 +2909,6 @@ function switchViewMode(bookId, mode) {
     }
     if (cardBtn) cardBtn.classList.remove('active');
     if (docBtn) docBtn.classList.add('active');
-    loadAndRenderMarkdown(bookId);
   } else {
     if (cardsContainer) cardsContainer.style.display = 'block';
     if (navContainer) navContainer.style.display = 'flex';
@@ -3092,10 +3110,24 @@ function renderMarkdownContent(container, mdText) {
       });
     }
 
-    // Initialize Mermaid diagrams if any exist
+    // Initialize Mermaid diagrams if any exist (mermaid v10 API: run(); init() kept as legacy fallback)
     if (typeof mermaid !== 'undefined') {
       try {
-        mermaid.init(undefined, container.querySelectorAll('.language-mermaid, .mermaid'));
+        container.querySelectorAll('code.language-mermaid').forEach(codeEl => {
+          const pre = codeEl.parentElement;
+          if (!pre) return;
+          const div = document.createElement('div');
+          div.className = 'mermaid';
+          div.textContent = codeEl.textContent;
+          pre.replaceWith(div);
+        });
+        const nodes = container.querySelectorAll('.mermaid');
+        if (nodes.length) {
+          const job = (typeof mermaid.run === 'function')
+            ? mermaid.run({ nodes: nodes })
+            : mermaid.init(undefined, nodes);
+          Promise.resolve(job).catch(err => console.warn('Mermaid rendering error:', err));
+        }
       } catch (err) {
         console.warn('Mermaid rendering error:', err);
       }
@@ -3122,8 +3154,26 @@ function renderMarkdownContent(container, mdText) {
 }
 
 function escapeHtml(text) {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
+
+// Reading progress bar + back-to-top visibility (only while a book viewer is open)
+window.addEventListener('scroll', () => {
+  const bar = document.getElementById('readingProgress');
+  const topBtn = document.getElementById('backTopBtn');
+  if (!bar || !topBtn) return;
+  if (!activeBook) {
+    bar.classList.remove('active');
+    topBtn.classList.remove('show');
+    return;
+  }
+  const doc = document.documentElement;
+  const max = doc.scrollHeight - window.innerHeight;
+  const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
+  bar.style.width = pct.toFixed(2) + '%';
+  bar.classList.add('active');
+  topBtn.classList.toggle('show', window.scrollY > 600);
+}, { passive: true });
 
 function buildNav(bookId) {
   const book = books[bookId];
