@@ -2,7 +2,7 @@
 
 > **Editors**: Yan Li & Deepak Goyal (*Springer Series in Advanced Microelectronics*, Vol. 64)
 > **Scope**: Complete 18-Chapter Technical Synthesis, Mathematical & Physical Formulations, Process Flowcharts, **All 433 Extracted Textbook Figures & Graphs**, and **All 52 Extracted Textbook Tables**.
-> **Organization**: Every chapter features **Part A (Executive Technical Synthesis, Analytical Deep-Dive, Mermaid Process Flows & ASCII Schematics)** followed by **Part B (Complete Unabridged Section-by-Section Textbook Reference & High-Resolution Visual Atlas)**.
+> **Organization**: Every chapter features **Part A (Executive Technical Synthesis, Analytical Deep-Dive, Mermaid Process Flows & Schematics)** followed by **Part B (Complete Unabridged Section-by-Section Textbook Reference & High-Resolution Visual Atlas)**.
 
 ---
 
@@ -1359,12 +1359,7 @@ Micro Raman Spectroscopy is a non-destructive optical technique widely utilized 
 
 When high numerical aperture optics (NA $> 0.4$) are employed, the excitation light collects sufficient off-axis scattering to resolve all three principal modes of vibration. This enables the complete determination of the tri-axial tensorial stress field within microscopic semiconductor structures.
 
-```
-                  Raman Peak Shift vs. Mechanical Stress
- ─────────────────────────────────────────────────────────────────────────
-  Backward Shift (cm⁻¹) ◄── [Tensile Stress] ── 0 ── [Compressive Stress] ──► Forward Shift (cm⁻¹)
-                               (Directly Proportional: 1 cm⁻¹ ≈ 434 MPa)
-```
+
 
 Compressive and tensile stresses in the silicon substrate induce measurable forward and backward spectral shifts in the Raman peak, respectively. In monocrystalline silicon, a Raman shift of $1\text{ cm}^{-1}$ corresponds linearly to an in-plane stress magnitude of approximately $434\text{ MPa}$.
 
@@ -1382,17 +1377,7 @@ Mechanical stresses in Through-Silicon Via (TSV) structures arise from two prima
 
 2. **Thermo-Mechanical Stresses**: Induced by the large Coefficient of Thermal Expansion (CTE) mismatch between the electroplated copper filler ($\alpha_{\text{Cu}} \approx 16.5 \times 10^{-6}/\text{K}$) and the surrounding silicon substrate ($\alpha_{\text{Si}} \approx 2.6 \times 10^{-6}/\text{K}$). Operational thermal cycling from fluctuating Joule heating continually cycles these differential stresses over the device lifespan.
 
-```
-                      TSV Stress & Voiding Mechanisms
- ─────────────────────────────────────────────────────────────────────────
-   [Si Substrate]  │  ◄── Radial Tensile Stress Peak at Si-Cu Interface
-  ─────────────────┼──────────────────────────────────────────────────────
-   [Cu TSV Filler] │  • Electroplated Cu seam / void growth during annealing
-                   │  • Volumetric shrinkage via grain boundary elimination
-                   │  • Hydrostatic stress gradients drive vacancy migration
-  ─────────────────┼──────────────────────────────────────────────────────
-   [Si Substrate]  │  ◄── High CTE Mismatch (α_Cu = 16.5 vs α_Si = 2.6 ppm/K)
-```
+
 
 At ambient temperature, electroplated Cu inside Si vias is under residual tension. During thermal ramp-up, tension is elastically relieved before compressive stress builds up. As temperature rises further, the yield strength and creep resistance of Cu decrease, resulting in stress relief through plastic yielding and creep. 
 
@@ -1420,25 +1405,7 @@ Linear elastic FEA modeling incorporating realistic Cu grain microstructures rev
       end
   ```
 
-  ```
-  Von Mises Stress Distribution (Cu-TSV Cross-Section)
-  ─────────────────────────────────────────────────────
-  Y (µm)
-   80 ┤ ░░░░░ [Cu TSV - grain boundaries visible] ░░░░░
-   70 ┤ ▓▓▓▓▓ [heterogeneous stress field across    ▓▓▓▓▓
-   60 ┤ ▓▓▓▓▓  individual grains — stress peaks     ▓▓▓▓▓
-   50 ┤ ▓▓▓▓▓  at grain boundaries and near         ▓▓▓▓▓
-   40 ┤ ▓▓▓▓▓  TSV-Si interface]                    ▓▓▓▓▓
-   30 ┤ ▓▓▓▓▓                                       ▓▓▓▓▓
-   20 ┤ ▓▓▓▓▓ [High stress ~350 MPa at corners]     ▓▓▓▓▓
-   10 ┤ ░░░░░ [Si regions flanking TSV]             ░░░░░
-    0 └────────────────────────────────────────────────
-      0       10      20      30      40      50   X (µm)
 
-  Stress scale (MPa):
-  ████ ~350   ████ ~125   ████ ~100   ████ ~75
-  ████ ~50    ████ ~25    ████ ~0
-  ```
 
   As shown in Fig. 4.11, the highest von Mises stress ($\sim 350\text{ MPa}$) localizes at the TSV corners and Cu-Si interface extremities. Interior Cu grains display a heterogeneous stress field ($50\text{--}125\text{ MPa}$), with localized stress peaking along internal grain boundaries.
 
@@ -1467,43 +1434,7 @@ The majority of Cu pumping manifests as uniform global extrusion ($\sim 10\text{
       end
   ```
 
-  ```
-  Heating Rate vs. Thermal Cycling Temperature Range (TSV Protrusion Mechanisms)
-  ─────────────────────────────────────────────────────────────────────────────
-  ▲ Heating Rate
-  │
-  │  ┌─────────────────────────┐         ┌─────────────────────────┐
-  │  │ High Heating Rate /     │ ───►    │ Rapid Heating & Mod.    │
-  │  │ Small Thermal Excursion │         │ Large Temp. Excursions  │
-  │  └─────────────────────────┘         └─────────────────────────┘
-  │  • Rate-independent                  • Stress relief restricted
-  │    plasticity dominates              • High temp allows diffusion
-  │  • Smooth overall curvature          • Grain boundary sliding &
-  │    at TSV top surface                  creep deformation dominate
-  │                                      • Individual grain extrusion
-  │
-  │                                      ┌─────────────────────────┐
-  │                                ───►  │ Slow Heating Rate &     │
-  │                                      │ High Temperatures       │
-  │                                      └─────────────────────────┘
-  │                                      • Interfacial sliding only
-  │                                        becomes dominant here
-  │                                      • Uniform vertical step
-  │                                        protrusion at interface
-  │
-  └─────────────────────────────────────────────────────────────────────────────►
-                       Thermal Cycling Temperature Range
 
-  Visual Diagrams & SEM Profiles (Fig. 4.23):
-
-  [1] High Heating Rate (Small Excursion)   [2] Rapid Heating (Mod. Excursion)   [3] Slow Heating (High Temp)
-      ┌───────────┐                            ┌─┬─┬───┬─┐                           ┌───────────┐
-      │  ╭─────╮  │                            │ █ │ █ █ │ █ │                           │ │       │ │
-   ───┴──┴─────┴──┴───                      ───┴─┴─┴───┴─┴─┴───                       ───┴─┴───────┴─┴───
-       [Si] [Cu] [Si]                           [Si] [Cu] [Si]                            [Si] [Cu] [Si]
-   • Overall curved dome                    • Extruded individual grains             • Uniform interfacial step
-   • Plasticity-dominated                   • Grain boundary sliding                 • Interfacial sliding-dominated
-  ```
 
 ---
 
@@ -1513,16 +1444,7 @@ While TSVs have large cross-sectional areas that lower average current density, 
 
 Experimental testing reveals no EM void formation inside the TSV bulk regardless of electron flow direction. Instead, voids form downstream of electron flow at the intersection between the TSV end and the RDL metal layer.
 
-```
-                      EM Void Nucleation Mechanism
- ─────────────────────────────────────────────────────────────────────────
-   [RDL Cu Line]  ──► Cu atoms migrate freely outward
-  ─────────────────────────────────────────────────────────────────────────
-   [TiN Barrier]  ──► Blocks Cu replenishment from TSV bulk into RDL
-  ─────────────────────────────────────────────────────────────────────────
-   [TSV Cu Bulk]  ──► TiN barrier causes localized vacancy accumulation &
-                      void nucleation at electron exit interface
-```
+
 
 The TiN diffusion barrier layer blocks Cu replenishment from the TSV into the void region while Cu migration outward into RDL lines continues. Thus, the TiN barrier layer becomes the primary driver of EM void nucleation. In thin Cu lines, voids span the entire line thickness. In thick Cu lines, current crowding concentrates voiding at the TiN/Cu-line interface.
 
@@ -1536,35 +1458,7 @@ The TiN diffusion barrier layer blocks Cu replenishment from the TSV into the vo
       end
   ```
 
-  ```
-  Fig. 4.27 — EM Damage & Sn Migration near TSV Top / BEOL Interface
-  ─────────────────────────────────────────────────────────────────────────────
-  (a) FIB Cross-Sectional Diagram & Voiding in M1 Layer:
 
-        BEOL Layers  [ M3 / M2 Interconnects ]
-       ═════════════════════════════════════════════
-        M1 Layer     ┌─────┐   [Void ⚡] ◄── Red Arrow (M1 Voiding)
-       ──────────────┴─┐   └───┬─────────
-                       │   e⁻  │  ◄── 90° Electron Turn (Current Crowding)
-                       │   ▲   │
-                       │   │   │  ◄── Upward Electron Flow through TSV
-                       │  TSV  │
-                       │  Cu   │
-                       │Filler │
-       ────────────────┴───────┴───────────────── [Si Substrate]
-                       (5 µm Scale)
-
-  (b) Sn Kα EDS X-Ray Map (Sn Migration Path):
-
-                       ┌───────┐
-                       │  M1   │
-                       └─┬───┬─┘
-                         │ █ │ ◄── Sn Concentration in Dark Ion Features
-                         │ █ │
-                         │ █ │ ◄── Sn Electromigrated from Bottom Solder
-                         │ █ │     Ball along TSV-Si Interface into Filler
-                         └───┘
-  ```
 
 Under extreme EM exposure, two primary damage mechanisms occur: Metal-1 (M1) voiding due to current crowding at $90^\circ$ electron turns upon exiting the TSV, and Sn electromigration from bottom solder balls along the TSV-Si interface into the TSV bulk.
 
@@ -2562,30 +2456,7 @@ Coble creep initiates at lower temperatures, transitioning to Nabarro-Herring cr
       LowTemp -->|"Temperature Increase (>320 °C)"| HighTemp
   ```
 
-  ```
-  Fig. 6.16 — Mean Protrusion vs. Temperature (Regime Transition)
-  ─────────────────────────────────────────────────────────────────────────────
-  Homologous Temp (T/Tm) ──►  0.28    0.35    0.42    0.50    0.57    0.64
-                             ┌───────────────────────────────────────────┐
-                         8 ┤ │                                        ■  │
-                           │ │                                      /    │
-                         7 ┤ │                                    ■      │
-  Mean Protrusion (a)      │ │                                  /        │
-                         6 ┤ │                                ■          │
-                           │ │                              /            │
-                         5 ┤ │                          ■                │
-                           │ │                        /                  │
-                         4 ┤ │                    ■ ----- (Diffusional   │
-                           │ │                  ■ - - - -  Creep Regime) │
-                         3 ┤ │              ■ - -                        │
-                           │ │          ■   / (Dislocation Motion)       │
-                         2 ┤ │      ■   ■                                │
-                           │ │    ■                                      │
-                         1 ┤ │  ■                                        │
-                             └─┴──────┴──────┴──────┴──────┴──────┴──────┘
-                               0     100    200    300    400    500    600
-                                             Temperature (°C)
-  ```
+
 
 ---
 
@@ -2619,31 +2490,7 @@ This behavior is governed by the perimeter-to-cross-sectional-area ratio ($P/A$)
       end
   ```
 
-  ```
-  Fig. 6.17 — Mobile Defect Atoms (DAs) Decay vs. Time Step by TSV Geometry
-  ─────────────────────────────────────────────────────────────────────────────
-  The Number of DAs
-    400 ┤ ■ [Rectangle] (P/A = 0.008)
-        │ ● [Trapezoid] (P/A = 0.011)
-    300 ┤ ▲ [Hourglass] (P/A = 0.014)
-        │  \   \   \
-    200 ┤   \   \   \
-        │    ■   \   \
-    100 ┤    ●─■──■───────■───■─────■───■──── [Rectangle: Highest DAs ~60-90]
-        │    ▲─●──●───────●───●─────●───●──── [Trapezoid: Medium DAs ~30-50]
-      0 └────▲─▲──▲───────▲───▲─────▲───▲──── [Hourglass: Lowest DAs ~10-30]
-          500  3000   6000   9000  12000  15000
-                        Time step
 
-  TSV Geometries (Cross-sections):
-    ┌────────┐          ┌──────┐          ┌────────┐
-    │        │          │  \/  │          │ \    / │
-    │        │          │  /\  │          │  \  /  │
-    └────────┘          └──────┘          └────────┘
-    Rectangle          Hourglass          Trapezoid
-   (P/A = 0.008)      (P/A = 0.014)      (P/A = 0.011)
-  [Fastest Diffusion] [Immobile Clustering] [Intermediate]
-  ```
 
 During TSV drilling, via sidewalls develop **sidewall scalloping roughness**, generating localized tensile stresses up to $340\text{ MPa}$ at groove roots. This roughness increases leakage current and alters TSV capacitance ($C$), resistance ($R$), and inductance ($L$). Larger roughness amplitudes ($R_a$) physically impede upward Cu atom movement, reducing mean protrusion height.
 
@@ -3821,26 +3668,7 @@ Solid-Liquid Interdiffusion (**SLID**) and Solid-State Interdiffusion (**SSID**)
       end
   ```
 
-  ```
-  Fig. 8.1 — Interconnect Bonding Structures Comparison
-  ─────────────────────────────────────────────────────────────────────────────
-  (a) Conventional Soldering      (b) SLID / SSID Bonding       (c) Direct Cu–Cu Bonding
-  ┌───────────────────────┐       ┌───────────────────────┐       ┌───────────────────────┐
-  │    Upper Substrate    │       │    Upper Substrate    │       │    Upper Substrate    │
-  ├───────────────────────┤       ├───────────────────────┤       ├───────────────────────┤
-  │   Cu Metallization    │       │   Cu Metallization    │       │   Cu Metallization    │
-  ├───────────────────────┤       ├───────────────────────┤       ├───────────────────────┤
-  │     IMCs Layer        │       │   Intermetallic (IMC) │       │                       │
-  ├───────────────────────┤       │      Full Layer       │       │    Direct Cu–Cu       │
-  │     Solder Bulk       │       │  (Solder Consumed)    │       │      Interface        │
-  ├───────────────────────┤       ├───────────────────────┤       │ (No Solder / No IMCs) │
-  │     IMCs Layer        │       │   Cu Metallization    │       ├───────────────────────┤
-  ├───────────────────────┤       ├───────────────────────┤       │   Cu Metallization    │
-  │   Cu Metallization    │       │    Lower Substrate    │       ├───────────────────────┤
-  ├───────────────────────┤       └───────────────────────┘       │    Lower Substrate    │
-  │    Lower Substrate    │                                       └───────────────────────┘
-  └───────────────────────┘
-  ```
+
 
 Direct Cu–Cu bonding eliminates solder and IMCs, offering higher electrical conductivity, lower power consumption, reduced RC delay, superior EM resistance, and excellent heat dissipation for high-temperature power electronics ($250\ ^\circ\text{C}$). The primary challenge is rapid surface oxidation ($\text{CuO}, \text{Cu}_2\text{O} > 10\text{ nm}$), which is non-self-limiting and inhibits bonding below $300\ ^\circ\text{C}$. Surface passivation and controlled atmospheres enable low-temperature bonding down to $100\text{--}150\ ^\circ\text{C}$.
 
@@ -3886,29 +3714,7 @@ Surface Activated Bonding (SAB) achieves room-temperature direct bonding in Ultr
       P3 --> SAB_TEM
   ```
 
-  ```
-  Fig. 8.9 — TEM Microstructure of Room-Temperature SAB Cu–Cu Interface
-  ─────────────────────────────────────────────────────────────────────────────
-  (a) Cross-Section of CMP-Cu Film           (b) High-Resolution Grain Boundary
-      on SiO2 / Si Substrate                     across Bonded Interface
 
-      ┌─────────────────────────┐                ┌─────────────────────────┐
-      │      Si Substrate       │                │      CMP-Cu Film        │
-      ├─────────────────────────┤                │    (Upper Substrate)    │
-      │  SiO2 Barrier (500 nm)  │                │    /               \    │
-      ├─────────────────────────┤                │   /  Grain Boundary \   │
-      │   CMP-Cu Film (Bulk)    │                ├────═════════════════────┤ ◄── Bond Interface
-      │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ │                │   \  (Pristine, no  /   │     (No Oxides /
-      ├─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─┤ ◄─ Interface   │    \   diff. voids) /   │      No Interlayers)
-      │   CMP-Cu Film (Bulk)    │                │      CMP-Cu Film        │
-      │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ │                │    (Lower Substrate)    │
-      ├─────────────────────────┤                └─────────────────────────┘
-      │  SiO2 Barrier (500 nm)  │                       (100 nm Scale)
-      ├─────────────────────────┤
-      │      Si Substrate       │
-      └─────────────────────────┘
-            (500 nm Scale)
-  ```
 
 As illustrated in Fig. 8.9, SAB produces a planar interface with direct metal contact and no interfacial oxides. It bypasses thermal expansion mismatch and stress issues.
 
@@ -5816,17 +5622,7 @@ The interactions in the microbump system generally follow the same reactions as 
 
 A 95 µm Cu / 3.6 µm Sn microbump bonded on a Cu substrate will form a characteristic layered structure:
 
-```
-Cu Pillar
-   │
-   ├── Thin Cu₃Sn  (at Cu surface)
-   ├── Large volume Cu₆Sn₅  (between Cu₃Sn and Sn)
-   ├── Residual β-Sn  (at center)
-   ├── Large volume Cu₆Sn₅
-   ├── Thin Cu₃Sn  (at bottom Cu surface)
-   │
-Cu Trace / Substrate
-```
+The resulting layer stack, from top to bottom: Cu pillar → thin Cu₃Sn (at the Cu surface) → large-volume Cu₆Sn₅ → residual β-Sn (at the center) → large-volume Cu₆Sn₅ → thin Cu₃Sn (at the bottom Cu surface) → Cu trace/substrate.
 
 > **Fig. 11.5** — Cross-section showing IMC regions in a Cu/Sn/Cu microbump at different reaction times and temperatures: (a) as-reflowed with residual Sn and early IMC formation, (b) after extended thermal aging showing porous $\text{Cu}_6\text{Sn}_5$ with Kirkendall voids as the $\text{Cu}_6\text{Sn}_5 \rightarrow \text{Cu}_3\text{Sn}$ transformation progresses.
 
@@ -6477,23 +6273,7 @@ Three competing fluxes govern the system:
 - $J_\text{back}$ **cannot effectively return** to increase cathode-side Ni concentration.
 - **Ni deficiency at the cathode interface is easily established** — sustaining a large concentration gradient and fast dissolution rate.
 
-```
-SHORT JOINT — back-diffusion suppresses dissolution:
- ┌─────────────────────────────┐ Anode (Cu)
- │   Ni accumulates; J_back ↓  │
- │   [Sn solder — short path]  │
- │   J_Ni ↑ (short distance)   │
- └─────────────────────────────┘ Cathode Ni
-   Ni replenished → slow J_dissolution → long MTTF
 
-LONG JOINT — back-diffusion insufficient:
- ┌─────────────────────────────┐ Anode (Cu)
- │   Ni dispersed; J_back weak ↓│
- │   [Sn solder — long path]   │
- │   J_Ni ↑ (long distance)    │
- └─────────────────────────────┘ Cathode Ni
-   Ni deficiency → fast J_dissolution → short MTTF
-```
 
 This back-diffusion mechanism is the **solder-joint analogue of the Blech back-stress effect** — operating through **atomic concentration gradients** rather than mechanical stress gradients. The shorter the solder joint, the more effectively the anode side "recycles" dissolved metallization atoms back to the cathode, suppressing the net dissolution rate.
 
@@ -7393,10 +7173,7 @@ In modern 3D and heterogeneous integration, organic substrates fulfill far more 
 - **Dimensional Density**: Fine line/space (L/S) feature scaling has evolved from coarse widths down to **$< 10/10\ \mu\text{m}$**, approaching BEOL-like densities.
 - **Form Factor Minimization**: Requiring ultra-thin, low-profile, and lightweight architectures to meet aggressive Z-height packaging envelopes.
 
-```
-Substrate Pitch Scaling Evolution:
- [Conventional PCB] ~100/100 µm  ──►  [Standard Substrate] ~30/30 µm  ──►  [Advanced HD Substrate] < 10/10 µm
-```
+
 
 #### 14.A.2 Coreless Substrate Architecture
 To bypass the thickness and performance limits of traditional cored substrates, **coreless substrate technology** has emerged as a key enabler:
@@ -7513,16 +7290,7 @@ High-density packaging architectures (e.g., 2.5D/3D IC substrates) utilize un-re
 
 For high-density packaging, **via filling** of both Plated Through-Holes (PTH) and microvias enables **stacked vias** and **via-in-pad** structures, eliminating wasted routing real estate and reducing total build-up layer count.
 
-```
- Via-in-Pad & Stacked Via Advantage:
-  [ Unfilled Via - Wasted Pad Area ]         [ Filled Via - Via-In-Pad (Stacked) ]
-      ┌───┐         ┌───┐                           ┌───────┬───────┐
-      │   │ Void/   │   │                           │ Solder│  Pad  │
-      │   │ Acid    │   │                           ├───┬───┴───┬───┤
-      └───┴─────────┴───┘                           │   │ Filled│   │
-   (Cannot solder directly on top)                 └───┴───────┴───┘
-                                                (Direct solderability on via pad)
-```
+
 
 #### Key Benefits of Via Filling Materials:
 1. **Elimination of Plating Acid Entrapment**: Prevents residual acid traps inside open via cavities, eliminating post-process acid corrosion of plated copper sidewalls.
@@ -7887,13 +7655,7 @@ Mechanical stresses in Through-Silicon Via (TSV) interconnects arise primarily f
 
 The rigid confinement imposed by the thick silicon substrate creates a complex **triaxial stress state** ($\sigma_{rr}, \sigma_{\theta\theta}, \sigma_{zz}$) inside and around the TSV structure. This triaxial stress state is fundamentally distinct from the simple biaxial stress state ($\sigma_{xx} = \sigma_{yy}$) observed in thin metallic planar films.
 
-```
- Biaxial Stress (Thin Film) vs. Triaxial Stress (TSV):
-    [ Thin Film ]                 [ TSV Core in Si Matrix ]
-      σ_xx ◄─► σ_xx                  σ_rr ◄─► σ_rr  (Radial)
-      σ_yy ◄─► σ_yy                  σ_θθ ◄─► σ_θθ  (Hoop)
-      (σ_zz = 0, Free surface)       σ_zz ◄─► σ_zz  (Axial, Confined)
-```
+
 
 #### 15.A.2 Elastic Behavior and Localized Plasticity
 For a typical process thermal load (e.g., cooling from an annealing temperature $\Delta T = 200\ ^\circ\text{C}$):
@@ -7979,14 +7741,7 @@ Combining FEA stress fields with the piezoresistance tensor yields spatial maps 
 #### 15.D.1 Physical Mechanisms of Via Extrusion
 **Via extrusion** (or protrusion) is the irreversible, non-recoverable plastic deformation of electroplated Cu near the top of the via after thermal processing.
 
-```
- Via Extrusion Process during Thermal Cycle:
-   [ Room Temp ]         [ Heating to 400°C ]          [ Cool Down to RT ]
-    ┌───┬───┬───┐         ┌───╔═══════╗───┐             ┌───╔═══════╗───┐
-    │ Si│ Cu│ Si│  ───►   │ Si║  Cu   ║ Si│    ───►     │ Si║Extruded║Si│
-    └───┴───┴───┘         └───╚═══════╝───┘             └───╚═══════╝───┘
-   (Flat Surface)        (Compressive Yielding)       (Permanent Protrusion)
-```
+
 
 The underlying microstructural mechanisms driving via extrusion include:
 1. **Plastic Yielding by Dislocation Glide**: Compressive stress exceeding Cu yield strength during thermal ramp-up.
@@ -8013,15 +7768,7 @@ The underlying microstructural mechanisms driving via extrusion include:
 #### 15.D.3 Statistical Lognormal Distribution & Weakest-Link Reliability
 In large ensembles of TSVs, via extrusion follows a **lognormal statistical distribution**.
 
-```
- Lognormal Extrusion Distribution:
-   Cumulative Probability (%)
-   99.9% ┤                         [ Tail: ~0.1% Weakest Link Extrusions ]
-         │                         (Identical ~150 nm for ALL sizes!)
-    50%  ┤              ┌─────────── Small Vias (5x50 µm) ~ half average
-         │   ┌──────────┘
-         └───┴────────────────────── Extrusion Height (nm)
-```
+
 
 - **Median Behavior (50% Probability)**: Smaller TSVs ($5\ \mu\text{m} \times 50\ \mu\text{m}$) exhibit roughly **half the average extrusion** of larger TSVs ($10\ \mu\text{m} \times 100\ \mu\text{m}$).
 - **Tail Behavior (99.9% Probability)**: The maximum extrusions at the extreme tail (99.9%) are **virtually identical for both via sizes**, regardless of via diameter or post-plating anneal condition!
@@ -8429,23 +8176,11 @@ To rapidly evaluate thermal stresses and warpage in multi-layer 3D stacks withou
 
 > **Fig. 15.10** — Natural Bending Theory model for a two-layer strip under thermal mismatch during cooling:
 
-```
- Natural Bending Theory Mechanism (2-Layer Strip):
- 
-  1. Stress-Free State at High Temp (T_ref):
-     ┌────────────────────────┐ Layer 1 (α1, E1, h1)
-     ├────────────────────────┤ Layer 2 (α2, E2, h2)  [α1 > α2]
-     └────────────────────────┘
- 
-  2. Hypothetical Unconstrained Contraction during Cooling (T0):
-     ┌─────────────────┐        Layer 1 contracts more (Δε1 = α1·ΔT)
-     ├─────────────────────┤    Layer 2 contracts less (Δε2 = α2·ΔT)
- 
-  3. Reconnected Equilibrium State (Interfacial Forces + Natural Bending Curvature κ):
-         ▄▄▄▄▄▄▄▄▄▄▄
-       ▄▀           ▀▄          Positive Curvature (Bending Moment Equilibrium)
-      █───────────────█         Interfacial Shear Force F + Moment M
-```
+The mechanism proceeds in three states:
+
+1. **Stress-free state** at the high reference temperature $T_{\text{ref}}$: two bonded layers with $(\alpha_1, E_1, h_1)$ and $(\alpha_2, E_2, h_2)$, where $\alpha_1 > \alpha_2$.
+2. **Hypothetical unconstrained contraction** during cooling to $T_0$: layer 1 contracts more ($\Delta\epsilon_1 = \alpha_1\Delta T$), layer 2 contracts less ($\Delta\epsilon_2 = \alpha_2\Delta T$).
+3. **Reconnected equilibrium state**: interfacial shear force and moment restore compatibility, producing a natural bending curvature $\kappa$ (positive curvature from bending-moment equilibrium).
 
 #### Mathematical Formulation of Natural Bending Theory:
 1. **Unconstrained Thermal Strain Mismatch**:

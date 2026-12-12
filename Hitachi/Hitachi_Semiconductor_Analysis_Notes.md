@@ -52,42 +52,14 @@
 
 ## 🧠 Master Chains of Thought: Theoretical & Operational Mental Models
 
-```
-                                      ================================================
-                                      MASTER SEM & MICROANALYSIS CHAIN OF THOUGHTS
-                                      ================================================
-                                                             │
-        ┌────────────────────────────────────────────────────┼────────────────────────────────────────────────────┐
-        │                                                    │                                                    │
-        ▼                                                    ▼                                                    ▼
-[ 1. ELECTRON OPTICS CHAIN ]          [ 2. INTERACTION & EMISSION CHAIN ]      [ 3. PARAMETER BALANCING CHAIN ]
-Source Brightness (B)                  Primary Incident Electron (E0, Ip)       Resolution (d_probe)
-  │ (W < LaB6 < Schottky < CFE)          │                                        │ vs Depth of Focus (D)
-  ▼                                      ▼                                        │ vs Signal-to-Noise (S/N)
-Demagnification Ratio (M_total)        Interaction Volume (V ~ E0^1.7 / rho)      │ vs Specimen Damage (Q)
-  │ (C1 + C2 + OL Lens reduction)        ├── Secondary Electrons (SE1, SE2, SE3)  ▼
-  ▼                                      ├── Backscattered Electrons (BSE ~ Z)  Operator Optimization Matrix:
-Beam Aberration Balance (d_tot)          ├── Characteristic X-rays (h*nu_char)    - High-Res: High kV, Low WD, Small Ap
-  - Spherical (d_s ~ Cs * alpha^3)       ├── Bremsstrahlung Continuous X-rays     - High-DoF: Low Mag, High WD, Small Ap
-  - Chromatic (d_c ~ Cc * alpha * dE/E0) ├── Transmitted Electrons (STEM)         - Microanalysis: High kV, High Ip, Large Ap
-  - Diffraction (d_d ~ 0.61*lambda/alpha)└── Radiative Bandgap Photons (CL)       - Insulator/Delicate: Low kV, Low Ip
-        │                                                    │                                                    │
-        ├────────────────────────────────────────────────────┼────────────────────────────────────────────────────┤
-        │                                                    │                                                    │
-        ▼                                                    ▼                                                    ▼
-[ 4. CHARGE DYNAMICS CHAIN ]           [ 5. QUANTITATIVE X-RAY CHAIN ]          [ 6. CRYSTAL / OPTICAL CHAIN ]
-Total Yield: sigma = delta_SE + eta_BSE Overvoltage Ratio: U = E0 / Ec          EBSD Kikuchi Diffraction:
-  - If sigma = 1: Perfect Equilibrium    │ (Optimal U = 1.5 to 2.5)               - High Tilt (70 deg) -> Inelastic backscatter
-  - If sigma > 1: Positive Charge-Up     ▼                                        - Bragg diffraction from lattice planes
-    (Suppresses low-energy SE -> Dark)  X-Ray Generation Volume (R_x)             - Phosphor screen -> Hough transform -> Euler
-  - If sigma < 1: Negative Charge-Up     │ vs Escape Depth (Absorption)           ▼
-    (Deflects beam, Flare, White Halo)   ▼                                      Cathodoluminescence (CL):
-  ▼                                     ZAF Matrix Correction:                    - Electron-hole pair generation
-Countermeasures:                         - Z: Atomic Number (Stopping/Backscatter)- Radiative recombination across bandgap
-  - Tune to E1/E2 critical energies      - A: X-ray Absorption in matrix          - Identifies crystal defects, dopants,
-  - Low-Vacuum (gas ion neutralization)  - F: Secondary Characteristic Fluor.       and optoelectronic stress distributions
-  - Conductive metal/carbon coating
-```
+**Six master chains of thought (text form):**
+
+1. **Electron Optics Chain** — Source brightness (W < LaB₆ < Schottky < CFE) → demagnification ratio (C1 + C2 + OL lens) → beam aberration balance: spherical ($d_s \sim C_s\alpha^3$), chromatic ($d_c \sim C_c\alpha\,dE/E_0$), diffraction ($d_d \sim 0.61\lambda/\alpha$).
+2. **Interaction & Emission Chain** — Interaction volume ($V \sim E_0^{1.7}/\rho$) emits SE1/SE2/SE3, BSE (~ Z), characteristic X-rays, Bremsstrahlung, transmitted electrons (STEM), and bandgap photons (CL).
+3. **Parameter Balancing Chain** — Resolution vs depth of focus vs S/N vs specimen damage; operator matrix: high-res (high kV, low WD, small aperture), high-DoF (low mag, high WD), microanalysis (high kV, high Ip, large aperture), insulator/delicate (low kV, low Ip).
+4. **Charge Dynamics Chain** — Total yield $\sigma = \delta_{SE} + \eta_{BSE}$: $\sigma = 1$ equilibrium, $\sigma > 1$ positive charge-up (dark), $\sigma < 1$ negative charge-up (flare/white halo); countermeasures: E1/E2 critical energies, low-vacuum neutralization, conductive coating.
+5. **Quantitative X-ray Chain** — Overvoltage $U = E_0/E_c$ (optimal 1.5–2.5) → X-ray generation volume vs escape depth → ZAF correction (Z atomic number, A absorption, F secondary fluorescence).
+6. **Crystal / Optical Chain** — EBSD (high tilt → Bragg diffraction → Hough transform → Euler) and cathodoluminescence (electron–hole pair generation → radiative recombination; maps crystal defects, dopants, stress).
 
 ---
 

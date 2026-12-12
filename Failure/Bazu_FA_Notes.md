@@ -82,37 +82,7 @@
 
 > *Possible approaches to modelling the reliability of electronic components and systems. The role of FA is emphasised.*
 
-```
-┌─────────────────────┐              ┌─────────────────────┐
-│  Electronic         │              │  Electronic         │
-│  Components         │              │  Systems            │
-└────────┬────────────┘              └──────┬──────┬───────┘
-         │                                  │      │
-         ▼                                  ▼      ▼
-┌────────────────────────────────┐  ┌──────────┐  ┌──────────────────┐
-│  PoF approach to component     │  │  FIDES   │  │  Statistical     │
-│  reliability                   │  │  models  │  │  approach to     │
-└──────────────┬─────────────────┘  └────┬─────┘  │  component       │
-               │                         │        │  reliability     │
-               ▼                         │        └────────┬─────────┘
-┌─────────────────────────────┐          │                 │
-│  Separation of the          │◄─────────┘                 │
-│  population affected by     │◄──────────────┐            │
-│  a failure mechanism        │               │            ▼
-└──────┬──────────────────────┘    ┌──────────┴──┐  ┌────────────────────┐
-       │                           │   Failure   │  │  MIL-HDBK-217      │
-       ▼                           │   Analysis  │  │  models and others │
-┌──────────────┐  ┌──────────────┐ └─────────────┘  └────────┬───────────┘
-│  Physical    │  │  Empirical   │                            │
-│  approach    │  │  approach    │                            │
-└──────┬───────┘  └───────┬──────┘                           │
-       │                  │                                   │
-       ▼                  ▼                                   ▼
-┌─────────────────────────────┐              ┌───────────────────────────┐
-│  Models for component       │              │  Models for system        │
-│  reliability                │              │  reliability              │
-└─────────────────────────────┘              └───────────────────────────┘
-```
+
 
 **Key insight from Figure 2.1:** FA feeds into both the Physical and Empirical approaches under the PoF framework for component reliability, as well as into population separation for FIDES models. Statistical approaches (MIL-HDBK-217 etc.) feed into system reliability models independently.
 
@@ -331,76 +301,16 @@
 
 ### Figure 4.1 — Typical FA Procedure for Electronic Components
 
-```
-─────────────────────────── INPUT DATA ────────────────────────────
+**Figure 4.1 flow (text form):**
 
-  ┌──────────────┐       ┌─────────────────┐       ┌──────────────┐
-  │ Failure mode │       │   Field data    │       │ Lot history  │
-  └──────┬───────┘       └────────┬────────┘       └──────┬───────┘
-         │                        │                        │
-         ▼                        ▼                        ▼
-  ┌──────────────────┐   ┌─────────────────┐   ┌────────────────────┐
-  │ Parallel analysis│◄──│Failure validation│──►│ FA strategy        │
-  │   preparation    │   └─────────────────┘   │   elaboration      │
-  └──────────────────┘                         └────────────────────┘
-         │
-         ▼
-  ┌───────────────────────────────────────────────────────────────┐
-  │         FA nondestructive techniques used before unsealing:   │
-  │   - External inspection (visual, optical microscope)          │
-  │   - Electrical measurement                                    │
-  │   - Others (hermeticity, X-ray radiography, SAM, etc.)        │
-  └──────────────────────────────┬────────────────────────────────┘
-                                 │
-─────────────────────────── WORKING PROCEDURE ──────────────────────
-                                 │
-                                 ▼
-                        ◇ Is the FM identified? ◇
-                       /                         \
-                     NO                          YES
-                     │                            │
-                     ▼                            ▼
-          ┌────────────────────┐         ┌─────────────────────┐
-          │     Unsealing      │         │  Hypothesis         │
-          │ (Decapping,        │         │  verification       │
-          │  Decapsulation)    │         └──────────┬──────────┘
-          └────────┬───────────┘                    │
-                   │                                │
-                   ▼                                │
-          ┌────────────────────┐                    │
-          │ First-level FA     │                    │
-          │ techniques:        │                    │
-          │ Optical microscopy,│                    │
-          │ SEM, Liquid        │                    │
-          │ crystals, etc.     │                    │
-          └────────┬───────────┘                    │
-                   │                                │
-                   ▼                                │
-          ◇ Is the FM identified? ◇                 │
-         /                         \               │
-       NO                          YES             │
-       │                            └──────────────┘
-       ▼                                           │
-  ┌────────────────────────────────────┐           │
-  │ Advanced FA techniques:            │           │
-  │ Surface analysis, Elemental and    │           │
-  │ chemical analyses, Induced current │           │
-  │ imaging of defects, etc.           │           │
-  └─────────────────────┬──────────────┘           │
-                        │                          │
-                        ▼                          ▼
-                 ┌──────────────────────────────────────┐
-                 │         FA report elaboration         │
-                 └──────────────┬───────────────────────┘
-                                │
-─────────────────────────── OUTPUT DATA ────────────────────────────
-                                │
-                ┌───────────────┴───────────────┐
-                ▼                               ▼
-       ┌─────────────────┐            ┌───────────────────┐
-       │Failure mechanisms│            │ Corrective actions │
-       └─────────────────┘            └───────────────────┘
-```
+1. **Input data**: failure mode, field data, lot history.
+2. **Parallel analysis preparation** ⇄ failure validation ⇄ **FA strategy elaboration**.
+3. **Nondestructive techniques before unsealing**: external/optical inspection, electrical measurement, hermeticity, X-ray radiography, SAM.
+4. **Is the failure mode identified?**
+   - **No** → unsealing (decapping/decapsulation) → first-level FA techniques (optical microscopy, SEM, liquid crystals, etc.).
+   - **Yes** → hypothesis verification.
+5. **Advanced FA techniques** (surface analysis, elemental/chemical analysis, induced current imaging of defects).
+6. **FA report elaboration** → **Output data**: failure mechanisms + corrective actions.
 
 ---
 
