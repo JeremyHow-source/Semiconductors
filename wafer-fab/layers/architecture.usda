@@ -1,0 +1,357 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    def Xform "Architecture"
+    {
+        def Mesh "SubfabSlab" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-11, -21, -1.24), (11, 21, -0.04)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/SubfabPlinth>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(-11, -21, -1.24), (11, -21, -1.24), (11, 21, -1.24), (-11, 21, -1.24), (-11, -21, -0.04), (11, -21, -0.04), (11, 21, -0.04), (-11, 21, -0.04)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RaisedFloorWhite" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-11, -6, -0.04), (11, 21, 0)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/CleanroomFloor>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(-11, -6, -0.04), (11, -6, -0.04), (11, 21, -0.04), (-11, 21, -0.04), (-11, -6, 0), (11, -6, 0), (11, 21, 0), (-11, 21, 0)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "RaisedFloorLitho" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-11, -21, -0.04), (11, -6, 0)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/LithoFloor>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(-11, -21, -0.04), (11, -21, -0.04), (11, -6, -0.04), (-11, -6, -0.04), (-11, -21, 0), (11, -21, 0), (11, -6, 0), (-11, -6, 0)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "CentralAisle" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-1.72, -20.5, 0), (1.72, 20.5, 0.006)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/AisleFloor>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(-1.72, -20.5, 0), (1.72, -20.5, 0), (1.72, 20.5, 0), (-1.72, 20.5, 0), (-1.72, -20.5, 0.006), (1.72, -20.5, 0.006), (1.72, 20.5, 0.006), (-1.72, 20.5, 0.006)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "AisleStripe_L" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-1.78, -20.5, 0), (-1.7, 20.5, 0.008)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/SafetyStripe>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(-1.78, -20.5, 0), (-1.7, -20.5, 0), (-1.7, 20.5, 0), (-1.78, 20.5, 0), (-1.78, -20.5, 0.008), (-1.7, -20.5, 0.008), (-1.7, 20.5, 0.008), (-1.78, 20.5, 0.008)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "AisleStripe_R" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.7, -20.5, 0), (1.78, 20.5, 0.008)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/SafetyStripe>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.7, -20.5, 0), (1.78, -20.5, 0), (1.78, 20.5, 0), (1.7, 20.5, 0), (1.7, -20.5, 0.008), (1.78, -20.5, 0.008), (1.78, 20.5, 0.008), (1.7, 20.5, 0.008)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Wall_Left" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-11.125, -21, 0), (-10.875, 21, 4.6)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/CleanroomWall>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(-11.125, -21, 0), (-10.875, -21, 0), (-10.875, 21, 0), (-11.125, 21, 0), (-11.125, -21, 4.6), (-10.875, -21, 4.6), (-10.875, 21, 4.6), (-11.125, 21, 4.6)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Wall_Right" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(10.875, -21, 0), (11.125, 21, 4.6)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/CleanroomWall>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(10.875, -21, 0), (11.125, -21, 0), (11.125, 21, 0), (10.875, 21, 0), (10.875, -21, 4.6), (11.125, -21, 4.6), (11.125, 21, 4.6), (10.875, 21, 4.6)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "Wall_Back" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-11, 20.875, 0), (11, 21.125, 4.6)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/CleanroomWall>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(-11, 20.875, 0), (11, 20.875, 0), (11, 21.125, 0), (-11, 21.125, 0), (-11, 20.875, 4.6), (11, 20.875, 4.6), (11, 21.125, 4.6), (-11, 21.125, 4.6)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LithoPartition_L" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-11, -6.04, 0), (-1.8, -5.96, 4.6)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/YellowRoomGlass>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(-11, -6.04, 0), (-1.8, -6.04, 0), (-1.8, -5.96, 0), (-11, -5.96, 0), (-11, -6.04, 4.6), (-1.8, -6.04, 4.6), (-1.8, -5.96, 4.6), (-11, -5.96, 4.6)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LithoPartition_R" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.8, -6.04, 0), (11, -5.96, 4.6)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/YellowRoomGlass>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.8, -6.04, 0), (11, -6.04, 0), (11, -5.96, 0), (1.8, -5.96, 0), (1.8, -6.04, 4.6), (11, -6.04, 4.6), (11, -5.96, 4.6), (1.8, -5.96, 4.6)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "LithoPortalHeader" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-1.8, -6.07, 3.95), (1.8, -5.93, 4.6)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/YellowRoomGlass>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(-1.8, -6.07, 3.95), (1.8, -6.07, 3.95), (1.8, -5.93, 3.95), (-1.8, -5.93, 3.95), (-1.8, -6.07, 4.6), (1.8, -6.07, 4.6), (1.8, -5.93, 4.6), (-1.8, -5.93, 4.6)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def PointInstancer "StructuralColumns"
+        {
+            point3f[] positions = [(-1.94, -20, 0), (1.94, -20, 0), (-1.94, -13.5, 0), (1.94, -13.5, 0), (-1.94, -6, 0), (1.94, -6, 0), (-1.94, 6, 0), (1.94, 6, 0), (-1.94, 14, 0), (1.94, 14, 0), (-1.94, 20, 0), (1.94, 20, 0), (-9.6, -18, 0), (9.6, -18, 0), (-9.6, -12, 0), (9.6, -12, 0), (-9.6, -6, 0), (9.6, -6, 0), (-9.6, 0, 0), (9.6, 0, 0), (-9.6, 6, 0), (9.6, 6, 0), (-9.6, 12, 0), (9.6, 12, 0), (-9.6, 18, 0), (9.6, 18, 0)]
+            int[] protoIndices = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            prepend rel prototypes = </World/Architecture/StructuralColumns/Prototypes/Column>
+
+            def Scope "Prototypes"
+            {
+                def Mesh "Column" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.14, -0.14, 0), (0.14, 0.14, 4.6)]
+                    int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                    int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+                    rel material:binding = </World/Looks/ColumnMat>
+                    normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                        interpolation = "faceVarying"
+                    )
+                    point3f[] points = [(-0.14, -0.14, 0), (0.14, -0.14, 0), (0.14, 0.14, 0), (-0.14, 0.14, 0), (-0.14, -0.14, 4.6), (0.14, -0.14, 4.6), (0.14, 0.14, 4.6), (-0.14, 0.14, 4.6)]
+                    uniform token subdivisionScheme = "none"
+                }
+            }
+        }
+
+        def PointInstancer "CeilingFFUGrid"
+        {
+            point3f[] positions = [(-9, -19, 4.6), (-9, -16, 4.6), (-9, -13, 4.6), (-9, -10, 4.6), (-9, -7, 4.6), (-9, -4, 4.6), (-9, -1, 4.6), (-9, 2, 4.6), (-9, 5, 4.6), (-9, 8, 4.6), (-9, 11, 4.6), (-9, 14, 4.6), (-9, 17, 4.6), (-9, 20, 4.6), (-7.2, -19, 4.6), (-7.2, -16, 4.6), (-7.2, -13, 4.6), (-7.2, -10, 4.6), (-7.2, -7, 4.6), (-7.2, -4, 4.6), (-7.2, -1, 4.6), (-7.2, 2, 4.6), (-7.2, 5, 4.6), (-7.2, 8, 4.6), (-7.2, 11, 4.6), (-7.2, 14, 4.6), (-7.2, 17, 4.6), (-7.2, 20, 4.6), (-5.4, -19, 4.6), (-5.4, -16, 4.6), (-5.4, -13, 4.6), (-5.4, -10, 4.6), (-5.4, -7, 4.6), (-5.4, -4, 4.6), (-5.4, -1, 4.6), (-5.4, 2, 4.6), (-5.4, 5, 4.6), (-5.4, 8, 4.6), (-5.4, 11, 4.6), (-5.4, 14, 4.6), (-5.4, 17, 4.6), (-5.4, 20, 4.6), (-3.6, -19, 4.6), (-3.6, -16, 4.6), (-3.6, -13, 4.6), (-3.6, -10, 4.6), (-3.6, -7, 4.6), (-3.6, -4, 4.6), (-3.6, -1, 4.6), (-3.6, 2, 4.6), (-3.6, 5, 4.6), (-3.6, 8, 4.6), (-3.6, 11, 4.6), (-3.6, 14, 4.6), (-3.6, 17, 4.6), (-3.6, 20, 4.6), (-1.8, -19, 4.6), (-1.8, -16, 4.6), (-1.8, -13, 4.6), (-1.8, -10, 4.6), (-1.8, -7, 4.6), (-1.8, -4, 4.6), (-1.8, -1, 4.6), (-1.8, 2, 4.6), (-1.8, 5, 4.6), (-1.8, 8, 4.6), (-1.8, 11, 4.6), (-1.8, 14, 4.6), (-1.8, 17, 4.6), (-1.8, 20, 4.6), (0, -19, 4.6), (0, -16, 4.6), (0, -13, 4.6), (0, -10, 4.6), (0, -7, 4.6), (0, -4, 4.6), (0, -1, 4.6), (0, 2, 4.6), (0, 5, 4.6), (0, 8, 4.6), (0, 11, 4.6), (0, 14, 4.6), (0, 17, 4.6), (0, 20, 4.6), (1.8, -19, 4.6), (1.8, -16, 4.6), (1.8, -13, 4.6), (1.8, -10, 4.6), (1.8, -7, 4.6), (1.8, -4, 4.6), (1.8, -1, 4.6), (1.8, 2, 4.6), (1.8, 5, 4.6), (1.8, 8, 4.6), (1.8, 11, 4.6), (1.8, 14, 4.6), (1.8, 17, 4.6), (1.8, 20, 4.6), (3.6, -19, 4.6), (3.6, -16, 4.6), (3.6, -13, 4.6), (3.6, -10, 4.6), (3.6, -7, 4.6), (3.6, -4, 4.6), (3.6, -1, 4.6), (3.6, 2, 4.6), (3.6, 5, 4.6), (3.6, 8, 4.6), (3.6, 11, 4.6), (3.6, 14, 4.6), (3.6, 17, 4.6), (3.6, 20, 4.6), (5.4, -19, 4.6), (5.4, -16, 4.6), (5.4, -13, 4.6), (5.4, -10, 4.6), (5.4, -7, 4.6), (5.4, -4, 4.6), (5.4, -1, 4.6), (5.4, 2, 4.6), (5.4, 5, 4.6), (5.4, 8, 4.6), (5.4, 11, 4.6), (5.4, 14, 4.6), (5.4, 17, 4.6), (5.4, 20, 4.6), (7.2, -19, 4.6), (7.2, -16, 4.6), (7.2, -13, 4.6), (7.2, -10, 4.6), (7.2, -7, 4.6), (7.2, -4, 4.6), (7.2, -1, 4.6), (7.2, 2, 4.6), (7.2, 5, 4.6), (7.2, 8, 4.6), (7.2, 11, 4.6), (7.2, 14, 4.6), (7.2, 17, 4.6), (7.2, 20, 4.6), (9, -19, 4.6), (9, -16, 4.6), (9, -13, 4.6), (9, -10, 4.6), (9, -7, 4.6), (9, -4, 4.6), (9, -1, 4.6), (9, 2, 4.6), (9, 5, 4.6), (9, 8, 4.6), (9, 11, 4.6), (9, 14, 4.6), (9, 17, 4.6), (9, 20, 4.6)]
+            int[] protoIndices = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            prepend rel prototypes = </World/Architecture/CeilingFFUGrid/Prototypes/FFUTile>
+
+            def "Prototypes"
+            {
+                def Xform "FFUTile" (
+                    prepend references = @../assets/ceiling_ffu_tile.usda@
+                )
+                {
+                }
+            }
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "CleanroomFloor"
+        {
+            token outputs:surface.connect = </World/Looks/CleanroomFloor/PBR.outputs:surface>
+
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.76, 0.79, 0.82)
+                float inputs:metallic = 0.15
+                float inputs:opacity = 1
+                float inputs:roughness = 0.32
+                token outputs:surface
+            }
+        }
+
+        def Material "AisleFloor"
+        {
+            token outputs:surface.connect = </World/Looks/AisleFloor/PBR.outputs:surface>
+
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.64, 0.68, 0.73)
+                float inputs:metallic = 0.22
+                float inputs:opacity = 1
+                float inputs:roughness = 0.28
+                token outputs:surface
+            }
+        }
+
+        def Material "SafetyStripe"
+        {
+            token outputs:surface.connect = </World/Looks/SafetyStripe/PBR.outputs:surface>
+
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.92, 0.72, 0.1)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                token outputs:surface
+            }
+        }
+
+        def Material "CleanroomWall"
+        {
+            token outputs:surface.connect = </World/Looks/CleanroomWall/PBR.outputs:surface>
+
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.88, 0.9, 0.92)
+                float inputs:metallic = 0.05
+                float inputs:opacity = 1
+                float inputs:roughness = 0.45
+                token outputs:surface
+            }
+        }
+
+        def Material "ColumnMat"
+        {
+            token outputs:surface.connect = </World/Looks/ColumnMat/PBR.outputs:surface>
+
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.78, 0.81, 0.85)
+                float inputs:metallic = 0.25
+                float inputs:opacity = 1
+                float inputs:roughness = 0.35
+                token outputs:surface
+            }
+        }
+
+        def Material "SubfabPlinth"
+        {
+            token outputs:surface.connect = </World/Looks/SubfabPlinth/PBR.outputs:surface>
+
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.28, 0.3, 0.34)
+                float inputs:metallic = 0.1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.75
+                token outputs:surface
+            }
+        }
+
+        def Material "YellowRoomGlass"
+        {
+            token outputs:surface.connect = </World/Looks/YellowRoomGlass/PBR.outputs:surface>
+
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.96, 0.68, 0.08)
+                float inputs:metallic = 0
+                float inputs:opacity = 0.38
+                float inputs:roughness = 0.12
+                token outputs:surface
+            }
+        }
+
+        def Material "LithoFloor"
+        {
+            token outputs:surface.connect = </World/Looks/LithoFloor/PBR.outputs:surface>
+
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.78, 0.73, 0.58)
+                float inputs:metallic = 0.15
+                float inputs:opacity = 1
+                float inputs:roughness = 0.35
+                token outputs:surface
+            }
+        }
+    }
+}
+

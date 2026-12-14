@@ -1,0 +1,160 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    def Xform "Lights"
+    {
+        def DomeLight "CleanroomDome"
+        {
+            color3f inputs:color = (0.92, 0.96, 1)
+            float inputs:intensity = 0.22
+        }
+
+        def RectLight "CeilingStrip_00"
+        {
+            color3f inputs:color = (1, 0.68, 0.14)
+            float inputs:height = 1.2
+            float inputs:intensity = 1.35
+            float inputs:width = 2.4
+            double3 xformOp:translate = (0, -18, 4.449999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def RectLight "CeilingStrip_01"
+        {
+            color3f inputs:color = (1, 0.68, 0.14)
+            float inputs:height = 1.2
+            float inputs:intensity = 1.35
+            float inputs:width = 2.4
+            double3 xformOp:translate = (0, -14, 4.449999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def RectLight "CeilingStrip_02"
+        {
+            color3f inputs:color = (1, 0.68, 0.14)
+            float inputs:height = 1.2
+            float inputs:intensity = 1.35
+            float inputs:width = 2.4
+            double3 xformOp:translate = (0, -10, 4.449999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def RectLight "CeilingStrip_03"
+        {
+            color3f inputs:color = (0.88, 0.95, 1)
+            float inputs:height = 1.2
+            float inputs:intensity = 1.55
+            float inputs:width = 2.4
+            double3 xformOp:translate = (0, -6, 4.449999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def RectLight "CeilingStrip_04"
+        {
+            color3f inputs:color = (0.88, 0.95, 1)
+            float inputs:height = 1.2
+            float inputs:intensity = 1.55
+            float inputs:width = 2.4
+            double3 xformOp:translate = (0, -2, 4.449999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def RectLight "CeilingStrip_05"
+        {
+            color3f inputs:color = (0.88, 0.95, 1)
+            float inputs:height = 1.2
+            float inputs:intensity = 1.55
+            float inputs:width = 2.4
+            double3 xformOp:translate = (0, 2, 4.449999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def RectLight "CeilingStrip_06"
+        {
+            color3f inputs:color = (0.88, 0.95, 1)
+            float inputs:height = 1.2
+            float inputs:intensity = 1.55
+            float inputs:width = 2.4
+            double3 xformOp:translate = (0, 6, 4.449999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def RectLight "CeilingStrip_07"
+        {
+            color3f inputs:color = (0.88, 0.95, 1)
+            float inputs:height = 1.2
+            float inputs:intensity = 1.55
+            float inputs:width = 2.4
+            double3 xformOp:translate = (0, 10, 4.449999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def RectLight "CeilingStrip_08"
+        {
+            color3f inputs:color = (0.88, 0.95, 1)
+            float inputs:height = 1.2
+            float inputs:intensity = 1.55
+            float inputs:width = 2.4
+            double3 xformOp:translate = (0, 14, 4.449999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def RectLight "CeilingStrip_09"
+        {
+            color3f inputs:color = (0.88, 0.95, 1)
+            float inputs:height = 1.2
+            float inputs:intensity = 1.55
+            float inputs:width = 2.4
+            double3 xformOp:translate = (0, 18, 4.449999999999999)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def DistantLight "OverviewKey"
+        {
+            color3f inputs:color = (1, 0.98, 0.95)
+            float inputs:intensity = 0.65
+            float3 xformOp:rotateXYZ = (35, 15, -30)
+            uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+        }
+    }
+
+    def Xform "Cameras"
+    {
+        def Camera "MainAisleCam"
+        {
+            float2 clippingRange = (0.1, 200)
+            float focalLength = 24
+            float horizontalAperture = 36
+            float verticalAperture = 20.25
+            matrix4d xformOp:transform = ( (0.9998525324807396, 0.017173039680012707, -0, 0), (-0.00013106875654076862, 0.00763111426970697, 0.9999708740338311, 0), (0.01717253949863997, -0.9998234108097048, 0.007632239777173309, 0), (0.45, -20.2, 2.05, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def Camera "OverviewCam"
+        {
+            float2 clippingRange = (0.1, 200)
+            float focalLength = 28
+            float horizontalAperture = 36
+            float verticalAperture = 20.25
+            matrix4d xformOp:transform = ( (0.8360479108370626, -0.5486564414868224, 0, 0), (0.27341179344391575, 0.4166274947716812, 0.8669876134098196, 0), (-0.47567833878658433, -0.7248431829128904, 0.49832968825261215, 0), (-21, -32, 23, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def Camera "LithoBayCam"
+        {
+            float2 clippingRange = (0.1, 200)
+            float focalLength = 28
+            float horizontalAperture = 36
+            float verticalAperture = 20.25
+            matrix4d xformOp:transform = ( (0.8408368125469015, 0.5412886980770678, -0, 0), (-0.011375873486244045, 0.01767125978445677, 0.9997791336490551, 0), (0.5411691456175157, -0.840651099988374, 0.021016277499709343, 0), (1.35, -19.5, 1.75, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+    }
+}
+

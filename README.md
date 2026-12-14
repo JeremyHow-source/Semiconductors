@@ -30,6 +30,7 @@ Every contribution helps me continue curating and expanding this semiconductor k
 
 ## 📝 Features
 
+- **3D Interactive Wafer Fab (`wafer-fab/`)** — First-person WASD walkthrough, orbit/pan viewer, live animated OHT shuttles, and collaborative Minecraft-style 3D suggestion pins synced via GitHub Issues (`fab-suggestion`) back to OpenUSD
 - **Waterfall Markdown View** — Full-length, continuous reading with embedded figures, tables, and Mermaid diagrams
 - **Snippet Card View** — Quick-reference cards with search and section filtering
 - **Multiple Themes** — Dracula (default), Deep Blue, Dark Amethyst, Forest Dark, Amber/Copper, Electric Cyan (Bruker EDS)
@@ -40,6 +41,13 @@ Every contribution helps me continue curating and expanding this semiconductor k
 
 ```
 ├── index.html              # Main interactive web application
+├── wafer-fab/              # Interactive 3D 300mm Wafer Fab (WebGL + OpenUSD sources)
+│   ├── index.html          # Browser 3D walkthrough, orbit/pan & collaborative suggestion pins
+│   ├── fab.glb             # Compiled WebGL fab model (exported from fab_master.usda)
+│   ├── suggestions.json    # Curated roadmap pins (merged live with GitHub Issues)
+│   ├── fab_master.usda     # Modular OpenUSD master stage (assets/ + layers/ + scripts/)
+│   └── scripts/            # OpenUSD builder, Blender two-way sync, GLB export & GitHub Issue sync
+├── vendor/                 # Local offline libraries (marked, mermaid, katex, three.js)
 ├── Failure/                 # Failure analysis notes
 │   ├── FA_IC_Notes.md
 │   ├── Bazu_FA_Notes.md

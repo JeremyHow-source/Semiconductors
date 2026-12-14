@@ -228,6 +228,12 @@ body {
 .viewer-aztec-eds{--bg:#07142b;--bg2:#0c2247;--card:#112e5e;--accent:#60a5fa;--accent2:#93c5fd;--border:#1d4ed8;--tag-bg:#172554;--tag:#bfdbfe;--text:#eff6ff;--text2:#93c5fd;--th:#172554;--tr-alt:#0a1c3b;--btn-act:#3b82f6;--btn-txt:#fff;background:var(--bg);color:var(--text);}
 .pdf-link-btn{text-decoration:none !important;}
 
+/* CARD 8 — 300mm Interactive 3D Wafer Fab (Cleanroom Gold & Cyan) */
+.card-wafer-fab{background:linear-gradient(135deg,#0c1c36 0%,#1a2c4a 52%,#3a280a 100%);border:1px solid #f59e0b;color:#f8fafc;box-shadow:0 10px 36px rgba(245,158,11,0.25);}
+.card-wafer-fab h2{color:#fde68a;}
+.card-wafer-fab .badge{background:rgba(245,158,11,0.20);color:#fde68a;border:1px solid rgba(245,158,11,0.55);}
+.card-wafer-fab .open-btn{background:linear-gradient(135deg,#f59e0b 0%,#fbbf24 100%);color:#1c1004;text-decoration:none;}
+
 .viewer{display:none;flex-direction:column;min-height:100vh;width:100%;overflow-x:hidden;}
 .viewer.active{display:flex;}
 
@@ -1129,6 +1135,18 @@ rt {
   </div>
 
   <div class="book-grid">
+    <div class="book-card card-wafer-fab" onclick="window.location.href='wafer-fab/index.html'">
+      <div class="book-icon" aria-hidden="true">🏭</div>
+      <h2 id="card8-title">300mm Semiconductor Wafer Fab — Interactive 3D Lab</h2>
+      <p id="card8-sub">Walk, fly, and orbit through a full 42m × 22m OpenUSD semiconductor cleanroom (EUV Yellow Room, Plasma Etch, CVD/ALD, CMP, Wet Clean, CD-SEM, FOUP Stocker &amp; live OHT monorail). Place 3D ghost blocks and collaborative improvement suggestions directly inside the fab.</p>
+      <div class="meta">
+        <span class="badge">3D Walkthrough (WASD)</span>
+        <span class="badge">Collaborative Pins</span>
+        <span class="badge">OpenUSD · WebGL</span>
+      </div>
+      <a class="open-btn" href="wafer-fab/index.html" onclick="event.stopPropagation()">Enter 3D Wafer Fab →</a>
+    </div>
+
     <div class="book-card card-hitachi" onclick="openViewer('hitachi')">
       <div class="book-icon">🔬</div>
       <h2 id="card6-title">Hitachi Semiconductor Analysis & Characterization Handbook</h2>

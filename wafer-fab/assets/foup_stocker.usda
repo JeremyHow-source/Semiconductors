@@ -1,0 +1,377 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Asset"
+{
+    def "Looks"
+    {
+        def Material "BodyMat"
+        {
+            token outputs:surface.connect = </Asset/Looks/BodyMat/PBR.outputs:surface>
+
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.45, 0.48, 0.54)
+                float inputs:metallic = 0.15
+                float inputs:opacity = 1
+                float inputs:roughness = 0.45
+                token outputs:surface
+            }
+        }
+
+        def Material "EFEMMat"
+        {
+            token outputs:surface.connect = </Asset/Looks/EFEMMat/PBR.outputs:surface>
+
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.88, 0.9, 0.92)
+                float inputs:metallic = 0.1
+                float inputs:opacity = 1
+                float inputs:roughness = 0.35
+                token outputs:surface
+            }
+        }
+
+        def Material "DarkTrimMat"
+        {
+            token outputs:surface.connect = </Asset/Looks/DarkTrimMat/PBR.outputs:surface>
+
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.16, 0.19)
+                float inputs:metallic = 0.35
+                float inputs:opacity = 1
+                float inputs:roughness = 0.4
+                token outputs:surface
+            }
+        }
+
+        def Material "FOUPMat"
+        {
+            token outputs:surface.connect = </Asset/Looks/FOUPMat/PBR.outputs:surface>
+
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.94, 0.95, 0.96)
+                float inputs:metallic = 0.05
+                float inputs:opacity = 1
+                float inputs:roughness = 0.25
+                token outputs:surface
+            }
+        }
+
+        def Material "StatusBeaconMat"
+        {
+            token outputs:surface.connect = </Asset/Looks/StatusBeaconMat/PBR.outputs:surface>
+
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.15, 0.85, 0.35)
+                color3f inputs:emissiveColor = (0.15, 0.9, 0.35)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.2
+                token outputs:surface
+            }
+        }
+    }
+
+    def Xform "Geom"
+    {
+        def Mesh "MainTower" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-1.7, -2.4, 0), (1.1, 2.4, 4)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/BodyMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(-1.7, -2.4, 0), (1.1, -2.4, 0), (1.1, 2.4, 0), (-1.7, 2.4, 0), (-1.7, -2.4, 4), (1.1, -2.4, 4), (1.1, 2.4, 4), (-1.7, 2.4, 4)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "FrontFrame" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.225, -2.208, 0), (1.675, 2.208, 3.68)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/DarkTrimMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.225, -2.208, 0), (1.675, -2.208, 0), (1.675, 2.208, 0), (1.225, 2.208, 0), (1.225, -2.208, 3.68), (1.675, -2.208, 3.68), (1.675, 2.208, 3.68), (1.225, 2.208, 3.68)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "StoredFOUP_0_0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.33, -1.53, 0.72), (1.67, -1.17, 1.08)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/FOUPMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.33, -1.53, 0.72), (1.67, -1.53, 0.72), (1.67, -1.17, 0.72), (1.33, -1.17, 0.72), (1.33, -1.53, 1.08), (1.67, -1.53, 1.08), (1.67, -1.17, 1.08), (1.33, -1.17, 1.08)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "StoredFOUP_0_1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.33, -0.63, 0.72), (1.67, -0.27, 1.08)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/FOUPMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.33, -0.63, 0.72), (1.67, -0.63, 0.72), (1.67, -0.27, 0.72), (1.33, -0.27, 0.72), (1.33, -0.63, 1.08), (1.67, -0.63, 1.08), (1.67, -0.27, 1.08), (1.33, -0.27, 1.08)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "StoredFOUP_0_2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.33, 0.27, 0.72), (1.67, 0.63, 1.08)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/FOUPMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.33, 0.27, 0.72), (1.67, 0.27, 0.72), (1.67, 0.63, 0.72), (1.33, 0.63, 0.72), (1.33, 0.27, 1.08), (1.67, 0.27, 1.08), (1.67, 0.63, 1.08), (1.33, 0.63, 1.08)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "StoredFOUP_0_3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.33, 1.17, 0.72), (1.67, 1.53, 1.08)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/FOUPMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.33, 1.17, 0.72), (1.67, 1.17, 0.72), (1.67, 1.53, 0.72), (1.33, 1.53, 0.72), (1.33, 1.17, 1.08), (1.67, 1.17, 1.08), (1.67, 1.53, 1.08), (1.33, 1.53, 1.08)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "StoredFOUP_1_0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.33, -1.53, 1.44), (1.67, -1.17, 1.8)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/FOUPMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.33, -1.53, 1.44), (1.67, -1.53, 1.44), (1.67, -1.17, 1.44), (1.33, -1.17, 1.44), (1.33, -1.53, 1.8), (1.67, -1.53, 1.8), (1.67, -1.17, 1.8), (1.33, -1.17, 1.8)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "StoredFOUP_1_1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.33, -0.63, 1.44), (1.67, -0.27, 1.8)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/FOUPMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.33, -0.63, 1.44), (1.67, -0.63, 1.44), (1.67, -0.27, 1.44), (1.33, -0.27, 1.44), (1.33, -0.63, 1.8), (1.67, -0.63, 1.8), (1.67, -0.27, 1.8), (1.33, -0.27, 1.8)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "StoredFOUP_1_2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.33, 0.27, 1.44), (1.67, 0.63, 1.8)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/FOUPMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.33, 0.27, 1.44), (1.67, 0.27, 1.44), (1.67, 0.63, 1.44), (1.33, 0.63, 1.44), (1.33, 0.27, 1.8), (1.67, 0.27, 1.8), (1.67, 0.63, 1.8), (1.33, 0.63, 1.8)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "StoredFOUP_1_3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.33, 1.17, 1.44), (1.67, 1.53, 1.8)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/FOUPMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.33, 1.17, 1.44), (1.67, 1.17, 1.44), (1.67, 1.53, 1.44), (1.33, 1.53, 1.44), (1.33, 1.17, 1.8), (1.67, 1.17, 1.8), (1.67, 1.53, 1.8), (1.33, 1.53, 1.8)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "StoredFOUP_2_0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.33, -1.53, 2.16), (1.67, -1.17, 2.52)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/FOUPMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.33, -1.53, 2.16), (1.67, -1.53, 2.16), (1.67, -1.17, 2.16), (1.33, -1.17, 2.16), (1.33, -1.53, 2.52), (1.67, -1.53, 2.52), (1.67, -1.17, 2.52), (1.33, -1.17, 2.52)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "StoredFOUP_2_1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.33, -0.63, 2.16), (1.67, -0.27, 2.52)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/FOUPMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.33, -0.63, 2.16), (1.67, -0.63, 2.16), (1.67, -0.27, 2.16), (1.33, -0.27, 2.16), (1.33, -0.63, 2.52), (1.67, -0.63, 2.52), (1.67, -0.27, 2.52), (1.33, -0.27, 2.52)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "StoredFOUP_2_2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.33, 0.27, 2.16), (1.67, 0.63, 2.52)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/FOUPMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.33, 0.27, 2.16), (1.67, 0.27, 2.16), (1.67, 0.63, 2.16), (1.33, 0.63, 2.16), (1.33, 0.27, 2.52), (1.67, 0.27, 2.52), (1.67, 0.63, 2.52), (1.33, 0.63, 2.52)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "StoredFOUP_2_3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.33, 1.17, 2.16), (1.67, 1.53, 2.52)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/FOUPMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.33, 1.17, 2.16), (1.67, 1.17, 2.16), (1.67, 1.53, 2.16), (1.33, 1.53, 2.16), (1.33, 1.17, 2.52), (1.67, 1.17, 2.52), (1.67, 1.53, 2.52), (1.33, 1.53, 2.52)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "StoredFOUP_3_0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.33, -1.53, 2.88), (1.67, -1.17, 3.24)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/FOUPMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.33, -1.53, 2.88), (1.67, -1.53, 2.88), (1.67, -1.17, 2.88), (1.33, -1.17, 2.88), (1.33, -1.53, 3.24), (1.67, -1.53, 3.24), (1.67, -1.17, 3.24), (1.33, -1.17, 3.24)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "StoredFOUP_3_1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.33, -0.63, 2.88), (1.67, -0.27, 3.24)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/FOUPMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.33, -0.63, 2.88), (1.67, -0.63, 2.88), (1.67, -0.27, 2.88), (1.33, -0.27, 2.88), (1.33, -0.63, 3.24), (1.67, -0.63, 3.24), (1.67, -0.27, 3.24), (1.33, -0.27, 3.24)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "StoredFOUP_3_2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.33, 0.27, 2.88), (1.67, 0.63, 3.24)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/FOUPMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.33, 0.27, 2.88), (1.67, 0.27, 2.88), (1.67, 0.63, 2.88), (1.33, 0.63, 2.88), (1.33, 0.27, 3.24), (1.67, 0.27, 3.24), (1.67, 0.63, 3.24), (1.33, 0.63, 3.24)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "StoredFOUP_3_3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.33, 1.17, 2.88), (1.67, 1.53, 3.24)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/FOUPMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.33, 1.17, 2.88), (1.67, 1.17, 2.88), (1.67, 1.53, 2.88), (1.33, 1.53, 2.88), (1.33, 1.17, 3.24), (1.67, 1.17, 3.24), (1.67, 1.53, 3.24), (1.33, 1.53, 3.24)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "OHT_IO_Port" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1.325, -0.55, 0), (1.975, 0.55, 1.05)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </Asset/Looks/EFEMMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(1.325, -0.55, 0), (1.975, -0.55, 0), (1.975, 0.55, 0), (1.325, 0.55, 0), (1.325, -0.55, 1.05), (1.975, -0.55, 1.05), (1.975, 0.55, 1.05), (1.325, 0.55, 1.05)]
+            uniform token subdivisionScheme = "none"
+        }
+    }
+}
+

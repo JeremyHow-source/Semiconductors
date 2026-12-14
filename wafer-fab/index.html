@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>300mm Wafer Fab — Interactive 3D Walkthrough &amp; Collaborative Build</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/three.module.min.js",
+    "three/addons/": "../vendor/three/"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #061325;
+    --panel: rgba(9, 21, 40, 0.90);
+    --panel-solid: #0a182e;
+    --panel-elev: #122645;
+    --border: rgba(56, 189, 248, 0.24);
+    --border-strong: rgba(56, 189, 248, 0.55);
+    --text: #e6eef8;
+    --muted: #94aac6;
+    --accent: #38bdf8;
+    --accent-dark: #061325;
+    --amber: #f59e0b;
+    --emerald: #34d399;
+    --violet: #a78bfa;
+    --danger: #f87171;
+    --radius: 10px;
+    --shadow: 0 12px 32px rgba(2, 8, 20, 0.55);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  #canvas-wrap {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 35%, #122540 0%, #061325 78%);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  /* ===== TOP HUD BAR ===== */
+  .topbar {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    backdrop-filter: blur(12px);
+    box-shadow: var(--shadow);
+    flex-wrap: wrap;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.10);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 12.5px;
+    white-space: nowrap;
+    transition: background 0.18s, border-color 0.18s;
+  }
+  .back-link:hover { background: rgba(56, 189, 248, 0.22); border-color: var(--border-strong); }
+
+  .brand-title {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+  .brand-title strong {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f1f5f9;
+    letter-spacing: 0.01em;
+  }
+  .brand-title span {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .mode-group, .action-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .hud-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    min-height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(18, 38, 69, 0.72);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s, transform 0.12s, color 0.15s;
+  }
+  .hud-btn:hover { background: rgba(30, 58, 102, 0.92); border-color: var(--border-strong); }
+  .hud-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .hud-btn.active {
+    background: var(--accent);
+    color: var(--accent-dark);
+    border-color: var(--accent);
+  }
+  .hud-btn.mode-build.active {
+    background: var(--amber);
+    color: #1a1004;
+    border-color: var(--amber);
+  }
+  .hud-btn.mode-walk.active {
+    background: var(--emerald);
+    color: #042117;
+    border-color: var(--emerald);
+  }
+  .hud-btn .kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    opacity: 0.9;
+  }
+  .hud-btn.active .kbd {
+    background: rgba(0, 0, 0, 0.16);
+    border-color: rgba(0, 0, 0, 0.2);
+  }
+  .count-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(245, 158, 11, 0.22);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+  }
+
+  /* ===== BUILD PLACEMENT TOOLBAR ===== */
+  .build-bar {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 28;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(19, 27, 46, 0.94);
+    border: 1px solid rgba(245, 158, 11, 0.55);
+    border-radius: 12px;
+    backdrop-filter: blur(12px);
+    box-shadow: var(--shadow);
+    flex-wrap: wrap;
+    max-width: calc(100vw - 24px);
+  }
+  .build-bar.visible { display: flex; }
+  .build-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .build-chip:hover { border-color: rgba(245, 158, 11, 0.65); }
+  .build-chip.active {
+    background: rgba(245, 158, 11, 0.22);
+    border-color: var(--amber);
+    color: #fde68a;
+  }
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .build-hint {
+    font-size: 11.5px;
+    color: #fcd34d;
+    padding-left: 4px;
+  }
+
+  /* ===== RIGHT COLLAPSIBLE DRAWER ===== */
+  .drawer {
+    position: fixed;
+    top: 72px;
+    right: 12px;
+    bottom: 76px;
+    width: 348px;
+    max-width: calc(100vw - 24px);
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow);
+    transition: transform 0.22s ease, opacity 0.22s ease;
+    overflow: hidden;
+  }
+  .drawer.collapsed {
+    transform: translateX(calc(100% + 24px));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .drawer-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--border);
+    background: rgba(6, 19, 37, 0.65);
+  }
+  .drawer-tab {
+    padding: 11px 10px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .drawer-tab:hover { color: var(--text); }
+  .drawer-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: rgba(56, 189, 248, 0.06);
+  }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .drawer-body::-webkit-scrollbar { width: 6px; }
+  .drawer-body::-webkit-scrollbar-thumb { background: rgba(148, 170, 198, 0.35); border-radius: 3px; }
+
+  .filter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .filter-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+  .pill-btn {
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pill-btn.active {
+    background: rgba(56, 189, 248, 0.2);
+    color: #e0f2fe;
+    border-color: var(--accent);
+  }
+
+  .pin-card {
+    padding: 11px 12px;
+    border-radius: 10px;
+    background: rgba(18, 38, 69, 0.68);
+    border: 1px solid rgba(56, 189, 248, 0.18);
+    cursor: pointer;
+    transition: border-color 0.16s, background 0.16s, transform 0.12s;
+  }
+  .pin-card:hover {
+    border-color: var(--border-strong);
+    background: rgba(24, 49, 88, 0.85);
+    transform: translateY(-1px);
+  }
+  .pin-card.selected {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.4);
+  }
+  .pin-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .pin-card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f8fafc;
+    line-height: 1.3;
+  }
+  .pin-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+  .pin-tag.github { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
+  .pin-tag.local { background: rgba(245, 158, 11, 0.20); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+  .pin-tag.curated { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.40); }
+
+  .pin-meta {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 5px;
+    word-break: break-word;
+  }
+  .pin-notes {
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.48;
+  }
+  .pin-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px solid rgba(148, 170, 198, 0.14);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .pin-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .pin-link:hover { text-decoration: underline; }
+  .btn-danger-sm {
+    background: transparent;
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    color: #fca5a5;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .btn-danger-sm:hover { background: rgba(248, 113, 113, 0.18); }
+
+  /* Inspector Card */
+  .insp-card {
+    padding: 13px;
+    border-radius: 10px;
+    background: rgba(18, 38, 69, 0.72);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .insp-title { font-size: 15px; font-weight: 700; color: #f8fafc; }
+  .insp-path {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    color: var(--accent);
+    background: rgba(6, 19, 37, 0.7);
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    word-break: break-all;
+  }
+  .insp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .insp-stat {
+    background: rgba(6, 19, 37, 0.55);
+    border: 1px solid rgba(148, 170, 198, 0.15);
+    border-radius: 7px;
+    padding: 7px 8px;
+  }
+  .insp-stat label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .insp-stat strong { font-size: 12px; color: #f1f5f9; }
+  .insp-desc { font-size: 12.5px; color: #cbd5e1; line-height: 1.55; }
+  .insp-cta-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-primary {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: none;
+    background: var(--amber);
+    color: #1c1004;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-secondary {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { background: rgba(56, 189, 248, 0.22); }
+
+  /* ===== BOTTOM ZONE & TELEMETRY DOCK ===== */
+  .bottom-dock {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 24;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+    flex-wrap: wrap;
+  }
+  .zone-strip, .telemetry-pill {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    backdrop-filter: blur(12px);
+    box-shadow: var(--shadow);
+    flex-wrap: wrap;
+  }
+  .zone-btn {
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: rgba(18, 38, 69, 0.65);
+    color: #cbd5e1;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .zone-btn:hover { color: #fff; border-color: var(--border-strong); background: rgba(30, 58, 102, 0.9); }
+  .zone-btn.active {
+    background: rgba(56, 189, 248, 0.24);
+    border-color: var(--accent);
+    color: #e0f2fe;
+  }
+  .telemetry-pill {
+    padding: 7px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    gap: 10px;
+  }
+  .telemetry-pill strong { color: var(--accent); font-weight: 600; }
+
+  /* ===== WALK / FLY CROSSHAIR & KEYCAP HUD ===== */
+  .reticle {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+  }
+  .reticle.visible { display: flex; }
+  .reticle-dot {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(56, 189, 248, 0.9);
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    position: relative;
+  }
+  .reticle-dot::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    background: #fff;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .reticle-label {
+    margin-top: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(6, 19, 37, 0.86);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #e2e8f0;
+    white-space: nowrap;
+  }
+
+  .walk-hud {
+    position: fixed;
+    left: 14px;
+    bottom: 72px;
+    z-index: 22;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(6, 19, 37, 0.88);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    backdrop-filter: blur(10px);
+    font-size: 11.5px;
+    color: #cbd5e1;
+    max-width: 310px;
+  }
+  .walk-hud.visible { display: flex; }
+  .walk-hud-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    color: var(--emerald);
+  }
+  .walk-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 10px;
+    line-height: 1.5;
+  }
+  .walk-keys kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+  }
+
+  /* ===== FLOATING 3D PIN LABELS ===== */
+  #pin-labels-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 12;
+    overflow: hidden;
+  }
+  .pin-badge-3d {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    pointer-events: auto;
+    display: block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(6, 19, 37, 0.88);
+    border: 1px solid rgba(245, 158, 11, 0.65);
+    color: #fef3c7;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    transition: transform 0.14s, background 0.14s;
+  }
+  .pin-badge-3d:hover {
+    transform: translate(-50%, -108%) scale(1.04);
+    background: rgba(245, 158, 11, 0.94);
+    color: #1c1004;
+  }
+  .pin-badge-3d.github { border-color: rgba(52, 211, 153, 0.8); color: #d1fae5; }
+  .pin-badge-3d.curated { border-color: rgba(56, 189, 248, 0.75); color: #e0f2fe; }
+
+  /* ===== MODAL COMPOSER ===== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(2, 8, 20, 0.74);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 520px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--panel-solid);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .modal-head h2 { font-size: 17px; font-weight: 700; color: #f8fafc; }
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .modal-close:hover { color: #fff; border-color: var(--danger); }
+
+  .form-group { margin-bottom: 12px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 5px;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #061325;
+    color: #f1f5f9;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  .form-group textarea { min-height: 86px; resize: vertical; line-height: 1.5; }
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .coord-banner {
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid var(--border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    color: #bae6fd;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  /* ===== LOADING OVERLAY & TOAST ===== */
+  .loader-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #061325;
+    transition: opacity 0.35s ease;
+  }
+  .loader-overlay.hidden { opacity: 0; pointer-events: none; }
+  .spinner {
+    width: 38px;
+    height: 38px;
+    border: 3px solid rgba(56, 189, 248, 0.2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .toast {
+    position: fixed;
+    bottom: 72px;
+    left: 50%;
+    transform: translateX(-50%) translateY(14px);
+    z-index: 70;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: #0f294a;
+    border: 1px solid var(--accent);
+    color: #e0f2fe;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Touch D-pad for mobile walkthrough */
+  .touch-pad {
+    position: fixed;
+    left: 14px;
+    bottom: 76px;
+    z-index: 23;
+    display: none;
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(2, 44px);
+    gap: 6px;
+  }
+  .touch-pad.visible { display: grid; }
+  .touch-key {
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: rgba(9, 21, 40, 0.85);
+    color: #f8fafc;
+    font-weight: 700;
+    font-size: 14px;
+    touch-action: none;
+    user-select: none;
+  }
+  .touch-key:active { background: var(--accent); color: #061325; }
+
+  @media (max-width: 860px) {
+    .brand-title span { display: none; }
+    .hud-btn .kbd { display: none; }
+    .telemetry-pill { display: none; }
+    .drawer { top: 118px; bottom: 72px; width: calc(100vw - 24px); }
+    .build-bar { top: 118px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="canvas-wrap" aria-label="Interactive 300mm Semiconductor Wafer Fab 3D Viewport"></div>
+<div id="pin-labels-layer" aria-hidden="false"></div>
+
+<!-- LOADING OVERLAY -->
+<div class="loader-overlay" id="loader">
+  <div class="spinner" aria-hidden="true"></div>
+  <strong style="font-size:15px;color:#e0f2fe;">Loading 300mm Semiconductor Wafer Fab…</strong>
+  <span style="font-size:12px;color:#94aac6;">OpenUSD → WebGL · 4 Cleanroom Zones · 17 Tools · Dual-Lane OHT</span>
+</div>
+
+<!-- TOP HUD BAR -->
+<header class="topbar" role="banner">
+  <div class="brand-group">
+    <a class="back-link" href="../index.html" title="Return to Semiconductor Reading Notes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      Notes Library
+    </a>
+    <div class="brand-title">
+      <strong>300mm Semiconductor Wafer Fab · 3D Lab</strong>
+      <span>Interactive Walkthrough &amp; Collaborative Community Build</span>
+    </div>
+  </div>
+
+  <div class="mode-group" role="toolbar" aria-label="Navigation and build modes">
+    <button class="hud-btn active" id="btn-mode-orbit" title="Orbit, pan and inspect tools">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"/></svg>
+      Orbit / Pan <span class="kbd">1</span>
+    </button>
+    <button class="hud-btn mode-walk" id="btn-mode-walk" title="First-person Minecraft-style WASD walkthrough">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="m9 20 3-6 3 6"/><path d="m6 12 6-2 6 2"/><path d="M12 10v4"/></svg>
+      Walk / Fly <span class="kbd">F</span>
+    </button>
+    <button class="hud-btn mode-build" id="btn-mode-build" title="Place a 3D suggestion block or pin anywhere in the fab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-9 5-9-5V8l9-5 9 5z"/><path d="m3.3 7.3 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      Suggest / Place <span class="kbd">B</span>
+    </button>
+  </div>
+
+  <div class="action-group">
+    <button class="hud-btn" id="btn-cutaway" title="Toggle ceiling FFU grid and side walls cutaway">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span id="cutaway-label">Cutaway</span> <span class="kbd">T</span>
+    </button>
+    <button class="hud-btn active" id="btn-oht" title="Toggle overhead OHT FOUP shuttle motion">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8V5h10v3"/><circle cx="8" cy="18" r="1"/><circle cx="16" cy="18" r="1"/></svg>
+      OHT Live
+    </button>
+    <button class="hud-btn" id="btn-drawer" title="Toggle Community Suggestions & Tool Inspector drawer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Pins <span class="count-pill" id="pin-count-badge">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- BUILD / SUGGEST PLACEMENT BAR -->
+<div class="build-bar" id="build-bar" role="region" aria-label="Suggestion block palette">
+  <button class="build-chip active" data-block="module"><span class="swatch" style="background:#f59e0b"></span>Module Add-on</button>
+  <button class="build-chip" data-block="console"><span class="swatch" style="background:#38bdf8"></span>HMI Console</button>
+  <button class="build-chip" data-block="routing"><span class="swatch" style="background:#a78bfa"></span>Pipe / Duct</button>
+  <button class="build-chip" data-block="fixture"><span class="swatch" style="background:#34d399"></span>Sensor / Fixture</button>
+  <button class="build-chip" data-block="pin"><span class="swatch" style="background:#f87171"></span>Note Pin Only</button>
+  <button class="build-chip" id="btn-rotate-ghost" title="Rotate proposed block 15 degrees">Rotate <span style="opacity:0.75">(R)</span></button>
+  <span class="build-hint" id="build-hint">Click any machine or floor spot to place</span>
+</div>
+
+<!-- WALK MODE CROSSHAIR & HUD -->
+<div class="reticle" id="reticle">
+  <div class="reticle-dot"></div>
+  <div class="reticle-label" id="reticle-label">Walk Mode — Aim at any tool</div>
+</div>
+
+<div class="walk-hud" id="walk-hud">
+  <div class="walk-hud-title">
+    <span id="walk-mode-status">Floor Walk (Gravity ON · 1.7m)</span>
+    <span style="font-size:10.5px;color:#94aac6;">ESC to exit</span>
+  </div>
+  <div class="walk-keys">
+    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
+    <span><kbd>G</kbd> Gravity / Fly</span>
+    <span><kbd>E</kbd>/<kbd>Q</kbd> Up/Down</span>
+    <span><kbd>Shift</kbd> Sprint</span>
+    <span><kbd>P</kbd> Drop Pin Here</span>
+  </div>
+</div>
+
+<!-- TOUCH D-PAD (SHOWN ON TOUCH DEVICES IN WALK MODE) -->
+<div class="touch-pad" id="touch-pad" aria-label="Touch movement controls">
+  <div></div>
+  <button class="touch-key" data-move="forward" aria-label="Move forward">▲</button>
+  <div></div>
+  <button class="touch-key" data-move="left" aria-label="Strafe left">◀</button>
+  <button class="touch-key" data-move="back" aria-label="Move back">▼</button>
+  <button class="touch-key" data-move="right" aria-label="Strafe right">▶</button>
+</div>
+
+<!-- RIGHT COLLAPSIBLE DRAWER -->
+<aside class="drawer" id="drawer" aria-label="Community suggestions and equipment inspector">
+  <div class="drawer-tabs" role="tablist">
+    <button class="drawer-tab active" id="tab-pins" role="tab" aria-selected="true">Community Pins (<span id="tab-pin-count">0</span>)</button>
+    <button class="drawer-tab" id="tab-inspector" role="tab" aria-selected="false">Tool Inspector</button>
+  </div>
+
+  <!-- TAB 1: COMMUNITY SUGGESTIONS -->
+  <div class="drawer-body" id="panel-pins">
+    <div class="filter-row">
+      <div class="filter-pills" id="pin-filters">
+        <button class="pill-btn active" data-filter="all">All</button>
+        <button class="pill-btn" data-filter="github">GitHub Live</button>
+        <button class="pill-btn" data-filter="local">My Drafts</button>
+        <button class="pill-btn" data-filter="curated">Roadmap</button>
+      </div>
+      <button class="pill-btn" id="btn-refresh-gh" title="Reload live open issues from GitHub">↻ Sync</button>
+    </div>
+    <div id="gh-status-line" style="font-size:11px;color:var(--muted);">Loading collaborative pins from GitHub Issues…</div>
+    <div id="pin-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+
+  <!-- TAB 2: TOOL INSPECTOR -->
+  <div class="drawer-body" id="panel-inspector" style="display:none;">
+    <div class="insp-card" id="inspector-content">
+      <div class="insp-title">Click any machine in the Fab</div>
+      <p class="insp-desc">Select an EUV lithography scanner, plasma etch cluster, CVD/ALD chamber, CMP polisher, wet bench, CD-SEM metrology station, FOUP stocker, or OHT overhead shuttle to inspect its OpenUSD path, dimensions, and propose targeted upgrades.</p>
+      <div class="insp-cta-row">
+        <button class="btn-primary" id="btn-start-place-empty">Place a Suggestion Block</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- BOTTOM ZONE BAR + COORDINATE TELEMETRY -->
+<div class="bottom-dock">
+  <nav class="zone-strip" aria-label="Jump to wafer fab zone">
+    <button class="zone-btn active" data-zone="main_aisle">Main Aisle</button>
+    <button class="zone-btn" data-zone="litho">1 · Litho</button>
+    <button class="zone-btn" data-zone="etch_dep">2 · Etch &amp; Dep</button>
+    <button class="zone-btn" data-zone="cmp_clean">3 · CMP &amp; Clean</button>
+    <button class="zone-btn" data-zone="metrology">4 · Metrology</button>
+    <button class="zone-btn" data-zone="oht_rail">OHT Rail</button>
+    <button class="zone-btn" data-zone="overview">Overview</button>
+  </nav>
+  <div class="telemetry-pill" aria-live="polite">
+    <span id="telem-zone">Zone 1 · Litho</span>
+    <span>USD <strong id="telem-coords">(0.0, -19.2, 1.7)</strong></span>
+  </div>
+</div>
+
+<!-- SUGGESTION COMPOSER MODAL -->
+<div class="modal-backdrop" id="suggest-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="modal-title">Submit Collaborative Fab Suggestion</h2>
+      <button class="modal-close" id="btn-modal-close" aria-label="Close modal">×</button>
+    </div>
+
+    <div class="coord-banner" id="modal-coord-banner">
+      Target: /World · OpenUSD (0.00, 0.00, 0.00) m
+    </div>
+
+    <form id="suggest-form">
+      <div class="form-group">
+        <label for="sug-title">Suggestion Title *</label>
+        <input id="sug-title" type="text" required maxlength="90" placeholder="e.g. Add local scrubber exhaust trunk behind Etch_Cluster_L2">
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="sug-category">Category</label>
+          <select id="sug-category">
+            <option value="addition">Add Equipment / Module</option>
+            <option value="layout">Layout / Aisle Clearance</option>
+            <option value="process">Semiconductor Process Accuracy</option>
+            <option value="detail">3D Detail / Look-Dev</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sug-author">Your Name / Handle (optional)</label>
+          <input id="sug-author" type="text" maxlength="40" placeholder="e.g. @fab-engineer">
+        </div>
+      </div>
+
+      <div class="form-row-3" id="sug-dims-row">
+        <div class="form-group">
+          <label for="sug-sx">Width X (m)</label>
+          <input id="sug-sx" type="number" step="0.1" min="0.1" max="12" value="1.2">
+        </div>
+        <div class="form-group">
+          <label for="sug-sy">Depth Y (m)</label>
+          <input id="sug-sy" type="number" step="0.1" min="0.1" max="12" value="1.0">
+        </div>
+        <div class="form-group">
+          <label for="sug-sz">Height Z (m)</label>
+          <input id="sug-sz" type="number" step="0.1" min="0.1" max="5" value="1.6">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="sug-notes">Engineering Rationale / Improvement Notes *</label>
+        <textarea id="sug-notes" required placeholder="Describe what should be added, relocated, or detailed at this spot in the cleanroom..."></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btn-save-local">Save Local Draft Only</button>
+        <button type="submit" class="btn-primary">Pin &amp; Open GitHub Issue →</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { PointerLockControls } from 'three/addons/PointerLockControls.js';
+
+// =========================================================================
+// 1. CONSTANTS, TOOL METADATA & COORDINATE TRANSFORMS (OpenUSD Z-up <-> Three Y-up)
+// =========================================================================
+const GITHUB_REPO = 'JeremyHow-source/Semiconductors';
+const GITHUB_ISSUES_API = `https://api.github.com/repos/${GITHUB_REPO}/issues?labels=fab-suggestion&state=open&per_page=100`;
+const GITHUB_NEW_ISSUE_URL = `https://github.com/${GITHUB_REPO}/issues/new`;
+const LOCAL_STORAGE_KEY = 'waferfab_local_suggestions_v1';
+
+const usdToThree = (u) => new THREE.Vector3(u[0], u[2], -u[1]);
+const threeToUsd = (v) => [
+  Number(v.x.toFixed(2)),
+  Number((-v.z).toFixed(2)),
+  Number(v.y.toFixed(2)),
+];
+
+const BLOCK_PRESETS = {
+  module:  { label: 'Module Add-on',   color: 0xf59e0b, size: [1.2, 1.0, 1.6] },
+  console: { label: 'HMI Console',     color: 0x38bdf8, size: [0.65, 0.8, 1.4] },
+  routing: { label: 'Pipe / Duct',     color: 0xa78bfa, size: [0.55, 0.55, 2.4] },
+  fixture: { label: 'Sensor / Fixture',color: 0x34d399, size: [0.6, 0.6, 0.6] },
+  pin:     { label: 'Note Pin Only',   color: 0xf87171, size: [0.35, 0.35, 0.35] },
+};
+
+const TOOL_CATALOG = {
+  Litho_EUV: {
+    name: 'EUV / DUV Lithography Scanner',
+    zone: 'Zone 1: Photolithography (Yellow Room)',
+    footprint: '5.4m × 4.2m × 3.2m',
+    role: '13.5nm EUV wafer exposure scanner with dual-stage reticle/wafer chucks, EFEM 3-load-port FOUP interface, and amber UV-filtered cleanroom isolation.',
+  },
+  Etch_Cluster: {
+    name: 'Plasma Etch Cluster Tool',
+    zone: 'Zone 2: Etch & Deposition',
+    footprint: '4.4m × 3.4m × 2.4m',
+    role: 'Multi-chamber radial vacuum transfer cluster (ICP/CCP plasma etch) for high-aspect-ratio HAR contact/TSV/fin patterning with centralized wafer handler.',
+  },
+  Dep_CVD: {
+    name: 'CVD / ALD Deposition Cluster',
+    zone: 'Zone 2: Etch & Deposition',
+    footprint: '4.6m × 3.4m × 2.5m',
+    role: 'Thin-film PECVD / Atomic Layer Deposition cluster tool depositing high-k dielectrics, barrier liners (TaN/TiN), and inter-metal dielectric stacks.',
+  },
+  CMP_Polisher: {
+    name: 'Chemical Mechanical Planarization (CMP)',
+    zone: 'Zone 3: CMP & Wet Clean',
+    footprint: '5.2m × 3.2m × 2.2m',
+    role: 'Multi-platen slurry polishing + post-CMP megasonic brush cleaner for Cu damascene overburden removal and global wafer planarization.',
+  },
+  WetClean: {
+    name: 'Single-Wafer Wet Clean Bench',
+    zone: 'Zone 3: CMP & Wet Clean',
+    footprint: '4.2m × 3.2m × 2.3m',
+    role: 'Spin-rinse-dry chemical cleaning tool (SC1/SC2, DHF, SPM) removing nanoscale particles, native oxides, and post-etch polymers.',
+  },
+  Metrology_SEM: {
+    name: 'Inline CD-SEM / Defect Metrology',
+    zone: 'Zone 4: Metrology & FOUP Stocker',
+    footprint: '2.8m × 2.4m × 2.1m',
+    role: 'Automated Critical Dimension Scanning Electron Microscope measuring sub-10nm gate/pitch uniformity, overlay error, and killer defect maps.',
+  },
+  FOUP_Stocker: {
+    name: 'Automated FOUP Stocker (AMHS)',
+    zone: 'Zone 4: Metrology & FOUP Stocker',
+    footprint: '3.4m × 4.8m × 4.0m',
+    role: 'High-density N2-purged automated carousel storing 25-wafer 300mm FOUP pods, interfaced directly to the overhead OHT transport loop.',
+  },
+  OHT_: {
+    name: 'Overhead Hoist Transport (OHT) Shuttle',
+    zone: 'Spine Overhead Monorail (Z = 3.65m)',
+    footprint: '0.82m × 0.56m × 0.85m',
+    role: 'Ceiling-suspended linear-motor carrier delivering 300mm FOUP pods directly onto tool EFEM load ports at >3 m/s without floor congestion.',
+  },
+};
+
+// Zone viewpoints expressed in OpenUSD Z-up coordinates (auto-converted to Three.js Y-up)
+const ZONES = {
+  main_aisle: { label: 'Main Aisle',       eye: [0.0, -19.2, 1.72], target: [0.0, 5.0, 1.72] },
+  litho:      { label: 'Zone 1 · Litho',   eye: [1.1, -13.2, 1.72], target: [-4.65, -13.2, 1.55] },
+  etch_dep:   { label: 'Zone 2 · Etch/Dep',eye: [0.0, -4.8, 1.72],  target: [0.0, 4.0, 1.65] },
+  cmp_clean:  { label: 'Zone 3 · CMP',     eye: [0.0, 6.0, 1.72],   target: [0.0, 13.0, 1.65] },
+  metrology:  { label: 'Zone 4 · Metrology',eye: [-0.4, 14.0, 1.72],target: [2.2, 17.5, 1.75] },
+  oht_rail:   { label: 'OHT Rail',         eye: [0.0, -16.5, 3.22], target: [0.0, 10.0, 3.55] },
+  overview:   { label: 'Cutaway Overview', eye: [-20.0, -30.0, 22.0], target: [0.0, 0.0, 1.0] },
+};
+
+function zoneLabelFromUsd(u) {
+  const [x, y, z] = Array.isArray(u) ? u : [0, u, 1.7];
+  if (z > 5.0 || Math.abs(x) > 12.0 || Math.abs(y) > 22.0) return 'Fab Cutaway Overview';
+  if (y < -6) return 'Zone 1 · Litho (Yellow Room)';
+  if (y < 6)  return 'Zone 2 · Etch & Deposition';
+  if (y < 14) return 'Zone 3 · CMP & Wet Clean';
+  return 'Zone 4 · Metrology & Stocker';
+}
+function zoneLabelFromUsdY(yUsd) { return zoneLabelFromUsd([0, yUsd, 1.7]); }
+
+// =========================================================================
+// 2. THREE.JS SCENE, RENDERER, LIGHTING & CONTROLS
+// =========================================================================
+const wrap = document.getElementById('canvas-wrap');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x071426);
+scene.fog = new THREE.FogExp2(0x071426, 0.0085);
+
+const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.08, 220);
+const initEye = usdToThree(ZONES.main_aisle.eye);
+const initTarget = usdToThree(ZONES.main_aisle.target);
+camera.position.copy(initEye);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+wrap.appendChild(renderer.domElement);
+
+// Cleanroom lighting: subtle hemisphere + directional key + Zone 1 amber safelight vs Zones 2-4 cool white
+const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.85);
+scene.add(hemi);
+
+const dirKey = new THREE.DirectionalLight(0xf8fafc, 1.05);
+dirKey.position.set(-16, 26, 22);
+dirKey.castShadow = true;
+dirKey.shadow.mapSize.set(2048, 2048);
+dirKey.shadow.camera.left = -26;
+dirKey.shadow.camera.right = 26;
+dirKey.shadow.camera.top = 26;
+dirKey.shadow.camera.bottom = -26;
+dirKey.shadow.bias = -0.0005;
+scene.add(dirKey);
+
+// Zone-coded interior cleanroom ceiling lights
+const ceilingLights = [
+  // Zone 1: Photolithography Yellow Room (USD Y = -16.5, -10.0 -> Three Z = +16.5, +10.0)
+  { pos: [0, 4.2, 16.5],  color: 0xffb324, intensity: 14, dist: 16 },
+  { pos: [0, 4.2, 10.0],  color: 0xffb324, intensity: 14, dist: 16 },
+  // Zones 2-4: ISO Class 3 cool-white cleanroom spine
+  { pos: [0, 4.2, 2.0],   color: 0xe0f2fe, intensity: 14, dist: 18 },
+  { pos: [0, 4.2, -5.0],  color: 0xe0f2fe, intensity: 14, dist: 18 },
+  { pos: [0, 4.2, -12.0], color: 0xe0f2fe, intensity: 14, dist: 18 },
+  { pos: [0, 4.2, -18.0], color: 0xe0f2fe, intensity: 12, dist: 16 },
+];
+for (const cfg of ceilingLights) {
+  const pl = new THREE.PointLight(cfg.color, cfg.intensity, cfg.dist, 1.5);
+  pl.position.set(...cfg.pos);
+  scene.add(pl);
+}
+
+// OrbitControls (Orbit + Pan + Zoom)
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.enableDamping = true;
+orbit.dampingFactor = 0.08;
+orbit.screenSpacePanning = true;
+orbit.maxDistance = 85;
+orbit.minDistance = 0.6;
+orbit.target.copy(initTarget);
+orbit.update();
+
+// PointerLockControls (Minecraft-style Walk / Fly)
+const pointerLock = new PointerLockControls(camera, renderer.domElement);
+scene.add(pointerLock.object);
+
+// =========================================================================
+// 3. STATE & SCENE GROUPS
+// =========================================================================
+let fabRoot = null;
+const fabPickables = [];
+const cutawayTargets = [];
+const ohtShuttles = [];
+
+let mode = 'orbit'; // 'orbit' | 'walk' | 'build'
+let walkGravity = true;
+let walkSpeed = 4.5;
+let walkVelocityY = 0;
+let ohtRunning = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cutawayOn = false;
+let activeBlockType = 'module';
+let ghostRotDeg = 0;
+let selectedToolRoot = null;
+let selectedPinId = null;
+let currentFilter = 'all';
+let pendingPlacement = null; // { threePos, usdPos, targetPrim, zone, blockType, rotZDeg }
+let glideAnim = null;
+
+const keysPressed = new Set();
+const touchMoves = new Set();
+const suggestionsGroup = new THREE.Group();
+suggestionsGroup.name = 'CollaborativeSuggestions';
+scene.add(suggestionsGroup);
+
+const selectionHighlight = new THREE.BoxHelper(new THREE.Object3D(), 0x38bdf8);
+selectionHighlight.visible = false;
+scene.add(selectionHighlight);
+
+// Ghost preview mesh for Minecraft-style placement
+const ghostGroup = new THREE.Group();
+ghostGroup.visible = false;
+const ghostFillMat = new THREE.MeshStandardMaterial({
+  color: 0xf59e0b,
+  transparent: true,
+  opacity: 0.42,
+  roughness: 0.3,
+  emissive: 0xf59e0b,
+  emissiveIntensity: 0.35,
+  depthWrite: false,
+});
+const ghostWireMat = new THREE.LineBasicMaterial({ color: 0xfef3c7 });
+let ghostMesh = null;
+let ghostEdges = null;
+scene.add(ghostGroup);
+
+function rebuildGhostGeometry() {
+  if (ghostMesh) { ghostGroup.remove(ghostMesh); ghostMesh.geometry.dispose(); }
+  if (ghostEdges) { ghostGroup.remove(ghostEdges); ghostEdges.geometry.dispose(); }
+  const preset = BLOCK_PRESETS[activeBlockType] || BLOCK_PRESETS.module;
+  const [sx, sy, sz] = preset.size; // USD X, Y, Z -> Three X, Z, Y
+  const geo = activeBlockType === 'pin'
+    ? new THREE.OctahedronGeometry(0.24, 0)
+    : new THREE.BoxGeometry(sx, sz, sy);
+  ghostFillMat.color.setHex(preset.color);
+  ghostFillMat.emissive.setHex(preset.color);
+  ghostMesh = new THREE.Mesh(geo, ghostFillMat);
+  ghostEdges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), ghostWireMat);
+  ghostGroup.add(ghostMesh, ghostEdges);
+  ghostGroup.rotation.y = THREE.MathUtils.degToRad(ghostRotDeg);
+}
+rebuildGhostGeometry();
+
+// =========================================================================
+// 4. LOAD fab.glb & PREPARE TOOLS / CUTAWAY / ANIMATED OHT SHUTTLES
+// =========================================================================
+function findToolMeta(node) {
+  let cur = node;
+  while (cur && cur !== fabRoot) {
+    const clean = (cur.name || '').replace(/\.\d+$/, '');
+    for (const prefix of Object.keys(TOOL_CATALOG)) {
+      if (clean.startsWith(prefix)) {
+        return { root: cur, primName: clean, meta: TOOL_CATALOG[prefix] };
+      }
+    }
+    cur = cur.parent;
+  }
+  return null;
+}
+
+function getUsdPrimPathForNode(node) {
+  const tool = findToolMeta(node);
+  if (tool) {
+    if (tool.primName.startsWith('OHT_')) return `/World/OHTSystem/Vehicles/${tool.primName}`;
+    return `/World/Equipment/${tool.primName}`;
+  }
+  const clean = (node.name || 'Floor').replace(/\.\d+$/, '');
+  if (clean.includes('Rail') || clean.includes('PowerBus') || clean.includes('Crossover')) {
+    return `/World/OHTSystem/${clean}`;
+  }
+  if (clean.includes('Floor') || clean.includes('Aisle') || clean.includes('Wall') || clean.includes('LithoPartition')) {
+    return `/World/Architecture/${clean}`;
+  }
+  return '/World';
+}
+
+const loader = new GLTFLoader();
+loader.load(
+  './fab.glb',
+  (gltf) => {
+    fabRoot = gltf.scene;
+    fabRoot.traverse((child) => {
+      if (child.isMesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+        fabPickables.push(child);
+
+        // Enhance glass translucency cleanly in Three.js
+        const mat = child.material;
+        if (mat && mat.name && mat.name.includes('YellowRoomGlass')) {
+          mat.transparent = true;
+          mat.opacity = 0.28;
+          mat.depthWrite = false;
+          mat.side = THREE.DoubleSide;
+        }
+      }
+      const n = (child.name || '').replace(/\.\d+$/, '');
+      if (n === 'PI_CeilingFFUGrid' || n === 'Wall_Left' || n === 'Wall_Right') {
+        cutawayTargets.push(child);
+      }
+      if (/^OHT_\d{2}$/.test(n)) {
+        const lane = child.position.x < 0 ? -1 : 1; // -1 = left rail, +1 = right rail
+        ohtShuttles.push({
+          obj: child,
+          lane,
+          baseX: child.position.x,
+          baseY: child.position.y,
+          zPos: child.position.z,
+          speed: 2.4,
+        });
+      }
+    });
+    scene.add(fabRoot);
+    document.getElementById('loader').classList.add('hidden');
+    showToast('Loaded 300mm Wafer Fab — Orbit, press F to Walk, or B to Suggest');
+  },
+  undefined,
+  (err) => {
+    console.error('Failed to load fab.glb:', err);
+    document.getElementById('loader').innerHTML =
+      '<strong style="color:#f87171;">Could not load fab.glb</strong><span style="color:#94aac6;font-size:12px;">Serve over HTTP (e.g. python3 -m http.server) or GitHub Pages.</span>';
+  }
+);
+
+// =========================================================================
+// 5. COLLABORATIVE SUGGESTIONS (Curated + Live GitHub Issues + Local Drafts)
+// =========================================================================
+let allSuggestions = [];
+const pinMeshes = [];
+const pinLabelEls = new Map();
+
+function loadLocalDrafts() {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalDrafts(drafts) {
+  try {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(drafts));
+  } catch {}
+}
+
+function parseIssuePayload(issue) {
+  const body = issue.body || '';
+  const m = body.match(/```json\s*(\{[\s\S]*?\})\s*```/);
+  if (!m) return null;
+  try {
+    const parsed = JSON.parse(m[1]);
+    if (parsed.schema !== 'waferfab-suggestion-v1' || !Array.isArray(parsed.usdPos)) return null;
+    return {
+      id: `gh-${issue.number}`,
+      issueNumber: issue.number,
+      issueUrl: issue.html_url,
+      source: 'github',
+      title: parsed.title || issue.title.replace(/^\[Fab 3D\]\s*/i, ''),
+      category: parsed.category || 'addition',
+      blockType: parsed.blockType || 'module',
+      targetPrim: parsed.targetPrim || '/World',
+      zone: parsed.zone || zoneLabelFromUsdY(parsed.usdPos[1]),
+      author: parsed.author || `@${issue.user?.login || 'contributor'}`,
+      usdPos: parsed.usdPos,
+      usdSize: parsed.usdSize || [1.0, 1.0, 1.2],
+      rotZDeg: Number(parsed.rotZDeg || 0),
+      notes: parsed.notes || '',
+      comments: issue.comments || 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function loadAllSuggestions() {
+  const statusEl = document.getElementById('gh-status-line');
+  let curated = [];
+  try {
+    const res = await fetch('./suggestions.json', { cache: 'no-cache' });
+    if (res.ok) {
+      const json = await res.json();
+      curated = json.suggestions || [];
+    }
+  } catch {}
+
+  let githubPins = [];
+  let ghNote = '';
+  try {
+    statusEl.textContent = 'Syncing open suggestions from GitHub Issues…';
+    const res = await fetch(GITHUB_ISSUES_API, { headers: { Accept: 'application/vnd.github+json' } });
+    if (res.ok) {
+      const issues = await res.json();
+      githubPins = issues.map(parseIssuePayload).filter(Boolean);
+      ghNote = `Live GitHub sync: ${githubPins.length} community issue(s) · ${curated.length} roadmap pin(s)`;
+    } else {
+      ghNote = `GitHub API rate-limited (${res.status}) — showing roadmap + your local drafts`;
+    }
+  } catch {
+    ghNote = 'Offline mode — showing roadmap pins + your local drafts';
+  }
+
+  const localDrafts = loadLocalDrafts();
+  allSuggestions = [...githubPins, ...localDrafts, ...curated];
+  statusEl.textContent = ghNote;
+  rebuildSuggestionVisuals();
+  renderSuggestionList();
+}
+
+function rebuildSuggestionVisuals() {
+  // Clear previous 3D pin objects
+  while (suggestionsGroup.children.length > 0) {
+    const c = suggestionsGroup.children[0];
+    suggestionsGroup.remove(c);
+  }
+  pinMeshes.length = 0;
+
+  const labelsLayer = document.getElementById('pin-labels-layer');
+  labelsLayer.innerHTML = '';
+  pinLabelEls.clear();
+
+  for (const sug of allSuggestions) {
+    const preset = BLOCK_PRESETS[sug.blockType] || BLOCK_PRESETS.module;
+    const group = new THREE.Group();
+    const tPos = usdToThree(sug.usdPos);
+    group.position.copy(tPos);
+    group.rotation.y = THREE.MathUtils.degToRad(sug.rotZDeg || 0);
+    group.userData.suggestionId = sug.id;
+
+    const colorHex = sug.source === 'github' ? 0x34d399 : preset.color;
+    const [sx, sy, sz] = sug.usdSize || preset.size;
+
+    if (sug.blockType !== 'pin') {
+      const boxGeo = new THREE.BoxGeometry(sx, sz, sy);
+      const boxMat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity: 0.34,
+        emissive: colorHex,
+        emissiveIntensity: 0.28,
+        roughness: 0.35,
+        depthWrite: false,
+      });
+      const boxMesh = new THREE.Mesh(boxGeo, boxMat);
+      boxMesh.userData.suggestionId = sug.id;
+      const wire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(boxGeo),
+        new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9 })
+      );
+      group.add(boxMesh, wire);
+      pinMeshes.push(boxMesh);
+    }
+
+    // Floating diamond beacon above block
+    const beaconH = sug.blockType === 'pin' ? 0.35 : (sz * 0.5 + 0.45);
+    const beaconGeo = new THREE.OctahedronGeometry(0.18, 0);
+    const beaconMat = new THREE.MeshStandardMaterial({
+      color: colorHex,
+      emissive: colorHex,
+      emissiveIntensity: 0.7,
+      roughness: 0.2,
+    });
+    const beacon = new THREE.Mesh(beaconGeo, beaconMat);
+    beacon.position.y = beaconH;
+    beacon.userData.suggestionId = sug.id;
+    beacon.userData.isBeacon = true;
+    beacon.userData.baseY = beaconH;
+    group.add(beacon);
+    pinMeshes.push(beacon);
+
+    suggestionsGroup.add(group);
+
+    // 2D projected floating pill badge
+    const el = document.createElement('button');
+    el.className = `pin-badge-3d ${sug.source}`;
+    el.textContent = sug.issueNumber ? `#${sug.issueNumber} ${sug.title}` : sug.title;
+    el.title = `${sug.title} (${sug.targetPrim})`;
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      focusSuggestion(sug.id);
+    });
+    labelsLayer.appendChild(el);
+    pinLabelEls.set(sug.id, { el, group, beaconH: beaconH + 0.28 });
+  }
+
+  document.getElementById('pin-count-badge').textContent = String(allSuggestions.length);
+  document.getElementById('tab-pin-count').textContent = String(allSuggestions.length);
+}
+
+function renderSuggestionList() {
+  const list = document.getElementById('pin-list');
+  const filtered = allSuggestions.filter((s) => currentFilter === 'all' || s.source === currentFilter);
+  if (filtered.length === 0) {
+    list.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:12px;">No pins in this filter yet. Click <strong>Suggest / Place (B)</strong> to drop a 3D build suggestion anywhere in the cleanroom.</div>';
+    return;
+  }
+
+  list.innerHTML = '';
+  for (const sug of filtered) {
+    const card = document.createElement('div');
+    card.className = 'pin-card' + (sug.id === selectedPinId ? ' selected' : '');
+    const badgeLabel = sug.source === 'github' ? `GitHub #${sug.issueNumber}` : sug.source === 'local' ? 'Local Draft' : 'Roadmap';
+    const dimsTxt = sug.blockType === 'pin' ? 'Pin note' : `${sug.usdSize.join('×')}m`;
+
+    card.innerHTML = `
+      <div class="pin-card-head">
+        <div class="pin-card-title">${escapeHtml(sug.title)}</div>
+        <span class="pin-tag ${sug.source}">${badgeLabel}</span>
+      </div>
+      <div class="pin-meta">${escapeHtml(sug.targetPrim)} · ${dimsTxt}</div>
+      <div class="pin-notes">${escapeHtml(sug.notes)}</div>
+      <div class="pin-actions">
+        <span>${escapeHtml(sug.author || 'Visitor')} · ${escapeHtml(sug.zone || '')}</span>
+        <span></span>
+      </div>
+    `;
+    const actRight = card.querySelector('.pin-actions span:last-child');
+    if (sug.issueUrl) {
+      const a = document.createElement('a');
+      a.className = 'pin-link';
+      a.href = sug.issueUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = 'Discuss on GitHub →';
+      a.addEventListener('click', (e) => e.stopPropagation());
+      actRight.appendChild(a);
+    } else if (sug.source === 'local') {
+      const ghBtn = document.createElement('a');
+      ghBtn.className = 'pin-link';
+      ghBtn.href = buildGitHubIssueUrl(sug);
+      ghBtn.target = '_blank';
+      ghBtn.rel = 'noopener noreferrer';
+      ghBtn.textContent = 'Post Issue';
+      ghBtn.style.marginRight = '8px';
+      ghBtn.addEventListener('click', (e) => e.stopPropagation());
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn-danger-sm';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteLocalDraft(sug.id);
+      });
+      actRight.append(ghBtn, delBtn);
+    }
+    card.addEventListener('click', () => focusSuggestion(sug.id));
+    list.appendChild(card);
+  }
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function deleteLocalDraft(id) {
+  const next = loadLocalDrafts().filter((d) => d.id !== id);
+  saveLocalDrafts(next);
+  allSuggestions = allSuggestions.filter((s) => s.id !== id);
+  if (selectedPinId === id) selectedPinId = null;
+  rebuildSuggestionVisuals();
+  renderSuggestionList();
+  showToast('Removed local draft');
+}
+
+function focusSuggestion(id) {
+  const sug = allSuggestions.find((s) => s.id === id);
+  if (!sug) return;
+  selectedPinId = id;
+  switchDrawerTab('pins');
+  openDrawer(true);
+  renderSuggestionList();
+
+  const target = usdToThree(sug.usdPos);
+  const eyeOffset = new THREE.Vector3(target.x >= 0 ? -3.4 : 3.4, 1.4, 3.2);
+  const eye = target.clone().add(eyeOffset);
+  eye.y = THREE.MathUtils.clamp(eye.y, 1.4, 4.1);
+  if (mode === 'walk') exitWalkMode();
+  startCameraGlide(eye, target);
+}
+
+function buildGitHubIssueUrl(sug) {
+  const payload = {
+    schema: 'waferfab-suggestion-v1',
+    title: sug.title,
+    category: sug.category,
+    blockType: sug.blockType,
+    targetPrim: sug.targetPrim,
+    zone: sug.zone,
+    author: sug.author || 'Visitor',
+    usdPos: sug.usdPos,
+    usdSize: sug.usdSize,
+    rotZDeg: sug.rotZDeg || 0,
+    notes: sug.notes,
+  };
+  const body = [
+    `### 300mm Wafer Fab 3D Improvement Suggestion`,
+    ``,
+    `- **Target USD Prim:** \`${payload.targetPrim}\``,
+    `- **Zone:** ${payload.zone}`,
+    `- **Category:** ${payload.category}`,
+    `- **Placement (OpenUSD Z-up, meters):** \`[${payload.usdPos.join(', ')}]\``,
+    `- **Proposed Block:** ${payload.blockType} (\`${payload.usdSize.join(' × ')} m\`, rotZ \`${payload.rotZDeg}°\`)`,
+    ``,
+    `### Rationale`,
+    payload.notes,
+    ``,
+    `---`,
+    `_Structured metadata read automatically by the interactive 3D Wafer Fab viewer & OpenUSD sync script:_`,
+    '```json',
+    JSON.stringify(payload, null, 2),
+    '```',
+  ].join('\n');
+
+  const params = new URLSearchParams({
+    title: `[Fab 3D] ${sug.title}`,
+    labels: 'fab-suggestion',
+    body,
+  });
+  return `${GITHUB_NEW_ISSUE_URL}?${params.toString()}`;
+}
+
+// =========================================================================
+// 6. CAMERA GLIDE, MODES & RAYCASTING (INSPECT + MINECRAFT PLACEMENT)
+// =========================================================================
+function startCameraGlide(toEye, toTarget, durationMs = 650) {
+  glideAnim = {
+    start: performance.now(),
+    duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 10 : durationMs,
+    fromEye: camera.position.clone(),
+    toEye: toEye.clone(),
+    fromTarget: orbit.target.clone(),
+    toTarget: toTarget.clone(),
+  };
+}
+
+function jumpToZone(zoneKey) {
+  const z = ZONES[zoneKey];
+  if (!z) return;
+  if (mode === 'walk') exitWalkMode();
+  if (zoneKey === 'overview' && !cutawayOn) toggleCutaway(true);
+  if (zoneKey !== 'overview' && cutawayOn) toggleCutaway(false);
+  startCameraGlide(usdToThree(z.eye), usdToThree(z.target));
+  document.querySelectorAll('.zone-btn').forEach((b) => b.classList.toggle('active', b.dataset.zone === zoneKey));
+}
+
+function setMode(nextMode) {
+  if (nextMode === 'walk') {
+    mode = 'walk';
+    ghostGroup.visible = false;
+    document.getElementById('build-bar').classList.remove('visible');
+    orbit.enabled = false;
+    // Drop gently to cleanroom eye height if coming from overview
+    if (camera.position.y > 4.2 || Math.abs(camera.position.x) > 10.5 || Math.abs(camera.position.z) > 20.5) {
+      camera.position.copy(usdToThree([0, -14.0, 1.72]));
+      camera.lookAt(usdToThree([0, 4.0, 1.72]));
+    }
+    const isTouch = 'ontouchstart' in window && navigator.maxTouchPoints > 0;
+    if (isTouch) {
+      document.getElementById('touch-pad').classList.add('visible');
+      document.getElementById('walk-hud').classList.add('visible');
+      document.getElementById('reticle').classList.add('visible');
+    } else {
+      pointerLock.lock();
+    }
+  } else if (nextMode === 'build') {
+    if (pointerLock.isLocked) pointerLock.unlock();
+    mode = 'build';
+    orbit.enabled = true;
+    ghostGroup.visible = true;
+    document.getElementById('build-bar').classList.add('visible');
+    document.getElementById('walk-hud').classList.remove('visible');
+    document.getElementById('reticle').classList.remove('visible');
+    document.getElementById('touch-pad').classList.remove('visible');
+    showToast('Placement Mode: click any tool or floor spot to place a 3D suggestion');
+  } else {
+    if (pointerLock.isLocked) pointerLock.unlock();
+    mode = 'orbit';
+    orbit.enabled = true;
+    ghostGroup.visible = false;
+    document.getElementById('build-bar').classList.remove('visible');
+    document.getElementById('walk-hud').classList.remove('visible');
+    document.getElementById('reticle').classList.remove('visible');
+    document.getElementById('touch-pad').classList.remove('visible');
+  }
+
+  document.getElementById('btn-mode-orbit').classList.toggle('active', mode === 'orbit');
+  document.getElementById('btn-mode-walk').classList.toggle('active', mode === 'walk');
+  document.getElementById('btn-mode-build').classList.toggle('active', mode === 'build');
+}
+
+function exitWalkMode() {
+  if (pointerLock.isLocked) pointerLock.unlock();
+  // Sync OrbitControls target cleanly 3m ahead of current walk eye
+  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+  orbit.target.copy(camera.position).addScaledVector(fwd, 3.2);
+  setMode('orbit');
+}
+
+pointerLock.addEventListener('lock', () => {
+  document.getElementById('reticle').classList.add('visible');
+  document.getElementById('walk-hud').classList.add('visible');
+  updateWalkHudLabel();
+});
+
+pointerLock.addEventListener('unlock', () => {
+  if (mode === 'walk') exitWalkMode();
+});
+
+function updateWalkHudLabel() {
+  document.getElementById('walk-mode-status').textContent = walkGravity
+    ? 'Floor Walk (Gravity ON · 1.7m)'
+    : 'Free Fly (Creative · E/Q vertical)';
+}
+
+function toggleCutaway(forceState) {
+  cutawayOn = typeof forceState === 'boolean' ? forceState : !cutawayOn;
+  for (const obj of cutawayTargets) obj.visible = !cutawayOn;
+  document.getElementById('btn-cutaway').classList.toggle('active', cutawayOn);
+  document.getElementById('cutaway-label').textContent = cutawayOn ? 'Show Ceiling' : 'Cutaway';
+}
+
+// Raycaster for hover, click inspect, and Minecraft-style ghost block placement
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+let pointerDownXY = null;
+
+function raycastFab(ndc) {
+  raycaster.setFromCamera(ndc, camera);
+  const pinHits = raycaster.intersectObjects(pinMeshes, false);
+  const fabHits = raycaster.intersectObjects(fabPickables, false).filter((h) => h.object.visible);
+  return { pinHit: pinHits[0] || null, fabHit: fabHits[0] || null };
+}
+
+function computePlacementFromHit(hit) {
+  const preset = BLOCK_PRESETS[activeBlockType] || BLOCK_PRESETS.module;
+  const [, , sz] = preset.size;
+  const normal = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize() : new THREE.Vector3(0, 1, 0);
+  const halfH = activeBlockType === 'pin' ? 0.25 : sz * 0.5;
+  const pos = hit.point.clone().addScaledVector(normal, Math.max(0.18, Math.abs(normal.y) > 0.5 ? halfH : 0.45));
+  if (pos.y < halfH) pos.y = halfH;
+  const usdPos = threeToUsd(pos);
+  return {
+    threePos: pos,
+    usdPos,
+    targetPrim: getUsdPrimPathForNode(hit.object),
+    zone: zoneLabelFromUsdY(usdPos[1]),
+    blockType: activeBlockType,
+    rotZDeg: ghostRotDeg,
+  };
+}
+
+function inspectTool(hitObj) {
+  const tool = findToolMeta(hitObj);
+  const box = document.getElementById('inspector-content');
+  if (!tool) {
+    selectionHighlight.visible = false;
+    selectedToolRoot = null;
+    return;
+  }
+  selectedToolRoot = tool.root;
+  selectionHighlight.setFromObject(tool.root);
+  selectionHighlight.visible = true;
+
+  const usdPath = getUsdPrimPathForNode(tool.root);
+  box.innerHTML = `
+    <div class="insp-title">${escapeHtml(tool.meta.name)}</div>
+    <div class="insp-path">${escapeHtml(usdPath)}</div>
+    <div class="insp-grid">
+      <div class="insp-stat"><label>Instance ID</label><strong>${escapeHtml(tool.primName)}</strong></div>
+      <div class="insp-stat"><label>Footprint</label><strong>${escapeHtml(tool.meta.footprint)}</strong></div>
+    </div>
+    <div class="insp-stat"><label>Cleanroom Zone</label><strong>${escapeHtml(tool.meta.zone)}</strong></div>
+    <p class="insp-desc">${escapeHtml(tool.meta.role)}</p>
+    <div class="insp-cta-row">
+      <button class="btn-primary" id="btn-suggest-on-tool">Suggest Improvement Here</button>
+      <button class="btn-secondary" id="btn-step-tool">Step Closer</button>
+    </div>
+  `;
+  box.querySelector('#btn-suggest-on-tool').addEventListener('click', () => {
+    const b = new THREE.Box3().setFromObject(tool.root);
+    const center = b.getCenter(new THREE.Vector3());
+    const pos = center.clone();
+    pos.x += center.x < 0 ? (b.max.x - center.x + 0.55) : -(center.x - b.min.x + 0.55);
+    pos.y = 0.85;
+    const usdPos = threeToUsd(pos);
+    openSuggestionModal({
+      threePos: pos,
+      usdPos,
+      targetPrim: usdPath,
+      zone: tool.meta.zone,
+      blockType: activeBlockType,
+      rotZDeg: ghostRotDeg,
+    });
+  });
+  box.querySelector('#btn-step-tool').addEventListener('click', () => {
+    const b = new THREE.Box3().setFromObject(tool.root);
+    const center = b.getCenter(new THREE.Vector3());
+    const eye = new THREE.Vector3(center.x < 0 ? 0.2 : -0.2, 1.72, center.z);
+    startCameraGlide(eye, new THREE.Vector3(center.x, 1.45, center.z));
+  });
+
+  switchDrawerTab('inspector');
+  openDrawer(true);
+}
+
+// =========================================================================
+// 7. MODAL COMPOSER & FORM SUBMISSION
+// =========================================================================
+function openSuggestionModal(placement) {
+  pendingPlacement = placement;
+  const preset = BLOCK_PRESETS[placement.blockType] || BLOCK_PRESETS.module;
+  document.getElementById('modal-coord-banner').innerHTML =
+    `<strong>Target:</strong> ${escapeHtml(placement.targetPrim)} (${escapeHtml(placement.zone)})<br>` +
+    `<strong>OpenUSD Z-up:</strong> [${placement.usdPos.join(', ')}] m · <strong>Block:</strong> ${preset.label}`;
+  document.getElementById('sug-sx').value = preset.size[0];
+  document.getElementById('sug-sy').value = preset.size[1];
+  document.getElementById('sug-sz').value = preset.size[2];
+  document.getElementById('sug-dims-row').style.display = placement.blockType === 'pin' ? 'none' : 'grid';
+  document.getElementById('suggest-modal').classList.add('open');
+  document.getElementById('sug-title').focus();
+}
+
+function closeSuggestionModal() {
+  document.getElementById('suggest-modal').classList.remove('open');
+}
+
+function createSuggestionFromForm() {
+  if (!pendingPlacement) return null;
+  const title = document.getElementById('sug-title').value.trim();
+  const notes = document.getElementById('sug-notes').value.trim();
+  if (!title || !notes) {
+    showToast('Please enter both a title and rationale');
+    return null;
+  }
+  const sx = Math.max(0.1, parseFloat(document.getElementById('sug-sx').value) || 1.0);
+  const sy = Math.max(0.1, parseFloat(document.getElementById('sug-sy').value) || 1.0);
+  const sz = Math.max(0.1, parseFloat(document.getElementById('sug-sz').value) || 1.2);
+  return {
+    id: `local-${Date.now()}`,
+    source: 'local',
+    title,
+    category: document.getElementById('sug-category').value,
+    blockType: pendingPlacement.blockType,
+    targetPrim: pendingPlacement.targetPrim,
+    zone: pendingPlacement.zone,
+    author: document.getElementById('sug-author').value.trim() || 'You (Draft)',
+    usdPos: pendingPlacement.usdPos,
+    usdSize: [Number(sx.toFixed(2)), Number(sy.toFixed(2)), Number(sz.toFixed(2))],
+    rotZDeg: pendingPlacement.rotZDeg || 0,
+    notes,
+  };
+}
+
+function commitSuggestion(openGithub) {
+  const sug = createSuggestionFromForm();
+  if (!sug) return;
+  const drafts = loadLocalDrafts();
+  drafts.unshift(sug);
+  saveLocalDrafts(drafts);
+  allSuggestions.unshift(sug);
+  selectedPinId = sug.id;
+  rebuildSuggestionVisuals();
+  renderSuggestionList();
+  closeSuggestionModal();
+  document.getElementById('suggest-form').reset();
+  setMode('orbit');
+  switchDrawerTab('pins');
+  openDrawer(true);
+
+  if (openGithub) {
+    window.open(buildGitHubIssueUrl(sug), '_blank', 'noopener,noreferrer');
+    showToast('Pinned locally & opened pre-filled GitHub Issue!');
+  } else {
+    showToast('Saved 3D suggestion draft locally in this browser');
+  }
+}
+
+// =========================================================================
+// 8. UI EVENT LISTENERS & KEYBOARD SHORTCUTS
+// =========================================================================
+function openDrawer(forceOpen) {
+  const el = document.getElementById('drawer');
+  if (typeof forceOpen === 'boolean') el.classList.toggle('collapsed', !forceOpen);
+  else el.classList.toggle('collapsed');
+}
+
+function switchDrawerTab(tab) {
+  const isPins = tab === 'pins';
+  document.getElementById('tab-pins').classList.toggle('active', isPins);
+  document.getElementById('tab-pins').setAttribute('aria-selected', String(isPins));
+  document.getElementById('tab-inspector').classList.toggle('active', !isPins);
+  document.getElementById('tab-inspector').setAttribute('aria-selected', String(!isPins));
+  document.getElementById('panel-pins').style.display = isPins ? 'flex' : 'none';
+  document.getElementById('panel-inspector').style.display = isPins ? 'none' : 'flex';
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+document.getElementById('btn-mode-orbit').addEventListener('click', () => setMode('orbit'));
+document.getElementById('btn-mode-walk').addEventListener('click', () => setMode(mode === 'walk' ? 'orbit' : 'walk'));
+document.getElementById('btn-mode-build').addEventListener('click', () => setMode(mode === 'build' ? 'orbit' : 'build'));
+document.getElementById('btn-cutaway').addEventListener('click', () => toggleCutaway());
+document.getElementById('btn-oht').addEventListener('click', (e) => {
+  ohtRunning = !ohtRunning;
+  e.currentTarget.classList.toggle('active', ohtRunning);
+});
+document.getElementById('btn-drawer').addEventListener('click', () => openDrawer());
+document.getElementById('tab-pins').addEventListener('click', () => switchDrawerTab('pins'));
+document.getElementById('tab-inspector').addEventListener('click', () => switchDrawerTab('inspector'));
+document.getElementById('btn-refresh-gh').addEventListener('click', () => loadAllSuggestions());
+document.getElementById('btn-start-place-empty').addEventListener('click', () => setMode('build'));
+document.getElementById('btn-modal-close').addEventListener('click', closeSuggestionModal);
+document.getElementById('btn-save-local').addEventListener('click', () => commitSuggestion(false));
+document.getElementById('suggest-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  commitSuggestion(true);
+});
+
+document.querySelectorAll('.zone-btn').forEach((btn) => {
+  btn.addEventListener('click', () => jumpToZone(btn.dataset.zone));
+});
+
+document.querySelectorAll('#pin-filters .pill-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    currentFilter = btn.dataset.filter;
+    document.querySelectorAll('#pin-filters .pill-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    renderSuggestionList();
+  });
+});
+
+document.querySelectorAll('.build-chip[data-block]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activeBlockType = btn.dataset.block;
+    document.querySelectorAll('.build-chip[data-block]').forEach((b) => b.classList.toggle('active', b === btn));
+    rebuildGhostGeometry();
+  });
+});
+
+document.getElementById('btn-rotate-ghost').addEventListener('click', () => {
+  ghostRotDeg = (ghostRotDeg + 15) % 360;
+  ghostGroup.rotation.y = THREE.MathUtils.degToRad(ghostRotDeg);
+});
+
+// Touch movement D-pad handlers
+document.querySelectorAll('.touch-key').forEach((btn) => {
+  const dir = btn.dataset.move;
+  btn.addEventListener('pointerdown', (e) => { e.preventDefault(); touchMoves.add(dir); });
+  btn.addEventListener('pointerup', () => touchMoves.delete(dir));
+  btn.addEventListener('pointerleave', () => touchMoves.delete(dir));
+  btn.addEventListener('pointercancel', () => touchMoves.delete(dir));
+});
+
+// Canvas pointer move / click
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (mode !== 'build') return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  const { fabHit } = raycastFab(pointerNDC);
+  if (fabHit) {
+    const p = computePlacementFromHit(fabHit);
+    ghostGroup.position.copy(p.threePos);
+    ghostGroup.visible = true;
+    document.getElementById('build-hint').textContent =
+      `Click to place on ${p.targetPrim.split('/').pop()} · USD (${p.usdPos.join(', ')})`;
+  } else {
+    ghostGroup.visible = false;
+  }
+});
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (e.button === 0) pointerDownXY = { x: e.clientX, y: e.clientY };
+});
+
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (e.button !== 0 || !pointerDownXY || mode === 'walk') return;
+  const dist = Math.hypot(e.clientX - pointerDownXY.x, e.clientY - pointerDownXY.y);
+  pointerDownXY = null;
+  if (dist > 6) return; // User was orbiting/panning
+
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  const { pinHit, fabHit } = raycastFab(pointerNDC);
+
+  if (mode === 'build') {
+    if (fabHit) openSuggestionModal(computePlacementFromHit(fabHit));
+    return;
+  }
+
+  if (pinHit && pinHit.object.userData.suggestionId) {
+    focusSuggestion(pinHit.object.userData.suggestionId);
+    return;
+  }
+  if (fabHit) inspectTool(fabHit.object);
+});
+
+// Keyboard shortcuts
+window.addEventListener('keydown', (e) => {
+  const tag = (e.target && e.target.tagName) || '';
+  const inInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  if (e.key === 'Escape') {
+    if (document.getElementById('suggest-modal').classList.contains('open')) {
+      closeSuggestionModal();
+      return;
+    }
+    if (mode === 'build') { setMode('orbit'); return; }
+  }
+  if (inInput) return;
+
+  keysPressed.add(e.code);
+
+  if (e.code === 'Digit1' && mode !== 'walk') setMode('orbit');
+  else if (e.code === 'KeyF' && mode !== 'walk') setMode('walk');
+  else if (e.code === 'KeyB' && mode !== 'walk') setMode(mode === 'build' ? 'orbit' : 'build');
+  else if (e.code === 'KeyT') toggleCutaway();
+  else if (e.code === 'KeyG' && mode === 'walk') {
+    walkGravity = !walkGravity;
+    walkVelocityY = 0;
+    updateWalkHudLabel();
+    showToast(walkGravity ? 'Gravity ON (Floor Walk)' : 'Free Fly ON (Creative Mode)');
+  } else if (e.code === 'KeyR' && mode === 'build') {
+    ghostRotDeg = (ghostRotDeg + 15) % 360;
+    ghostGroup.rotation.y = THREE.MathUtils.degToRad(ghostRotDeg);
+  } else if (e.code === 'KeyP' && mode === 'walk') {
+    // Drop suggestion pin right at crosshair!
+    const { fabHit } = raycastFab(new THREE.Vector2(0, 0));
+    exitWalkMode();
+    if (fabHit) {
+      openSuggestionModal(computePlacementFromHit(fabHit));
+    } else {
+      const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+      const pos = camera.position.clone().addScaledVector(fwd, 3.0);
+      pos.y = Math.max(0.8, pos.y);
+      const usdPos = threeToUsd(pos);
+      openSuggestionModal({
+        threePos: pos, usdPos, targetPrim: '/World',
+        zone: zoneLabelFromUsdY(usdPos[1]), blockType: activeBlockType, rotZDeg: ghostRotDeg,
+      });
+    }
+  } else if (e.code === 'Space' && mode === 'walk' && walkGravity && camera.position.y <= 1.75) {
+    walkVelocityY = 4.6;
+  }
+});
+
+window.addEventListener('keyup', (e) => keysPressed.delete(e.code));
+
+renderer.domElement.addEventListener('wheel', (e) => {
+  if (mode === 'walk') {
+    walkSpeed = THREE.MathUtils.clamp(walkSpeed - Math.sign(e.deltaY) * 0.5, 1.5, 14.0);
+    showToast(`Walk speed: ${walkSpeed.toFixed(1)} m/s`);
+  }
+}, { passive: true });
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// =========================================================================
+// 9. MAIN ANIMATION LOOP (WALK PHYSICS, OHT SHUTTLES, FLOATING PIN LABELS)
+// =========================================================================
+const clock = new THREE.Clock();
+const tmpProj = new THREE.Vector3();
+const telemZoneEl = document.getElementById('telem-zone');
+const telemCoordsEl = document.getElementById('telem-coords');
+const reticleLabelEl = document.getElementById('reticle-label');
+let lastReticleCheck = 0;
+
+function updateWalkMovement(dt) {
+  const sprint = keysPressed.has('ShiftLeft') || keysPressed.has('ShiftRight') ? 2.1 : 1.0;
+  const spd = walkSpeed * sprint * dt;
+
+  const fwd = (keysPressed.has('KeyW') || keysPressed.has('ArrowUp') || touchMoves.has('forward') ? 1 : 0)
+            - (keysPressed.has('KeyS') || keysPressed.has('ArrowDown') || touchMoves.has('back') ? 1 : 0);
+  const side = (keysPressed.has('KeyD') || keysPressed.has('ArrowRight') || touchMoves.has('right') ? 1 : 0)
+             - (keysPressed.has('KeyA') || keysPressed.has('ArrowLeft') || touchMoves.has('left') ? 1 : 0);
+
+  if (fwd !== 0) pointerLock.moveForward(fwd * spd);
+  if (side !== 0) pointerLock.moveRight(side * spd);
+
+  if (walkGravity) {
+    walkVelocityY -= 12.5 * dt;
+    camera.position.y += walkVelocityY * dt;
+    if (camera.position.y < 1.72) {
+      camera.position.y = 1.72;
+      walkVelocityY = 0;
+    }
+    // Keep visitor comfortably inside perimeter walls while walking on floor
+    camera.position.x = THREE.MathUtils.clamp(camera.position.x, -10.3, 10.3);
+    camera.position.z = THREE.MathUtils.clamp(camera.position.z, -20.3, 20.5);
+  } else {
+    const vert = (keysPressed.has('KeyE') || keysPressed.has('Space') ? 1 : 0)
+               - (keysPressed.has('KeyQ') || keysPressed.has('KeyC') ? 1 : 0);
+    camera.position.y += vert * spd;
+    camera.position.y = THREE.MathUtils.clamp(camera.position.y, 0.35, 36.0);
+  }
+}
+
+function updateOhtShuttles(dt) {
+  if (!ohtRunning || ohtShuttles.length === 0) return;
+  for (const s of ohtShuttles) {
+    // Left lane moves -Z (USD +Y north), Right lane moves +Z (USD -Y south)
+    s.zPos += s.lane * s.speed * dt;
+    if (s.zPos > 18.4) s.zPos = -18.4;
+    if (s.zPos < -18.4) s.zPos = 18.4;
+    s.obj.position.z = s.zPos;
+  }
+}
+
+function updatePinLabels(elapsed) {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  for (const [id, info] of pinLabelEls.entries()) {
+    // Subtle beacon hover pulse
+    for (const ch of info.group.children) {
+      if (ch.userData.isBeacon) {
+        ch.rotation.y = elapsed * 1.4;
+        ch.position.y = ch.userData.baseY + Math.sin(elapsed * 2.6) * 0.06;
+      }
+    }
+    tmpProj.copy(info.group.position);
+    tmpProj.y += info.beaconH;
+    const dist = camera.position.distanceTo(tmpProj);
+    tmpProj.project(camera);
+    const inFront = tmpProj.z >= -1 && tmpProj.z <= 1;
+    if (!inFront || dist > 48 || mode === 'walk') {
+      info.el.style.display = 'none';
+      continue;
+    }
+    const sx = (tmpProj.x * 0.5 + 0.5) * w;
+    const sy = (-tmpProj.y * 0.5 + 0.5) * h;
+    if (sx < -60 || sx > w + 60 || sy < 56 || sy > h - 56) {
+      info.el.style.display = 'none';
+      continue;
+    }
+    info.el.style.display = 'block';
+    info.el.style.left = `${sx}px`;
+    info.el.style.top = `${sy}px`;
+  }
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
+
+  if (glideAnim) {
+    const t = Math.min(1, (performance.now() - glideAnim.start) / glideAnim.duration);
+    const ease = 1 - Math.pow(1 - t, 3);
+    camera.position.lerpVectors(glideAnim.fromEye, glideAnim.toEye, ease);
+    orbit.target.lerpVectors(glideAnim.fromTarget, glideAnim.toTarget, ease);
+    if (t >= 1) glideAnim = null;
+  }
+
+  if (mode === 'walk') {
+    updateWalkMovement(dt);
+    if (elapsed - lastReticleCheck > 0.12) {
+      lastReticleCheck = elapsed;
+      const { fabHit } = raycastFab(new THREE.Vector2(0, 0));
+      if (fabHit) {
+        const tool = findToolMeta(fabHit.object);
+        reticleLabelEl.textContent = tool
+          ? `${tool.primName} · ${tool.meta.name} — Press [P] to suggest`
+          : `${getUsdPrimPathForNode(fabHit.object)} — Press [P] to suggest`;
+      } else {
+        reticleLabelEl.textContent = 'Walk Mode — Press [P] to drop suggestion';
+      }
+    }
+  } else {
+    orbit.update();
+  }
+
+  updateOhtShuttles(dt);
+  updatePinLabels(elapsed);
+
+  // Live OpenUSD coordinate telemetry
+  const u = threeToUsd(camera.position);
+  telemZoneEl.textContent = zoneLabelFromUsd(u);
+  telemCoordsEl.textContent = `(${u[0].toFixed(1)}, ${u[1].toFixed(1)}, ${u[2].toFixed(1)})`;
+
+  renderer.render(scene, camera);
+}
+
+// Collapse drawer by default on narrow mobile screens
+if (window.innerWidth < 860) openDrawer(false);
+
+loadAllSuggestions();
+animate();
+</script>
+</body>
+</html>

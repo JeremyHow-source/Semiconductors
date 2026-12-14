@@ -1,0 +1,48 @@
+{
+  "schema": "waferfab-suggestions-v1",
+  "repo": "JeremyHow-source/Semiconductors",
+  "suggestions": [
+    {
+      "id": "seed-euv-sn-source",
+      "source": "curated",
+      "title": "Add Sub-Fab EUV Drive Laser & Sn Droplet Collector Ducting",
+      "category": "process",
+      "blockType": "routing",
+      "targetPrim": "/World/Equipment/Litho_EUV_L1",
+      "zone": "Zone 1: Photolithography",
+      "author": "Stage 2 Roadmap",
+      "usdPos": [-7.35, -16.75, 1.35],
+      "usdSize": [0.75, 1.2, 2.7],
+      "rotZDeg": 0,
+      "notes": "In real 300mm EUV fabs (NXE:3600D/3800E), a CO2 drive-laser beam-transport conduit and heavy vacuum foreline route down into the sub-fab behind the scanner housing."
+    },
+    {
+      "id": "seed-etch-console",
+      "source": "curated",
+      "title": "Operator HMI Touchscreen & Wafer Lot Barcode Scanner",
+      "category": "addition",
+      "blockType": "console",
+      "targetPrim": "/World/Equipment/Etch_Cluster_L2",
+      "zone": "Zone 2: Etch & Deposition",
+      "author": "Stage 2 Roadmap",
+      "usdPos": [-2.05, 1.85, 0.72],
+      "usdSize": [0.55, 0.7, 1.44],
+      "rotZDeg": 0,
+      "notes": "Add a swing-arm operator monitor kiosk next to the EFEM load ports for recipe inspection, chamber RF match readouts, and FOUP lot tracking."
+    },
+    {
+      "id": "seed-oht-purger",
+      "source": "curated",
+      "title": "Overhead N2 Purge Buffer Shelf (OHB) Along Spine",
+      "category": "layout",
+      "blockType": "module",
+      "targetPrim": "/World/OHTSystem/SpineRail_Right",
+      "zone": "Zone 4: Metrology & Stocker",
+      "author": "Stage 2 Roadmap",
+      "usdPos": [1.55, 13.8, 3.15],
+      "usdSize": [0.7, 2.2, 0.55],
+      "rotZDeg": 0,
+      "notes": "Real high-volume fabs mount under-track Overhead Buffer (OHB) FOUP storage shelves with N2 purge nozzles beside the OHT rail to reduce delivery latency to metrology and etch."
+    }
+  ]
+}
