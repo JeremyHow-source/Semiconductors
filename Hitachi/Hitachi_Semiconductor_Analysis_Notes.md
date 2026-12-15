@@ -117,6 +117,8 @@
 
 ## 1.2 Principle and Structure of the SEM (pp. 4–6)
 
+> 🎬 **Companion Physics Simulation (Part 2 Video Lab):** Watch [Beam Deceleration & Interaction Volume Shrinkage](https://jeremyhow-source.github.io/Semiconductors/Failure/video_lab/?part=part2&ch=sf_05_deceleration) and [Multi-Detector Escape Trajectories & Hitachi SU8700 Signal Mixing](https://jeremyhow-source.github.io/Semiconductors/Failure/video_lab/?part=part2&ch=sf_07_detectors).
+
 ### p. 4 — Electron-Matter Interaction Dynamics & Signal Generation Spectrum
 
 ![p.4 – Signals Produced from Sample](sorted_by_page/04_SEM_Principle_Signals.jpg)
@@ -331,6 +333,8 @@ Mechanical grinding/polishing introduces smear artifacts, embedding of abrasives
 
 ## 4.1 Cause A: Electrostatic Charging Dynamics & Solutions (p. 21)
 
+> 🎬 **Companion Physics Simulation:** Watch [E2 Charge-Balance Crossover, NanoVP Beam Sleeve vs. Normal VP Skirting & 50-Frame DCFA](https://jeremyhow-source.github.io/Semiconductors/Failure/video_lab/?part=part2&ch=sf_08_charging).
+
 ![p.21 – Cause A: Charge-Up](sorted_by_page/21_Cause_A_Charge_Up.jpg)
 *Visual Plate 21 (Handbook p. 21) — Mechanism of negative/positive charge buildup on non-conductive insulators and rapid fast-scan TV integration countermeasures.*
 
@@ -351,6 +355,8 @@ Mechanical grinding/polishing introduces smear artifacts, embedding of abrasives
 ---
 
 ## 4.4 Cause E: Objective Aperture Contamination & Optical Misalignment (p. 24)
+
+> 🎬 **Companion Physics Simulation:** Watch [Fisheye → Resolution Mode → Aperture Wobbler & X/Y Stigmation Alignment](https://jeremyhow-source.github.io/Semiconductors/Failure/video_lab/?part=part2&ch=sf_04_alignment).
 
 ![p.24 – Cause E: Alignment & Contamination](sorted_by_page/24_Cause_E_Mechanical_Optical_Alignment.jpg)
 *Visual Plate 24 (Handbook p. 24) — Asymmetric charge accumulation on contaminated objective apertures causing severe uncorrectable astigmatism and image drift during focusing.*

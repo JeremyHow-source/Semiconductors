@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Failure Analysis Physics Video Lab — Cross-Sectioning, SEM &amp; FIB</title>
+<style>
+  :root {
+    --bg: #070d18;
+    --bg2: #0d1627;
+    --panel: #111c30;
+    --panel-alt: #16233b;
+    --border: #25395a;
+    --text: #e6eef8;
+    --muted: #94a3b8;
+    --cyan: #22d3ee;
+    --blue: #38bdf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --purple: #c084fc;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(155deg, #060b14 0%, #0b1629 55%, #0e203b 100%);
+    color: var(--text);
+    font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(9, 15, 27, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hdr-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--blue);
+    font-size: 0.84rem;
+    font-weight: 600;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .back-link:hover {
+    text-decoration: none;
+    border-color: var(--cyan);
+    background: var(--panel-alt);
+  }
+  .hdr-title h1 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #38bdf8, #22d3ee, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hdr-title p {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .hdr-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pill-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(56, 189, 248, 0.12);
+    color: #bae6fd;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .pill-link:hover {
+    text-decoration: none;
+    border-color: var(--cyan);
+    background: rgba(34, 211, 238, 0.2);
+  }
+
+  .part-switcher {
+    max-width: 1320px;
+    margin: 18px auto 0;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 12px;
+  }
+  .part-tab {
+    text-align: left;
+    cursor: pointer;
+    border-radius: 14px;
+    padding: 15px 18px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  .part-tab:hover {
+    transform: translateY(-2px);
+    border-color: var(--blue);
+  }
+  .part-tab.active {
+    border-color: var(--cyan);
+    background: linear-gradient(135deg, rgba(14, 42, 68, 0.95) 0%, rgba(16, 52, 74, 0.92) 100%);
+    box-shadow: 0 8px 26px rgba(34, 211, 238, 0.16);
+  }
+  .part-tab .pt-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .part-tab .pt-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(34, 211, 238, 0.16);
+    color: var(--cyan);
+    border: 1px solid rgba(34, 211, 238, 0.4);
+  }
+  .part-tab.p1 .pt-tag {
+    background: rgba(251, 191, 36, 0.15);
+    color: var(--amber);
+    border-color: rgba(251, 191, 36, 0.4);
+  }
+  .part-tab .pt-dur {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .part-tab h2 {
+    margin: 0 0 4px;
+    font-size: 1.02rem;
+    color: #f8fafc;
+  }
+  .part-tab p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  main {
+    max-width: 1320px;
+    margin: 18px auto 40px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: minmax(310px, 440px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .player-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    position: sticky;
+    top: 84px;
+  }
+  @media (max-width: 900px) {
+    .player-card { position: static; }
+  }
+  .video-frame {
+    background: #04070d;
+    border: 1px solid #2b4368;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+  }
+  video {
+    width: 100%;
+    max-height: 70vh;
+    aspect-ratio: 704 / 1280;
+    display: block;
+    background: #000;
+  }
+
+  .now-playing {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+  }
+  .now-playing .np-stage {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .now-playing .np-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-top: 2px;
+  }
+
+  .controls-row {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ctrl-btn {
+    border: 1px solid var(--border);
+    background: var(--panel-alt);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .ctrl-btn:hover {
+    border-color: var(--cyan);
+    background: #1d3050;
+  }
+  .ctrl-btn.active {
+    background: var(--cyan);
+    color: #061325;
+    border-color: var(--cyan);
+  }
+  .dl-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--green);
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    background: rgba(52, 211, 153, 0.1);
+  }
+  .dl-link:hover {
+    text-decoration: none;
+    background: rgba(52, 211, 153, 0.2);
+  }
+
+  .chapters-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .chapters-hdr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .chapters-hdr h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    color: #f8fafc;
+  }
+  .chapters-hdr .sub {
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-top: 2px;
+  }
+  .search-input {
+    width: 240px;
+    max-width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    color: var(--text);
+    font-size: 0.84rem;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--cyan); }
+
+  .chapter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .ch-btn {
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 10px;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    color: var(--text);
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .ch-btn:hover {
+    border-color: var(--blue);
+    background: var(--panel-alt);
+  }
+  .ch-btn.active {
+    border-color: var(--cyan);
+    background: rgba(34, 211, 238, 0.14);
+    box-shadow: inset 3px 0 0 var(--cyan);
+  }
+  .ch-time {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--cyan);
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 6px;
+    padding: 4px 6px;
+    text-align: center;
+  }
+  .ch-meta .ch-stage {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .ch-meta .ch-title {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-top: 2px;
+  }
+  .ch-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .ch-badge.sim {
+    background: rgba(192, 132, 252, 0.16);
+    color: #e9d5ff;
+    border: 1px solid rgba(192, 132, 252, 0.4);
+  }
+  .ch-badge.lab {
+    background: rgba(56, 189, 248, 0.12);
+    color: #bae6fd;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+
+  .related-strip {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    background: rgba(16, 46, 40, 0.45);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.84rem;
+  }
+  .related-strip strong { color: var(--green); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-left">
+    <a class="back-link" href="../../index.html">← All Reading Notes</a>
+    <div class="hdr-title">
+      <h1>Failure Analysis Physics Video Lab</h1>
+      <p>Narrated 24 FPS deterministic physics simulations &amp; benchtop prep · Mechanical Cross-Sectioning → DualBeam SEM &amp; FIB</p>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <a class="pill-link" href="../../AZtec_EDS_TEM/real_time_aid/index.html">⚛️ AZtec EDS (TEM) Video Aid</a>
+    <a class="pill-link" href="../../wafer-fab/index.html">🏭 3D Wafer Fab</a>
+  </div>
+</header>
+
+<section class="part-switcher" aria-label="Select video module">
+  <button class="part-tab p2 active" id="tab-part2" onclick="selectPart('part2', 0, false)">
+    <div class="pt-top">
+      <span class="pt-tag">PART 2 · NEW · 10 PHYSICS SIMS</span>
+      <span class="pt-dur">4:59 · 16.3 MB</span>
+    </div>
+    <h2>DualBeam SEM &amp; FIB — Column Interaction &amp; Software Physics</h2>
+    <p>54°/52° Coincidence · Immersion vs. Gemini Field-Free · Wobbler &amp; Stigmation · Beam Deceleration vs. True Deconvolution (MED-SEM, PSF Ringing Trap, EDS) · NanoVP · GIS Pt Cap</p>
+  </button>
+
+  <button class="part-tab p1" id="tab-part1" onclick="selectPart('part1', 0, false)">
+    <div class="pt-top">
+      <span class="pt-tag">PART 1 · v5 · 26 CHAPTERS</span>
+      <span class="pt-dur">4:22 · 29.4 MB</span>
+    </div>
+    <h2>Metallographic Cross-Sectioning — Saw Cut to SEM/EBSD</h2>
+    <p>19 benchtop lab stages + 7 live physics simulations: SiC groove refinement, 800-grit soft-metal embedment, Sanabria 60s SiC decay, 4-pad fluid matrix, SAC305 solder recovery &amp; 0.05 µm Silica CMP</p>
+  </button>
+</section>
+
+<main>
+  <div class="player-card">
+    <div class="video-frame">
+      <video id="videoPlayer" controls playsinline preload="metadata" poster="posters/part2_sem_fib_poster.jpg">
+        <source id="videoSource" src="videos/sem_fib_flow_v1.mp4" type="video/mp4">
+        Your browser does not support HTML5 MP4 video playback.
+      </video>
+    </div>
+
+    <div class="now-playing">
+      <div class="np-stage" id="npStage">PART 2 · NANOSCALE FAILURE ANALYSIS</div>
+      <div class="np-title" id="npTitle">DUALBEAM SEM &amp; FIB — COLUMN INTERACTION &amp; SOFTWARE PHYSICS</div>
+    </div>
+
+    <div class="controls-row">
+      <div class="btn-group">
+        <button class="ctrl-btn" onclick="stepChapter(-1)">⏮ Prev</button>
+        <button class="ctrl-btn" onclick="stepChapter(1)">Next ⏭</button>
+      </div>
+      <div class="btn-group" aria-label="Playback speed">
+        <button class="ctrl-btn spd-btn" data-rate="0.75" onclick="setRate(0.75)">0.75×</button>
+        <button class="ctrl-btn spd-btn active" data-rate="1" onclick="setRate(1)">1×</button>
+        <button class="ctrl-btn spd-btn" data-rate="1.25" onclick="setRate(1.25)">1.25×</button>
+        <button class="ctrl-btn spd-btn" data-rate="1.5" onclick="setRate(1.5)">1.5×</button>
+      </div>
+      <a class="dl-link" id="downloadLink" href="videos/sem_fib_flow_v1.mp4" download>⬇ Download MP4</a>
+    </div>
+  </div>
+
+  <div class="chapters-card">
+    <div class="chapters-hdr">
+      <div>
+        <h3 id="listHeading">Part 2 Chapters — DualBeam SEM &amp; FIB (10 Simulations)</h3>
+        <div class="sub" id="listSub">Click any chapter to jump directly to that timestamp. Active chapter highlights live during playback.</div>
+      </div>
+      <input id="chapterSearch" class="search-input" type="search" placeholder="Filter chapters (e.g. decel, nanoVP, silica)..." oninput="renderChapters()">
+    </div>
+
+    <div class="chapter-list" id="chapterList"></div>
+
+    <div class="related-strip">
+      <div>
+        <strong>Paired Reading Notes &amp; Companion Lab:</strong>
+        Jump into <a href="../../index.html">FA of Integrated Circuits</a>, <a href="../../index.html">Hitachi Semiconductor Analysis Handbook</a>, or the <a href="../../AZtec_EDS_TEM/real_time_aid/index.html">Oxford AZtec EDS (TEM) Real-Time Video Aid</a>.
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const SIM_IDS_PART1 = new Set([
+  "xs_micro_grit_interact",
+  "xs_micro_skip_800",
+  "xs_ref_sic_decay",
+  "xs_pads_overview",
+  "xs_interact_diamond",
+  "xs_ref_solder_embed",
+  "xs_interact_silica"
+]);
+
+const VIDEO_PARTS = {
+  part2: {
+    heading: "Part 2 Chapters — DualBeam SEM & FIB (10 Physics Simulations)",
+    sub: "Anchored to ZEISS Crossbeam 340, Auriga, GeminiSEM 500/560, ZMCC Ep 10 & 36, and Hitachi SU8700 workflows.",
+    src: "videos/sem_fib_flow_v1.mp4",
+    poster: "posters/part2_sem_fib_poster.jpg",
+    allSim: true,
+    chapters: [
+      { num: 1, id: "sf_01_intro", stage: "PART 2 · NANOSCALE FAILURE ANALYSIS", title: "DualBeam SEM & FIB — Column Interaction & Software Physics", start: 0.0 },
+      { num: 2, id: "sf_02_coincidence", stage: "STAGE 1 · DUALBEAM GEOMETRY", title: "Eucentric Height & 54° SEM–FIB Coincidence Point (5.0 mm WD)", start: 27.17 },
+      { num: 3, id: "sf_03_field_conflict", stage: "STAGE 2 · COLUMN FIELD INTERACTION", title: "Magnetic Immersion & Stage Bias vs. ZEISS Gemini Field-Free Optics", start: 54.17 },
+      { num: 4, id: "sf_04_alignment", stage: "STAGE 3 · SMARTSEM ALIGNMENT", title: "Fisheye → Resolution (>1,000×) → Aperture Wobbler → X/Y Stigmation", start: 84.87 },
+      { num: 5, id: "sf_05_deceleration", stage: "STAGE 4 · BEAM DECELERATION MODE", title: "Decel / Stage Bias: 5 kV Column − 4 kV Bias = 1 kV Landing Energy", start: 111.79 },
+      { num: 6, id: "sf_06_deconvolution", stage: "STAGE 5 · TRUE DECONVOLUTION MODES", title: "MED-SEM Z-Slicing, PSF Sharpening, Ringing Trap & EDS Peak Deconvolution", start: 140.83 },
+      { num: 7, id: "sf_07_detectors", stage: "STAGE 6 · MULTI-DETECTOR PHYSICS", title: "InLens SE1, SE2, EsB & Hitachi SU8700 Live Multi-Signal Mixing", start: 173.87 },
+      { num: 8, id: "sf_08_charging", stage: "STAGE 7 · NON-CONDUCTIVE SAMPLES", title: "E2 Charge-Balance Crossover, NanoVP Beam Sleeve & 50-Frame DCFA", start: 205.96 },
+      { num: 9, id: "sf_09_fib_milling", stage: "STAGE 8 · FIB CROSS-SECTION PHYSICS", title: "GIS Platinum Cap, Ga+ Sputter Cascade & Curtaining Suppression", start: 235.62 },
+      { num: 10, id: "sf_10_workflow", stage: "OPERATOR DECISION CHEAT SHEET", title: "End-to-End DualBeam SEM & FIB Software Workflow", start: 265.79 }
+    ]
+  },
+  part1: {
+    heading: "Part 1 Chapters — Metallographic Cross-Sectioning v5 (26 Stages · 7 Live Physics Sims)",
+    sub: "Includes deterministic CPU simulations for SiC groove cutting, 800-grit embedment, Sanabria 60s SiC decay, 4-pad fluid matrix, SAC305 solder recovery & Silica CMP.",
+    src: "videos/allied_cross_section_flow_v5.mp4",
+    poster: "posters/part1_cross_section_poster.jpg",
+    allSim: false,
+    chapters: [
+      { num: 1, id: "xs_intro", stage: "OVERVIEW · BENCHTOP METALLOGRAPHY", title: "Saw Cut to SEM — Full Benchtop Process Flow", start: 0.0 },
+      { num: 2, id: "xs_sectioning", stage: "STAGE 1 · SECTIONING", title: "Precision Wafering Saw — Wet Diamond Cut", start: 8.5 },
+      { num: 3, id: "xs_mount_cold", stage: "STAGE 2a · COLD MOUNTING", title: "Cold Mount — Epoxy 100:12 + ~20% Conductive Filler (8 h Cure)", start: 17.04 },
+      { num: 4, id: "xs_mount_hot", stage: "STAGE 2b · HOT MOUNTING", title: "Hot Mount — Conductive Hydraulic Press (10 min Heat + 4 min Cool)", start: 24.58 },
+      { num: 5, id: "xs_g240", stage: "STAGE 3a · COARSE GRINDING (300 RPM)", title: "SiC 240 Grit (~52 µm) — Static Sample Over Spinning Wheel", start: 32.92 },
+      { num: 6, id: "xs_g400", stage: "STAGE 3b · INTERMEDIATE GRINDING", title: "SiC 400 Grit (~22 µm) — 90° Z-Axis Cross-Cutting Rotation", start: 41.79 },
+      { num: 7, id: "xs_g600", stage: "STAGE 3c · FINE GRINDING (250 RPM)", title: "SiC 600 Grit (~15 µm) — Dynamic Preset RPM Wheel", start: 51.75 },
+      { num: 8, id: "xs_micro_grit_interact", stage: "STAGE 3d · MICROSCOPIC GROOVE PHYSICS", title: "How Sandpaper Grit Introduces & Refines Grooves (240 → 1200)", start: 61.04 },
+      { num: 9, id: "xs_micro_skip_800", stage: "STAGE 3e · SOFT METAL FAILURE MODE", title: "Why 800-Grit SiC Is Skipped on Soft Ductile Alloys (Embedment & Smear)", start: 70.46 },
+      { num: 10, id: "xs_ref_sic_decay", stage: "STAGE 3f · CHARLIE SANABRIA 600-GRIT STUDY", title: "SiC Pad Degradation vs. Ductile Smearing (~15% Removal After 60 s)", start: 81.08 },
+      { num: 11, id: "xs_g1200", stage: "STAGE 3g · ULTRA-FINE GRINDING (150 RPM)", title: "SiC 1200 Grit (~5 µm) — Minimal Subsurface Damage", start: 97.08 },
+      { num: 12, id: "xs_grit_compare", stage: "STAGE 3h · GRIT COMPARISON", title: "240 → 400 → 600 → 1200 Grit Progressive Surface Refinement", start: 105.62 },
+      { num: 13, id: "xs_pads_overview", stage: "STAGE 4a · 2×2 PAD & FLUID PHYSICS MATRIX", title: "4 Polishing Pad Architectures × Suspension Fluids × Groove Removal", start: 114.17 },
+      { num: 14, id: "xs_pad_hard_nylon", stage: "STAGE 4b · HARD NAPLESS NYLON", title: "9–6 µm Diamond Dosing & Static Jig Over Spinning Nylon Pad", start: 125.17 },
+      { num: 15, id: "xs_interact_diamond", stage: "STAGE 4c · NYLON + GLYCOL DIAMOND PHYSICS", title: "Taut Nylon Weave Pockets — Dead-Flat Cut & 0.00 µm Edge Rounding", start: 135.12 },
+      { num: 16, id: "xs_pad_med_nap", stage: "STAGE 4d · MEDIUM-NAP SYNTHETIC", title: "3 µm Diamond Suspension in Flexing Synthetic Tufts", start: 144.71 },
+      { num: 17, id: "xs_pad_soft_velour", stage: "STAGE 4e · SOFT HIGH-NAP VELOUR", title: "1 & 0.5 µm Diamond Buffing to Mirror Luster", start: 154.25 },
+      { num: 18, id: "xs_ref_solder_embed", stage: "STAGE 4f · ALLIED TECH / SAC305 SOFT SOLDER", title: "1 µm Diamond Embedding, Low-Nap Prevention & 3-Step Recovery", start: 163.17 },
+      { num: 19, id: "xs_pad_chemomet_silica", stage: "STAGE 4g · VIBROMET CHEMOMET", title: "Vibratory Bowl Polisher — Alkaline Colloidal Silica Finish", start: 180.67 },
+      { num: 20, id: "xs_interact_silica", stage: "STAGE 4h · COLLOIDAL SILICA CMP SIMULATION", title: "0.05 µm Alkaline Silica (pH ~10) Hydrating & Wiping Beilby Strain", start: 191.75 },
+      { num: 21, id: "xs_longitudinal", stage: "STAGE 5 · REMOVAL CONTROL", title: "Caliper Depth Tracking (~0.35 mm on 0.8 mm Wire)", start: 203.75 },
+      { num: 22, id: "xs_rinse", stage: "STAGE 6a · INTER-STAGE RINSE", title: "Immediate DI Water Rinse to Prevent Silica Crystallization", start: 213.46 },
+      { num: 23, id: "xs_clean", stage: "STAGE 6b · ULTRASONIC CLEANING", title: "4× Ultrasonic Cavitation Cycles Lifting Entrapped Abrasives", start: 222.83 },
+      { num: 24, id: "xs_dry", stage: "STAGE 6c · COMPRESSED AIR DRYING", title: "~35° Grazing Dry Air Sweeping Water Cleanly Off Edge", start: 234.0 },
+      { num: 25, id: "xs_inspect_lo", stage: "STAGE 7a · OPTICAL CHECK", title: "Brightfield Optical Inspection — Zero Scratches & Flat Edges", start: 243.79 },
+      { num: 26, id: "xs_inspect_hi", stage: "STAGE 7b · SEM / EBSD VERIFICATION", title: "Distortion-Free Final Surface Ready for SEM, EDS & EBSD", start: 252.04 }
+    ]
+  }
+};
+
+let activePart = "part2";
+let currentChapterIdx = 0;
+let currentRate = 1.0;
+
+const video = document.getElementById("videoPlayer");
+const vSrc = document.getElementById("videoSource");
+const dlLink = document.getElementById("downloadLink");
+
+function fmtTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, "0")}`;
+}
+
+function selectPart(partKey, seekSec = 0, autoplay = false) {
+  if (!VIDEO_PARTS[partKey]) partKey = "part2";
+  activePart = partKey;
+  const info = VIDEO_PARTS[partKey];
+
+  document.getElementById("tab-part1").classList.toggle("active", partKey === "part1");
+  document.getElementById("tab-part2").classList.toggle("active", partKey === "part2");
+  document.getElementById("listHeading").textContent = info.heading;
+  document.getElementById("listSub").textContent = info.sub;
+  document.getElementById("chapterSearch").value = "";
+
+  video.pause();
+  video.poster = info.poster;
+  vSrc.src = info.src;
+  dlLink.href = info.src;
+  video.load();
+  video.playbackRate = currentRate;
+
+  const onReady = () => {
+    if (seekSec > 0) video.currentTime = seekSec;
+    video.playbackRate = currentRate;
+    if (autoplay) video.play().catch(() => {});
+  };
+  if (video.readyState >= 1) onReady();
+  else video.addEventListener("loadedmetadata", onReady, { once: true });
+
+  renderChapters();
+  updateActiveChapter(seekSec);
+}
+
+function jumpTo(sec) {
+  if (video.readyState >= 1) {
+    video.currentTime = sec;
+    video.play().catch(() => {});
+  } else {
+    video.addEventListener("loadedmetadata", () => {
+      video.currentTime = sec;
+      video.play().catch(() => {});
+    }, { once: true });
+  }
+  updateActiveChapter(sec);
+}
+
+function stepChapter(delta) {
+  const chs = VIDEO_PARTS[activePart].chapters;
+  const next = Math.max(0, Math.min(chs.length - 1, currentChapterIdx + delta));
+  jumpTo(chs[next].start);
+}
+
+function setRate(r) {
+  currentRate = r;
+  video.playbackRate = r;
+  document.querySelectorAll(".spd-btn").forEach(b => {
+    b.classList.toggle("active", Number(b.dataset.rate) === r);
+  });
+}
+
+function renderChapters() {
+  const info = VIDEO_PARTS[activePart];
+  const q = (document.getElementById("chapterSearch").value || "").trim().toLowerCase();
+  const listEl = document.getElementById("chapterList");
+  listEl.innerHTML = "";
+
+  info.chapters.forEach((ch, idx) => {
+    if (q && !(ch.title.toLowerCase().includes(q) || ch.stage.toLowerCase().includes(q) || ch.id.toLowerCase().includes(q))) {
+      return;
+    }
+    const isSim = info.allSim || SIM_IDS_PART1.has(ch.id);
+    const btn = document.createElement("button");
+    btn.className = "ch-btn" + (idx === currentChapterIdx ? " active" : "");
+    btn.dataset.idx = idx;
+    btn.onclick = () => jumpTo(ch.start);
+    btn.innerHTML = `
+      <span class="ch-time">${fmtTime(ch.start)}</span>
+      <span class="ch-meta">
+        <div class="ch-stage">${String(ch.num).padStart(2, "0")} · ${ch.stage}</div>
+        <div class="ch-title">${ch.title}</div>
+      </span>
+      <span class="ch-badge ${isSim ? "sim" : "lab"}">${isSim ? "PHYSICS SIM" : "BENCHTOP LAB"}</span>
+    `;
+    listEl.appendChild(btn);
+  });
+}
+
+function updateActiveChapter(t, scrollInto = true) {
+  const chs = VIDEO_PARTS[activePart].chapters;
+  let found = 0;
+  for (let i = 0; i < chs.length; i++) {
+    if (t + 0.25 >= chs[i].start) found = i;
+  }
+  currentChapterIdx = found;
+  const ch = chs[found];
+  document.getElementById("npStage").textContent = `${String(ch.num).padStart(2, "0")} / ${chs.length} · ${ch.stage}`;
+  document.getElementById("npTitle").textContent = ch.title;
+
+  document.querySelectorAll("#chapterList .ch-btn").forEach(el => {
+    const active = Number(el.dataset.idx) === found;
+    el.classList.toggle("active", active);
+    if (active && scrollInto) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+}
+
+video.addEventListener("timeupdate", () => updateActiveChapter(video.currentTime, false));
+
+// Parse URL query parameters: ?part=part1|part2&ch=<id>&t=<seconds>
+(function initFromQuery() {
+  const params = new URLSearchParams(window.location.search);
+  const p = params.get("part") === "part1" ? "part1" : "part2";
+  let seek = parseFloat(params.get("t") || "0") || 0;
+  const chId = params.get("ch");
+  if (chId && VIDEO_PARTS[p]) {
+    const match = VIDEO_PARTS[p].chapters.find(c => c.id === chId);
+    if (match) seek = match.start;
+  }
+  selectPart(p, seek, false);
+})();
+</script>
+</body>
+</html>

@@ -53,6 +53,8 @@ graph TD
 
 ### Scanning Electron Microscopy (SEM) & Electron Beam Interactions
 
+> 🎬 **Interactive Physics Video Lab (Part 2 — DualBeam SEM & FIB, 4:59):** Watch live 24 FPS animations of [DualBeam 54° Coincidence](https://jeremyhow-source.github.io/Semiconductors/Failure/video_lab/?part=part2&ch=sf_02_coincidence), [Immersion vs. Gemini Field-Free Optics](https://jeremyhow-source.github.io/Semiconductors/Failure/video_lab/?part=part2&ch=sf_03_field_conflict), [Beam Deceleration](https://jeremyhow-source.github.io/Semiconductors/Failure/video_lab/?part=part2&ch=sf_05_deceleration), [True Deconvolution (MED-SEM, PSF Ringing Trap & EDS)](https://jeremyhow-source.github.io/Semiconductors/Failure/video_lab/?part=part2&ch=sf_06_deconvolution), and [Multi-Detector Signal Mixing](https://jeremyhow-source.github.io/Semiconductors/Failure/video_lab/?part=part2&ch=sf_07_detectors).
+
 - **[Ch.10]** Atomic number contributes to secondary electron contrast, but the impact is small compared to its effect on backscattered electrons (BSE), which provide an alternative imaging method. Backscattered electrons are incident electrons that have bounced off nuclei in the sample; the primary contrast mechanism is atomic number, since electrons are much more likely to be backscattered from a large nucleus than a small one. BSEs typically have higher energy than secondary electrons, with the centre of energy distribution at 50–95% of the incident electron energy. `#SEM` `#BSE` `#atomic-number-contrast` *(2026-06-25)*
 
 - **[Ch.10]** Backscattered electrons can be readily detected with a standard SEM electron detector, with secondary electrons rejected by a negatively biased grid. As long as there is a line of sight between the detector and the sample, backscattered electrons will contribute to SEM images, providing much of the atomic number contrast. `#SEM` `#BSE` *(2026-06-25)*
@@ -222,6 +224,8 @@ graph TD
 ---
 
 ## Sample Preparation & Techniques
+
+> 🎬 **Interactive Physics Video Lab (Part 1 — Cross-Sectioning v5, 4:22 & Part 2 — FIB Milling):** Watch [Mechanical Cross-Sectioning, SiC Grit Decay (Sanabria), 4-Pad Fluid Matrix & SAC305 Recovery](https://jeremyhow-source.github.io/Semiconductors/Failure/video_lab/?part=part1) and [FIB GIS Platinum Cap & Curtaining Suppression](https://jeremyhow-source.github.io/Semiconductors/Failure/video_lab/?part=part2&ch=sf_09_fib_milling).
 
 ### Focused Ion Beam (FIB) Circuit Edit & Deprocessing
 

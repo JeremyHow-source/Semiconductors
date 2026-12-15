@@ -1,0 +1,300 @@
+{
+  "part1": {
+    "total": 261.58,
+    "chapters": [
+      {
+        "num": 1,
+        "id": "xs_intro",
+        "stage": "OVERVIEW \u00b7 STABLE BENCHTOP METALLOGRAPHY",
+        "title": "METALLOGRAPHIC CROSS-SECTIONING \u2014 SAW CUT TO SEM \u00b7 FULL BENCHTOP PROCESS FLOW",
+        "start": 0.0,
+        "dur": 8.5
+      },
+      {
+        "num": 2,
+        "id": "xs_sectioning",
+        "stage": "STAGE 1 \u00b7 SECTIONING",
+        "title": "PRECISION WAFERING SAW \u2014 WET DIAMOND CUT \u00b7 MINIMIZE HEAT & BURR",
+        "start": 8.5,
+        "dur": 8.54
+      },
+      {
+        "num": 3,
+        "id": "xs_mount_cold",
+        "stage": "STAGE 2a \u00b7 COLD MOUNTING",
+        "title": "COLD MOUNT \u2014 EPOXY 100:12 + ~20% CONDUCTIVE FILLER \u00b7 8 H CURE",
+        "start": 17.04,
+        "dur": 7.54
+      },
+      {
+        "num": 4,
+        "id": "xs_mount_hot",
+        "stage": "STAGE 2b \u00b7 HOT MOUNTING",
+        "title": "HOT MOUNT \u2014 CONDUCTIVE HYDRAULIC PRESS \u00b7 10 MIN HEAT + 4 MIN COOL",
+        "start": 24.58,
+        "dur": 8.33
+      },
+      {
+        "num": 5,
+        "id": "xs_g240",
+        "stage": "STAGE 3a \u00b7 COARSE PLANAR GRINDING (300 RPM)",
+        "title": "SiC 240 GRIT (~52 \u00b5m) \u2014 SAMPLE HELD STATIC WHILE BENCHTOP WHEEL TURNS",
+        "start": 32.92,
+        "dur": 8.88
+      },
+      {
+        "num": 6,
+        "id": "xs_g400",
+        "stage": "STAGE 3b \u00b7 INTERMEDIATE GRINDING \u00b7 90\u00b0 Z-AXIS ROTATION",
+        "title": "SiC 400 GRIT (~22 \u00b5m) \u2014 ROTATE SAMPLE 90\u00b0 ABOUT Z-AXIS TO LEVEL DEEP GROOVES",
+        "start": 41.79,
+        "dur": 9.96
+      },
+      {
+        "num": 7,
+        "id": "xs_g600",
+        "stage": "STAGE 3c \u00b7 FINE GRINDING (PRESET 250 RPM)",
+        "title": "SiC 600 GRIT (~15 \u00b5m) \u2014 DYNAMIC SPINNING WHEEL AT PRESET RPM \u00b7 STATIC SAMPLE",
+        "start": 51.75,
+        "dur": 9.29
+      },
+      {
+        "num": 8,
+        "id": "xs_micro_grit_interact",
+        "stage": "STAGE 3d \u00b7 MICROSCOPIC ABRASIVE MECHANICS",
+        "title": "MICROSCOPIC SiC GRIT INTERACTION \u2014 SHARP GRAINS MICRO-CUT PARALLEL GROOVES",
+        "start": 61.04,
+        "dur": 9.42
+      },
+      {
+        "num": 9,
+        "id": "xs_micro_skip_800",
+        "stage": "STAGE 3e \u00b7 WHY 800 GRIT IS SKIPPED (SOFT METALS)",
+        "title": "MICROSCOPIC FAILURE MODE \u2014 800-GRIT SiC EMBEDS & SMEARS SOFT DUCTILE ALLOYS",
+        "start": 70.46,
+        "dur": 10.62
+      },
+      {
+        "num": 10,
+        "id": "xs_ref_sic_decay",
+        "stage": "STAGE 3f \u00b7 SOURCE REF \u00b7 SiC PAD ACTIVE LIFE (\u2264 60s)",
+        "title": "REMOVING MATERIAL OR HIDING SCRATCHES? \u2014 SiC DECAYS TO ~15% AFTER 1 MIN (SANABRIA)",
+        "start": 81.08,
+        "dur": 16.0
+      },
+      {
+        "num": 11,
+        "id": "xs_g1200",
+        "stage": "STAGE 3f \u00b7 ULTRA-FINE GRINDING (PRESET 150 RPM)",
+        "title": "SiC 1200 GRIT (~5 \u00b5m) \u2014 LOW-RPM SPINNING WHEEL \u00b7 MINIMAL SUBSURFACE DAMAGE",
+        "start": 97.08,
+        "dur": 8.54
+      },
+      {
+        "num": 12,
+        "id": "xs_grit_compare",
+        "stage": "STAGE 3g \u00b7 GRIT OUTCOME COMPARISON",
+        "title": "GRIT SIZE OUTCOMES \u2014 240 \u2192 400 \u2192 600 \u2192 1200 GRIT PROGRESSIVE SURFACE REFINEMENT",
+        "start": 105.62,
+        "dur": 8.54
+      },
+      {
+        "num": 13,
+        "id": "xs_pads_overview",
+        "stage": "STAGE 4a \u00b7 POLISHING PAD CATEGORIES & MECHANICS",
+        "title": "4 METALLOGRAPHIC PAD CATEGORIES \u2014 TEXTURE CONTROLS FLUID & MICRO-CUTTING",
+        "start": 114.17,
+        "dur": 11.0
+      },
+      {
+        "num": 14,
+        "id": "xs_pad_hard_nylon",
+        "stage": "STAGE 4b \u00b7 HARD NAPLESS PAD (9\u20136 \u00b5m DIAMOND)",
+        "title": "HANDHELD DECANTED BOTTLE DOSING + STATIC SPECIMEN JIG OVER SPINNING NYLON PAD",
+        "start": 125.17,
+        "dur": 9.96
+      },
+      {
+        "num": 15,
+        "id": "xs_interact_diamond",
+        "stage": "STAGE 4c \u00b7 MICRO-INTERACTION (9\u20136 \u00b5m DIAMOND + NYLON)",
+        "title": "FLUID IN TAUT NYLON WEAVE \u2014 SUSPENDED DIAMONDS FLATTEN & ERASE GRINDING GROOVES",
+        "start": 135.12,
+        "dur": 9.58
+      },
+      {
+        "num": 16,
+        "id": "xs_pad_med_nap",
+        "stage": "STAGE 4d \u00b7 MICRO-INTERACTION (3 \u00b5m DIAMOND + MEDIUM NAP)",
+        "title": "3 \u00b5m SUSPENSION IN MEDIUM-NAP FIBERS \u2014 FLEXING TUFTS ERASE INTERMEDIATE SCRATCHES",
+        "start": 144.71,
+        "dur": 9.54
+      },
+      {
+        "num": 17,
+        "id": "xs_pad_soft_velour",
+        "stage": "STAGE 4e \u00b7 MICRO-INTERACTION (1 & 0.5 \u00b5m DIAMOND + VELOUR)",
+        "title": "1 & 0.5 \u00b5m DIAMOND IN SOFT VELOUR \u2014 PLUSH FIBERS BUFF TO MIRROR LUSTER",
+        "start": 154.25,
+        "dur": 8.92
+      },
+      {
+        "num": 18,
+        "id": "xs_ref_solder_embed",
+        "stage": "STAGE 4f \u00b7 SOURCE REF \u00b7 SOFT SOLDER EMBEDDING (SAC305)",
+        "title": "PREVENT DIAMOND EMBEDDING \u2014 LOW-NAP + FEATHER-LIGHT LOAD + 0.05 \u00b5m SILICA RECOVERY",
+        "start": 163.17,
+        "dur": 17.5
+      },
+      {
+        "num": 19,
+        "id": "xs_pad_chemomet_silica",
+        "stage": "STAGE 4f \u00b7 VIBROMET CHEMOMET + COLLOIDAL SILICA",
+        "title": "VIBRATORY POLISHER \u2014 BOWL DRIVES MOTION \u00b7 STATIC WEIGHTS VIBRATE ALONG RIM",
+        "start": 180.67,
+        "dur": 11.08
+      },
+      {
+        "num": 20,
+        "id": "xs_interact_silica",
+        "stage": "STAGE 4g \u00b7 MICRO-INTERACTION (1/0.5 \u00b5m DIAMOND \u2192 SILICA CMP)",
+        "title": "ALUMINA & ALKALINE COLLOIDAL SILICA (0.05 \u00b5m) \u2014 CHEMO-MECHANICAL FINAL FINISH",
+        "start": 191.75,
+        "dur": 12.0
+      },
+      {
+        "num": 21,
+        "id": "xs_longitudinal",
+        "stage": "STAGE 5 \u00b7 PRECISION REMOVAL CONTROL",
+        "title": "CALIPER TRACKING \u2014 VERIFY EXACT DEPTH REMOVAL (~0.35 mm ON 0.8 mm WIRE)",
+        "start": 203.75,
+        "dur": 9.71
+      },
+      {
+        "num": 22,
+        "id": "xs_rinse",
+        "stage": "STAGE 6a \u00b7 INTER-STAGE RINSE",
+        "title": "DEIONIZED WATER RINSE \u2014 FLUSH ALKALINE SILICA IMMEDIATELY TO PREVENT CRYSTALLIZATION",
+        "start": 213.46,
+        "dur": 9.38
+      },
+      {
+        "num": 23,
+        "id": "xs_clean",
+        "stage": "STAGE 6b \u00b7 ULTRASONIC CLEANING (4\u00d7 CYCLES)",
+        "title": "4\u00d7 ULTRASONIC CAVITATION CYCLES \u2014 PROGRESSIVELY LIFT ENTRAPPED ABRASIVES",
+        "start": 222.83,
+        "dur": 11.17
+      },
+      {
+        "num": 24,
+        "id": "xs_dry",
+        "stage": "STAGE 6c \u00b7 OBLIQUE COMPRESSED AIR DRYING",
+        "title": "DRY COMPRESSED AIR (~35\u00b0 ANGLE) \u2014 BEADS & SWEEPS RESIDUAL WATER OFF EDGE",
+        "start": 234.0,
+        "dur": 9.79
+      },
+      {
+        "num": 25,
+        "id": "xs_inspect_lo",
+        "stage": "STAGE 7a \u00b7 OPTICAL MICROSCOPY CHECK",
+        "title": "BRIGHTFIELD OPTICAL INSPECTION \u2014 ZERO SCRATCHES \u00b7 FLAT EDGES \u00b7 ZERO PULL-OUT",
+        "start": 243.79,
+        "dur": 8.25
+      },
+      {
+        "num": 26,
+        "id": "xs_inspect_hi",
+        "stage": "STAGE 7b \u00b7 FINAL SEM / EBSD VERIFICATION",
+        "title": "DISTORTION-FREE FINAL SURFACE \u2014 CRYSTALLINE GRAINS & THIN COATINGS RESOLVED",
+        "start": 252.04,
+        "dur": 9.54
+      }
+    ]
+  },
+  "part2": {
+    "total": 299.21,
+    "chapters": [
+      {
+        "num": 1,
+        "id": "sf_01_intro",
+        "stage": "PART 2 \u00b7 NANOSCALE FAILURE ANALYSIS",
+        "title": "DUALBEAM SEM & FIB \u2014 COLUMN INTERACTION & SOFTWARE PHYSICS",
+        "start": 0.0,
+        "dur": 27.17
+      },
+      {
+        "num": 2,
+        "id": "sf_02_coincidence",
+        "stage": "STAGE 1 \u00b7 DUALBEAM GEOMETRY",
+        "title": "EUCENTRIC HEIGHT & 54\u00b0 SEM\u2013FIB COINCIDENCE POINT",
+        "start": 27.17,
+        "dur": 27.0
+      },
+      {
+        "num": 3,
+        "id": "sf_03_field_conflict",
+        "stage": "STAGE 2 \u00b7 COLUMN FIELD INTERACTION",
+        "title": "MAGNETIC IMMERSION & BIAS vs. GEMINI FIELD-FREE OPTICS",
+        "start": 54.17,
+        "dur": 30.71
+      },
+      {
+        "num": 4,
+        "id": "sf_04_alignment",
+        "stage": "STAGE 3 \u00b7 SMARTSEM COLUMN ALIGNMENT",
+        "title": "FISHEYE \u2192 RESOLUTION \u2192 APERTURE WOBBLER \u2192 STIGMATION",
+        "start": 84.87,
+        "dur": 26.92
+      },
+      {
+        "num": 5,
+        "id": "sf_05_deceleration",
+        "stage": "STAGE 4 \u00b7 BEAM DECELERATION MODE",
+        "title": "DECEL / STAGE BIAS: HIGH-kV OPTICS, LOW-kV LANDING",
+        "start": 111.79,
+        "dur": 29.04
+      },
+      {
+        "num": 6,
+        "id": "sf_06_deconvolution",
+        "stage": "STAGE 5 \u00b7 TRUE DECONVOLUTION MODES",
+        "title": "MED-SEM, PSF KERNEL SHARPENING & THE RINGING TRAP",
+        "start": 140.83,
+        "dur": 33.04
+      },
+      {
+        "num": 7,
+        "id": "sf_07_detectors",
+        "stage": "STAGE 6 \u00b7 MULTI-DETECTOR PHYSICS",
+        "title": "INLENS SE1, SE2, EsB & HITACHI SU8700 SIGNAL MIXING",
+        "start": 173.87,
+        "dur": 32.08
+      },
+      {
+        "num": 8,
+        "id": "sf_08_charging",
+        "stage": "STAGE 7 \u00b7 NON-CONDUCTIVE SAMPLES",
+        "title": "E2 CHARGE BALANCE, NANOVP BEAM SLEEVE & 50-FRAME DCFA",
+        "start": 205.96,
+        "dur": 29.67
+      },
+      {
+        "num": 9,
+        "id": "sf_09_fib_milling",
+        "stage": "STAGE 8 \u00b7 FIB CROSS-SECTION PHYSICS",
+        "title": "GIS PLATINUM CAP, SPUTTER CASCADE & CURTAINING CONTROL",
+        "start": 235.62,
+        "dur": 30.17
+      },
+      {
+        "num": 10,
+        "id": "sf_10_workflow",
+        "stage": "PART 2 \u00b7 OPERATOR DECISION GUIDE",
+        "title": "END-TO-END DUALBEAM SEM & FIB SOFTWARE WORKFLOW",
+        "start": 265.79,
+        "dur": 33.42
+      }
+    ]
+  }
+}
