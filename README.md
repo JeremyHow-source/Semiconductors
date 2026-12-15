@@ -6,7 +6,18 @@ A curated collection of technical reading notes on semiconductor engineering, fa
 
 ## 📖 Live Site
 
-**[🌐 View the Interactive Notes →](https://jeremyhow-source.github.io/Semiconductors/)**
+- **[🌐 View the Interactive Notes →](https://jeremyhow-source.github.io/Semiconductors/)**
+- **[🏭 Launch the Interactive 3D Wafer Fab (OpenUSD → WebGL) →](https://jeremyhow-source.github.io/Semiconductors/wafer-fab/)**
+
+## 🏭 OpenUSD 300mm Semiconductor Wafer Fab Model
+
+A modular, `usdchecker`-validated **OpenUSD** (`Z-up`, meters) 300mm semiconductor wafer fab (`42m × 22m`, 4 cleanroom zones, 17 referenced tools, 154 FFU ceiling tiles, dual-lane OHT monorail + 8 shuttles), compiled to WebGL for browser walkthroughs and collaborative community suggestions:
+
+- **Master USD Stage:** [`wafer-fab/fab_master.usda`](wafer-fab/fab_master.usda)
+- **Standalone USD Assets (9):** [`wafer-fab/assets/`](wafer-fab/assets) (`euv_scanner.usda`, `etch_cluster.usda`, `deposition_tool.usda`, `cmp_polisher.usda`, `wet_clean.usda`, `metrology_station.usda`, `foup_stocker.usda`, `oht_vehicle.usda`, `ceiling_ffu_tile.usda`)
+- **Composed USD Layers (5):** [`wafer-fab/layers/`](wafer-fab/layers) (`overrides.usda`, `lighting.usda`, `materials.usda`, `layout.usda`, `architecture.usda`)
+- **Parametric Spec & Tooling:** [`wafer-fab/config.py`](wafer-fab/config.py), [`wafer-fab/scripts/`](wafer-fab/scripts) (OpenUSD builder, Blender ↔ USD two-way sync, GLB exporter, and GitHub Issue → USD importer)
+- **Web Walkthrough & Collaborative Pins:** [`wafer-fab/index.html`](wafer-fab/index.html) + [`wafer-fab/fab.glb`](wafer-fab/fab.glb) (WASD walkthrough, Orbit/Pan, and Minecraft-style 3D suggestion pins backed by GitHub Issues labeled `fab-suggestion`)
 
 ## 📘 Books Covered
 
@@ -45,7 +56,11 @@ Every contribution helps me continue curating and expanding this semiconductor k
 │   ├── index.html          # Browser 3D walkthrough, orbit/pan & collaborative suggestion pins
 │   ├── fab.glb             # Compiled WebGL fab model (exported from fab_master.usda)
 │   ├── suggestions.json    # Curated roadmap pins (merged live with GitHub Issues)
-│   ├── fab_master.usda     # Modular OpenUSD master stage (assets/ + layers/ + scripts/)
+│   ├── fab_master.usda     # Modular OpenUSD master stage
+│   ├── config.py           # Single-source-of-truth dimensions & tool placement
+│   ├── assets/             # 9 standalone OpenUSD equipment & cleanroom assets (.usda)
+│   ├── layers/             # 5 composed USD layers (overrides, lighting, materials, layout, architecture)
+│   ├── launch_blender.sh   # Local Blender 5.3 <-> OpenUSD live-sync workspace launcher
 │   └── scripts/            # OpenUSD builder, Blender two-way sync, GLB export & GitHub Issue sync
 ├── vendor/                 # Local offline libraries (marked, mermaid, katex, three.js)
 ├── Failure/                 # Failure analysis notes
@@ -63,6 +78,7 @@ Every contribution helps me continue curating and expanding this semiconductor k
 ## 🛠️ Tech Stack
 
 - **HTML/CSS/JS** — Single-page application, no build step required
+- **[OpenUSD](https://openusd.org/) + [Three.js](https://threejs.org/)** — Modular `.usda` scene authoring compiled to `.glb` for offline-ready WebGL walkthroughs
 - **[Marked.js](https://marked.js.org/)** — GitHub Flavored Markdown rendering
 - **[Mermaid.js](https://mermaid.js.org/)** — Interactive diagram rendering
 - **GitHub Pages** — Static hosting
