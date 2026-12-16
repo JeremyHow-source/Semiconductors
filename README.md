@@ -9,6 +9,7 @@ A curated collection of technical reading notes on semiconductor engineering, fa
 - **[🌐 View the Interactive Notes →](https://jeremyhow-source.github.io/Semiconductors/)**
 - **[🏭 Launch the Interactive 3D Wafer Fab (OpenUSD → WebGL) →](https://jeremyhow-source.github.io/Semiconductors/wafer-fab/)**
 - **[🎬 Watch the Failure Analysis Physics Video Lab (Cross-Sectioning, SEM & FIB) →](https://jeremyhow-source.github.io/Semiconductors/Failure/video_lab/)**
+- **[🧭 Inclusive & Sensory-Aware Content Design First Principles →](CONTENT_DESIGN_PRINCIPLES.md)**
 - **[⚛️ Launch the Oxford AZtec EDS (TEM) Real-Time Video Aid →](https://jeremyhow-source.github.io/Semiconductors/AZtec_EDS_TEM/real_time_aid/)**
 
 ## 🏭 OpenUSD 300mm Semiconductor Wafer Fab Model
@@ -53,8 +54,9 @@ Every contribution helps me continue curating and expanding this semiconductor k
 ## 📂 Repository Structure
 
 ```
-├── index.html              # Main interactive web application
-├── wafer-fab/              # Interactive 3D 300mm Wafer Fab (WebGL + OpenUSD sources)
+├── index.html                        # Main interactive web application
+├── CONTENT_DESIGN_PRINCIPLES.md      # Inclusive, neurodivergent & sensory-aware content first principles
+├── wafer-fab/                        # Interactive 3D 300mm Wafer Fab (WebGL + OpenUSD sources)
 │   ├── index.html          # Browser 3D walkthrough, orbit/pan & collaborative suggestion pins
 │   ├── fab.glb             # Compiled WebGL fab model (exported from fab_master.usda)
 │   ├── suggestions.json    # Curated roadmap pins (merged live with GitHub Issues)
@@ -67,7 +69,9 @@ Every contribution helps me continue curating and expanding this semiconductor k
 ├── vendor/                 # Local offline libraries (marked, mermaid, katex, three.js)
 ├── Failure/                 # Failure analysis notes & interactive physics video lab
 │   ├── video_lab/           # Narrated 24 FPS HTML5 video player & chapter navigator
-│   │   ├── index.html       # Interactive Part 1 + Part 2 chapter player
+│   │   ├── index.html       # Adaptive Part 1 + Part 2 player (Visual-Spatial, Auditory-Sequential, Calm/Low-Stim, Captions)
+│   │   ├── lab_data.js      # Synced chapter transcripts, analogies, deep-why physics & holistic maps
+│   │   ├── captions/        # WebVTT closed captions (part1_en.vtt, part2_en.vtt)
 │   │   ├── chapters.json    # Exact ffprobe chapter timestamps
 │   │   ├── posters/         # Video preview poster frames
 │   │   └── videos/          # allied_cross_section_flow_v5.mp4 (Part 1) & sem_fib_flow_v1.mp4 (Part 2)

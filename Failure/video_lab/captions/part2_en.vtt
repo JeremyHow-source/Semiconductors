@@ -1,0 +1,237 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:03.823
+Welcome to Part Two: DualBeam SEM and Focused Ion Beam physics.
+
+2
+00:00:03.873 --> 00:00:10.437
+After mechanical cross-sectioning brings us to the micron scale, DualBeam systems take over at the nanometer scale—
+
+3
+00:00:10.487 --> 00:00:15.555
+combining an electron imaging column and an ion milling column inside one vacuum chamber.
+
+4
+00:00:15.605 --> 00:00:23.607
+In this briefing, we simulate how both columns interact, how software modes like beam deceleration and true deconvolution change your image,
+
+5
+00:00:23.657 --> 00:00:26.770
+and how to eliminate charging and curtaining artifacts.
+
+6
+00:00:27.420 --> 00:00:34.832
+A DualBeam microscope mounts a vertical electron column and a tilted gallium or xenon ion column at fifty-two to fifty-four degrees.
+
+7
+00:00:34.882 --> 00:00:37.546
+If the stage sits at the wrong working distance,
+
+8
+00:00:37.596 --> 00:00:42.294
+the two beams strike different locations and tilting swings your target out of view.
+
+9
+00:00:42.344 --> 00:00:50.039
+Calibrating eucentric Z-height locks the sample face at the five-millimeter coincidence point, where both beams intersect one exact spot—
+
+10
+00:00:50.089 --> 00:00:53.770
+letting the SEM watch live FIB cross-section milling in real time.
+
+11
+00:00:54.420 --> 00:00:59.016
+Why do the two columns sometimes fight each other when you toggle software modes?
+
+12
+00:00:59.066 --> 00:01:07.045
+On magnetic-immersion DualBeams, turning on immersion mode or negative stage bias leaks strong magnetic and electric fields onto the sample,
+
+13
+00:01:07.095 --> 00:01:09.912
+bending the tilted ion beam away from coincidence.
+
+14
+00:01:09.962 --> 00:01:14.902
+That forces you to mill in field-free mode first, then switch to immersion for imaging.
+
+15
+00:01:14.952 --> 00:01:20.982
+By contrast, a ZEISS Gemini column uses an internal beam booster with zero magnetic leakage at the sample,
+
+16
+00:01:21.032 --> 00:01:24.480
+keeping SEM and FIB aligned even during live voltage changes.
+
+17
+00:01:25.120 --> 00:01:30.614
+Before high-magnification imaging, clean software alignment beats every post-processing filter.
+
+18
+00:01:30.664 --> 00:01:34.174
+Start in fisheye or low-mag survey mode to locate the defect,
+
+19
+00:01:34.224 --> 00:01:37.209
+then switch to resolution mode above one thousand X.
+
+20
+00:01:37.259 --> 00:01:41.761
+Run the aperture wobbler: if the image shifts sideways while focus oscillates,
+
+21
+00:01:41.811 --> 00:01:45.554
+center aperture X and Y until it breathes symmetrically in place.
+
+22
+00:01:45.604 --> 00:01:51.390
+Finally, adjust X and Y stigmation coils to collapse an elliptical probe into a crisp circular spot.
+
+23
+00:01:52.040 --> 00:01:55.672
+Many operators confuse beam deceleration mode with deconvolution,
+
+24
+00:01:55.722 --> 00:01:57.939
+because both sharpen low-voltage images.
+
+25
+00:01:57.989 --> 00:02:04.624
+Beam deceleration is pure electron optics: the column fires electrons at five kilovolts—keeping lens aberrations tiny—
+
+26
+00:02:04.674 --> 00:02:11.252
+while a negative four-kilovolt stage bias slows them gently right above the surface to a one-kilovolt landing energy.
+
+27
+00:02:11.302 --> 00:02:16.578
+That shrinks the subsurface teardrop interaction volume dramatically, cuts insulator charging,
+
+28
+00:02:16.628 --> 00:02:20.430
+and pulls secondary electrons straight up into the in-lens detector.
+
+29
+00:02:21.080 --> 00:02:25.245
+True deconvolution is a computational solver, not a column lens mode.
+
+30
+00:02:25.295 --> 00:02:31.049
+In Multi-Energy Deconvolution SEM, stepping landing energy probes progressively deeper volumes,
+
+31
+00:02:31.099 --> 00:02:36.303
+allowing software to mathematically isolate thin subsurface Z-slices between FIB cuts.
+
+32
+00:02:36.353 --> 00:02:41.129
+In lateral PSF deconvolution, inverting the beam blur sharpens nanoscale edges—
+
+33
+00:02:41.179 --> 00:02:45.650
+and in EDS it separates overlapping X-ray peaks like silicon and tungsten.
+
+34
+00:02:45.700 --> 00:02:53.470
+Warning: over-driving PSF deconvolution on noisy scans amplifies shot noise and invents fake ringing edges that look like voids.
+
+35
+00:02:54.120 --> 00:02:59.183
+Every detector samples a different escape depth from the same interaction teardrop.
+
+36
+00:02:59.233 --> 00:03:01.709
+Below seven millimeters working distance,
+
+37
+00:03:01.759 --> 00:03:07.561
+the in-lens or upper detector collects shallow SE1 electrons for pure nanoscale surface detail.
+
+38
+00:03:07.611 --> 00:03:13.352
+Chamber-mounted SE2 or lower detectors capture angled topography and tolerate charging better.
+
+39
+00:03:13.402 --> 00:03:20.067
+Backscatter detectors like EsB and the Hitachi SU8700 middle detector reveal atomic-number material contrast—
+
+40
+00:03:20.117 --> 00:03:25.550
+and modern software mixes upper, middle, and lower signals live into one composite image.
+
+41
+00:03:26.210 --> 00:03:31.015
+Insulators distort both columns whenever incoming electrons outnumber escaping ones.
+
+42
+00:03:31.065 --> 00:03:37.025
+Dropping landing energy toward the E2 charge-balance crossover equalizes electron yield and halts drift.
+
+43
+00:03:37.075 --> 00:03:39.163
+When vacuum charge control is needed,
+
+44
+00:03:39.213 --> 00:03:44.018
+standard variable-pressure gas scatters the primary beam into a fuzzy skirting halo.
+
+45
+00:03:44.068 --> 00:03:50.086
+ZEISS NanoVP inserts a beam sleeve that shrinks the gas path right above the sample—eliminating skirting—
+
+46
+00:03:50.136 --> 00:03:55.230
+while fast-scan fifty-frame drift-corrected averaging suppresses residual charging noise.
+
+47
+00:03:55.870 --> 00:03:59.943
+When the thirty-kilovolt gallium ion beam hits an unprotected surface,
+
+48
+00:03:59.993 --> 00:04:06.246
+hard phases and voids sputter unevenly, carving deep vertical curtaining stripes and rounding the top edge.
+
+49
+00:04:06.296 --> 00:04:11.312
+Before milling, the gas injection needle deposits a protective platinum or carbon cap—
+
+50
+00:04:11.362 --> 00:04:15.317
+first gently with the electron beam, then thicker with the ion beam.
+
+51
+00:04:15.367 --> 00:04:22.150
+Milling rough trenches at high nanoamp current and finishing with low-picoamp polishing currents leaves a dead-flat,
+
+52
+00:04:22.200 --> 00:04:25.390
+curtain-free cross-section ready for SEM, EDS, or EBSD.
+
+53
+00:04:26.040 --> 00:04:30.882
+To get artifact-free failure analysis every run, follow five disciplined rules.
+
+54
+00:04:30.932 --> 00:04:36.951
+Mount insulators with silver paint and tune to E2 low voltage, NanoVP, or ultra-thin FIB platinum.
+
+55
+00:04:37.001 --> 00:04:41.967
+Align wobbler and stigmation in resolution mode before touching software filters.
+
+56
+00:04:42.017 --> 00:04:44.939
+Lock eucentric Z and coincidence before milling.
+
+57
+00:04:44.989 --> 00:04:49.521
+Protect the edge with a GIS platinum cap and step down ion polish current.
+
+58
+00:04:49.571 --> 00:04:54.290
+Finally, rely on physical optics—beam deceleration and multi-detector mixing—
+
+59
+00:04:54.340 --> 00:04:58.810
+first, and always validate computational deconvolution against raw scans.
