@@ -8,6 +8,7 @@ A curated collection of technical reading notes on semiconductor engineering, fa
 
 - **[🌐 View the Interactive Notes →](https://jeremyhow-source.github.io/Semiconductors/)**
 - **[🏭 Launch the Interactive 3D Wafer Fab (OpenUSD → WebGL) →](https://jeremyhow-source.github.io/Semiconductors/wafer-fab/)**
+- **[⚙️ Launch the Hero 300mm CMP Polisher & Vibration Isolation 3D Lab →](https://jeremyhow-source.github.io/Semiconductors/wafer-fab/cmp-lab.html)**
 - **[🎬 Watch the Failure Analysis Physics Video Lab (Cross-Sectioning, SEM & FIB) →](https://jeremyhow-source.github.io/Semiconductors/Failure/video_lab/)**
 - **[🧭 Inclusive & Sensory-Aware Content Design First Principles →](CONTENT_DESIGN_PRINCIPLES.md)**
 - **[⚛️ Launch the Oxford AZtec EDS (TEM) Real-Time Video Aid →](https://jeremyhow-source.github.io/Semiconductors/AZtec_EDS_TEM/real_time_aid/)**
@@ -20,6 +21,7 @@ A modular, `usdchecker`-validated **OpenUSD** (`Z-up`, meters) 300mm semiconduct
 - **Standalone USD Assets (9):** [`wafer-fab/assets/`](wafer-fab/assets) (`euv_scanner.usda`, `etch_cluster.usda`, `deposition_tool.usda`, `cmp_polisher.usda`, `wet_clean.usda`, `metrology_station.usda`, `foup_stocker.usda`, `oht_vehicle.usda`, `ceiling_ffu_tile.usda`)
 - **Composed USD Layers (5):** [`wafer-fab/layers/`](wafer-fab/layers) (`overrides.usda`, `lighting.usda`, `materials.usda`, `layout.usda`, `architecture.usda`)
 - **Parametric Spec & Tooling:** [`wafer-fab/config.py`](wafer-fab/config.py), [`wafer-fab/scripts/`](wafer-fab/scripts) (OpenUSD builder, Blender ↔ USD two-way sync, GLB exporter, and GitHub Issue → USD importer)
+- **Hero 300mm CMP Cutaway & Vibration Isolation Study:** [`wafer-fab/cmp_hero.usda`](wafer-fab/cmp_hero.usda), [`wafer-fab/cmp-lab.html`](wafer-fab/cmp-lab.html), and [`wafer-fab/CMP_Research_and_Architecture.md`](wafer-fab/CMP_Research_and_Architecture.md) (all global CMP OEMs, supply-chain cross-reference, 4-layer sub-fab vibration isolation simulator & 7-source recipe customizer)
 - **Web Walkthrough & Collaborative Pins:** [`wafer-fab/index.html`](wafer-fab/index.html) + [`wafer-fab/fab.glb`](wafer-fab/fab.glb) (WASD walkthrough, Orbit/Pan, and Minecraft-style 3D suggestion pins backed by GitHub Issues labeled `fab-suggestion`)
 
 ## 📘 Books Covered

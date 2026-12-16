@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>300mm CMP Polisher — Interactive 3D Lab &amp; Vibration Isolation Studio</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/three.module.min.js",
+    "three/addons/": "../vendor/three/"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #050f20;
+    --panel: rgba(8, 19, 38, 0.92);
+    --panel-solid: #0a182f;
+    --panel-elev: #112545;
+    --border: rgba(56, 189, 248, 0.24);
+    --border-strong: rgba(56, 189, 248, 0.56);
+    --text: #e6eef8;
+    --muted: #93aac7;
+    --accent: #38bdf8;
+    --emerald: #34d399;
+    --amber: #f59e0b;
+    --violet: #a78bfa;
+    --danger: #f87171;
+    --shadow: 0 12px 32px rgba(2, 8, 20, 0.58);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    font-size: 13.5px; -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  #canvas-wrap { position: fixed; inset: 0; background: radial-gradient(circle at 45% 40%, #112440 0%, #050f20 80%); }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+  /* TOP HUD */
+  .topbar {
+    position: fixed; top: 10px; left: 10px; right: 10px; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 11px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; backdrop-filter: blur(12px); box-shadow: var(--shadow); flex-wrap: wrap;
+  }
+  .brand-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .nav-link {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; border-radius: 8px;
+    background: rgba(56, 189, 248, 0.10); border: 1px solid var(--border); color: var(--accent);
+    text-decoration: none; font-weight: 600; font-size: 12px; white-space: nowrap;
+  }
+  .nav-link:hover { background: rgba(56, 189, 248, 0.22); border-color: var(--border-strong); }
+  .nav-link.gold { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+  .brand-title { display: flex; flex-direction: column; line-height: 1.2; }
+  .brand-title strong { font-size: 13.5px; color: #f8fafc; }
+  .brand-title span { font-size: 11px; color: var(--muted); }
+
+  .toolbar-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .hud-btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; min-height: 34px;
+    border-radius: 8px; border: 1px solid var(--border); background: rgba(17, 37, 69, 0.78);
+    color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .hud-btn:hover { background: rgba(28, 56, 100, 0.92); border-color: var(--border-strong); }
+  .hud-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .hud-btn.active { background: var(--accent); color: #051122; border-color: var(--accent); }
+  .hud-btn.mode-walk.active { background: var(--emerald); color: #042016; border-color: var(--emerald); }
+  .hud-btn.mode-build.active { background: var(--amber); color: #1b1003; border-color: var(--amber); }
+  .hud-btn.iso-alert { background: rgba(248, 113, 113, 0.22); border-color: var(--danger); color: #fecaca; }
+  .kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px;
+    padding: 1px 4px; border-radius: 4px; background: rgba(0, 0, 0, 0.26);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .hud-btn.active .kbd { background: rgba(0, 0, 0, 0.15); border-color: rgba(0, 0, 0, 0.22); }
+  .count-pill {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px;
+    padding: 0 5px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+    background: rgba(245, 158, 11, 0.22); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.5);
+  }
+
+  /* CUTAWAY & ACTION FLOATING BAR (TOP-LEFT UNDER HEADER) */
+  .cutaway-bar {
+    position: fixed; top: 66px; left: 10px; z-index: 26;
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+    padding: 6px 8px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; backdrop-filter: blur(10px); box-shadow: var(--shadow);
+  }
+
+  /* BUILD PALETTE BAR */
+  .build-bar {
+    position: fixed; top: 116px; left: 10px; z-index: 27; display: none;
+    align-items: center; gap: 6px; padding: 7px 10px; flex-wrap: wrap;
+    background: rgba(19, 27, 46, 0.95); border: 1px solid rgba(245, 158, 11, 0.6);
+    border-radius: 10px; backdrop-filter: blur(12px); max-width: min(680px, calc(100vw - 20px));
+  }
+  .build-bar.visible { display: flex; }
+  .build-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.05);
+    color: var(--text); font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .build-chip.active { background: rgba(245, 158, 11, 0.22); border-color: var(--amber); color: #fde68a; }
+  .swatch { width: 9px; height: 9px; border-radius: 3px; }
+
+  /* RIGHT STUDIO DRAWER */
+  .drawer {
+    position: fixed; top: 66px; right: 10px; bottom: 68px; width: 392px; max-width: calc(100vw - 20px);
+    z-index: 25; display: flex; flex-direction: column;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    backdrop-filter: blur(14px); box-shadow: var(--shadow); overflow: hidden;
+    transition: transform 0.22s ease, opacity 0.22s ease;
+  }
+  .drawer.collapsed { transform: translateX(calc(100% + 22px)); opacity: 0; pointer-events: none; }
+  .drawer-tabs { display: grid; grid-template-columns: 1.15fr 1fr 0.9fr; border-bottom: 1px solid var(--border); background: rgba(5, 15, 32, 0.72); }
+  .drawer-tab {
+    padding: 10px 6px; background: transparent; border: none; border-bottom: 2px solid transparent;
+    color: var(--muted); font-size: 11.8px; font-weight: 700; cursor: pointer; transition: all 0.15s;
+  }
+  .drawer-tab:hover { color: var(--text); }
+  .drawer-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 11px; display: flex; flex-direction: column; gap: 10px; }
+  .drawer-body::-webkit-scrollbar { width: 6px; }
+  .drawer-body::-webkit-scrollbar-thumb { background: rgba(147, 170, 199, 0.35); border-radius: 3px; }
+
+  .card {
+    padding: 11px; border-radius: 10px; background: rgba(17, 37, 69, 0.68);
+    border: 1px solid rgba(56, 189, 248, 0.18); display: flex; flex-direction: column; gap: 8px;
+  }
+  .card.vib-card { border-color: rgba(52, 211, 153, 0.42); background: rgba(10, 32, 48, 0.78); }
+  .card.vib-card.warn { border-color: rgba(248, 113, 113, 0.65); background: rgba(45, 16, 26, 0.78); }
+  .card.vib-card.mid { border-color: rgba(245, 158, 11, 0.60); background: rgba(42, 28, 12, 0.78); }
+  .card-title {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 12.5px; font-weight: 700; color: #f8fafc; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .vc-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.8px; font-weight: 800;
+    padding: 2px 7px; border-radius: 999px; text-transform: none; white-space: nowrap;
+  }
+  .vc-badge.pass { background: rgba(52, 211, 153, 0.22); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.55); }
+  .vc-badge.mid  { background: rgba(245, 158, 11, 0.22); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.55); }
+  .vc-badge.fail { background: rgba(248, 113, 113, 0.25); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.65); }
+
+  .seg-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .seg-btn {
+    padding: 7px 5px; border-radius: 7px; border: 1px solid var(--border);
+    background: rgba(5, 15, 32, 0.7); color: #cbd5e1; font-size: 11px; font-weight: 700;
+    cursor: pointer; text-align: center; line-height: 1.25; transition: all 0.15s;
+  }
+  .seg-btn:hover { border-color: var(--border-strong); }
+  .seg-btn.active.active-ok   { background: var(--emerald); color: #042016; border-color: var(--emerald); }
+  .seg-btn.active.active-mid  { background: var(--amber);   color: #1c1004; border-color: var(--amber); }
+  .seg-btn.active.active-fail { background: var(--danger);  color: #240808; border-color: var(--danger); }
+
+  #vib-scope {
+    width: 100%; height: 92px; border-radius: 8px;
+    background: #040c1a; border: 1px solid rgba(56, 189, 248, 0.22);
+    display: block;
+  }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .kpi {
+    padding: 7px 8px; border-radius: 7px; background: rgba(5, 15, 32, 0.62);
+    border: 1px solid rgba(147, 170, 199, 0.16);
+  }
+  .kpi label { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #f8fafc; }
+
+  .field label { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; }
+  .field select, .field input[type="range"] { width: 100%; }
+  .field select {
+    padding: 7px 9px; border-radius: 7px; border: 1px solid var(--border);
+    background: #050f20; color: #f1f5f9; font-size: 12px; font-weight: 600;
+  }
+  .field input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+  .usp-note {
+    font-size: 11.8px; line-height: 1.48; color: #cbd5e1;
+    padding: 8px 9px; border-radius: 7px; background: rgba(5, 15, 32, 0.58);
+    border-left: 3px solid var(--accent);
+  }
+  .source-tag {
+    display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 6px;
+    border-radius: 999px; background: rgba(167, 139, 250, 0.18); color: #ddd6fe;
+    border: 1px solid rgba(167, 139, 250, 0.42); margin-right: 4px; margin-bottom: 3px;
+  }
+
+  /* OEM CARDS & PINS */
+  .oem-item {
+    padding: 10px; border-radius: 9px; background: rgba(17, 37, 69, 0.62);
+    border: 1px solid rgba(56, 189, 248, 0.16); cursor: pointer; transition: all 0.15s;
+  }
+  .oem-item:hover { border-color: var(--border-strong); background: rgba(24, 50, 90, 0.85); }
+  .oem-item.selected { border-color: var(--amber); }
+  .oem-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .oem-head strong { font-size: 12.8px; color: #f8fafc; }
+  .tier-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+  .tier-badge.t1 { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+  .tier-badge.t2 { background: rgba(52, 211, 153, 0.20); color: #6ee7b7; }
+  .oem-sub { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.8px; color: var(--accent); margin-bottom: 4px; }
+  .oem-desc { font-size: 11.6px; color: #cbd5e1; line-height: 1.44; }
+
+  .pin-card {
+    padding: 10px; border-radius: 9px; background: rgba(17, 37, 69, 0.68);
+    border: 1px solid rgba(56, 189, 248, 0.18); cursor: pointer;
+  }
+  .pin-card:hover { border-color: var(--border-strong); }
+  .pin-tag { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; }
+  .pin-tag.github { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; }
+  .pin-tag.local  { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+  .pin-tag.curated{ background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+  .btn-danger-sm {
+    background: transparent; border: 1px solid rgba(248, 113, 113, 0.45); color: #fca5a5;
+    padding: 2px 7px; border-radius: 5px; font-size: 10.5px; cursor: pointer;
+  }
+
+  /* BOTTOM VIEWPOINT DOCK */
+  .bottom-dock {
+    position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 24;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    pointer-events: none; flex-wrap: wrap;
+  }
+  .zone-strip, .telemetry-pill {
+    pointer-events: auto; display: flex; align-items: center; gap: 4px; padding: 5px 7px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    backdrop-filter: blur(12px); box-shadow: var(--shadow); flex-wrap: wrap;
+  }
+  .zone-btn {
+    padding: 6px 9px; border-radius: 7px; border: 1px solid transparent;
+    background: rgba(17, 37, 69, 0.72); color: #cbd5e1; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .zone-btn:hover { color: #fff; border-color: var(--border-strong); }
+  .zone-btn.active { background: rgba(56, 189, 248, 0.24); border-color: var(--accent); color: #e0f2fe; }
+  .telemetry-pill {
+    padding: 6px 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.2px; color: var(--muted); gap: 8px;
+  }
+  .telemetry-pill strong { color: var(--accent); }
+
+  /* FLOATING 3D CALLOUTS & WALK HUD */
+  #pin-labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 12; overflow: hidden; }
+  .pin-badge-3d {
+    position: absolute; transform: translate(-50%, -100%); pointer-events: auto; display: block;
+    padding: 3px 9px; border-radius: 999px; background: rgba(5, 15, 32, 0.90);
+    border: 1px solid rgba(56, 189, 248, 0.72); color: #e0f2fe; font-size: 11px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  }
+  .pin-badge-3d.github { border-color: rgba(52, 211, 153, 0.85); color: #d1fae5; }
+  .pin-badge-3d.local  { border-color: rgba(245, 158, 11, 0.85); color: #fef3c7; }
+
+  .reticle { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 20; display: none; flex-direction: column; align-items: center; pointer-events: none; }
+  .reticle.visible { display: flex; }
+  .reticle-dot { width: 16px; height: 16px; border: 2px solid var(--emerald); border-radius: 50%; }
+  .reticle-label { margin-top: 8px; padding: 4px 10px; border-radius: 999px; background: rgba(5, 15, 32, 0.88); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; }
+
+  .walk-hud {
+    position: fixed; left: 12px; bottom: 68px; z-index: 22; display: none;
+    padding: 9px 11px; border-radius: 10px; background: rgba(5, 15, 32, 0.9);
+    border: 1px solid rgba(52, 211, 153, 0.5); font-size: 11.2px; color: #cbd5e1;
+  }
+  .walk-hud.visible { display: block; }
+
+  /* MODAL */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 60; background: rgba(2, 8, 20, 0.75); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto;
+    background: var(--panel-solid); border: 1px solid var(--border-strong); border-radius: 14px; padding: 18px;
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .modal-head h2 { font-size: 16px; color: #f8fafc; }
+  .modal-close { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 17px; cursor: pointer; }
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: 11.8px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: #050f20; color: #f1f5f9; font-family: inherit; font-size: 12.8px;
+  }
+  .form-group textarea { min-height: 80px; resize: vertical; }
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .coord-banner {
+    padding: 8px 10px; border-radius: 8px; background: rgba(56, 189, 248, 0.08);
+    border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; color: #bae6fd; margin-bottom: 11px; line-height: 1.5;
+  }
+  .btn-primary {
+    padding: 8px 13px; border-radius: 8px; border: none; background: var(--amber);
+    color: #1c1004; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .btn-secondary {
+    padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: rgba(56, 189, 248, 0.12); color: var(--accent); font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+
+  .loader-overlay {
+    position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 11px; background: #050f20; transition: opacity 0.35s;
+  }
+  .loader-overlay.hidden { opacity: 0; pointer-events: none; }
+  .spinner { width: 36px; height: 36px; border: 3px solid rgba(56, 189, 248, 0.2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .toast {
+    position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%) translateY(12px);
+    z-index: 70; padding: 8px 15px; border-radius: 999px; background: #0e2849;
+    border: 1px solid var(--accent); color: #e0f2fe; font-size: 12px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: all 0.2s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    .brand-title span, .kbd, .telemetry-pill { display: none; }
+    .drawer { top: 118px; width: calc(100vw - 20px); }
+    .cutaway-bar { top: 108px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="canvas-wrap" aria-label="Interactive 300mm CMP Polisher 3D Viewport"></div>
+<div id="pin-labels-layer"></div>
+
+<div class="loader-overlay" id="loader">
+  <div class="spinner"></div>
+  <strong style="font-size:15px;color:#e0f2fe;">Loading Hero 300mm CMP Polisher &amp; Sub-Fab Isolation Pit…</strong>
+  <span style="font-size:12px;color:#93aac7;">OpenUSD Stage 2 · 3-Platen Rotary Deck · Active Pneumatic Isolation · DIDO Post-CMP Cleaner</span>
+</div>
+
+<!-- TOP HUD -->
+<header class="topbar">
+  <div class="brand-group">
+    <a class="nav-link" href="../index.html">← Notes</a>
+    <a class="nav-link gold" href="./index.html">← Full Wafer Fab</a>
+    <div class="brand-title">
+      <strong>300mm CMP Polisher · Vibration Isolation &amp; Process Lab</strong>
+      <span>Interactive OpenUSD Hero Model · Mass-Customizable across OEMs &amp; 7 Technical Sources</span>
+    </div>
+  </div>
+
+  <div class="toolbar-group">
+    <button class="hud-btn active" id="btn-orbit">Orbit / Pan <span class="kbd">1</span></button>
+    <button class="hud-btn mode-walk" id="btn-walk">Walk / Fly <span class="kbd">F</span></button>
+    <button class="hud-btn mode-build" id="btn-build">Suggest / Pin <span class="kbd">B</span></button>
+    <button class="hud-btn" id="btn-drawer">Studio <span class="count-pill" id="pin-count-badge">0</span></button>
+  </div>
+</header>
+
+<!-- MECHANICAL CUTAWAY & KINEMATICS CONTROLS -->
+<div class="cutaway-bar" role="toolbar" aria-label="Mechanical cutaway and process controls">
+  <button class="hud-btn active" id="btn-hood" title="Hide or show cleanroom ULPA hood and glass">Open Hood <span class="kbd">H</span></button>
+  <button class="hud-btn active" id="btn-pit" title="Slide open raised walkway to inspect concrete waffle slab, active isolators, and flex bellows">Sub-Fab Pit <span class="kbd">V</span></button>
+  <button class="hud-btn" id="btn-explode" title="Explode Carrier Head 3 to reveal 5-zone pneumatic membrane, retaining ring, and 300mm wafer">Explode Head <span class="kbd">X</span></button>
+  <button class="hud-btn active" id="btn-play" title="Pause or run live CMP kinematics">Running <span class="kbd">Space</span></button>
+</div>
+
+<!-- BUILD MODE PALETTE -->
+<div class="build-bar" id="build-bar">
+  <button class="build-chip active" data-block="module"><span class="swatch" style="background:#f59e0b"></span>Module</button>
+  <button class="build-chip" data-block="fixture"><span class="swatch" style="background:#34d399"></span>Isolator / Sensor</button>
+  <button class="build-chip" data-block="console"><span class="swatch" style="background:#38bdf8"></span>Controller / HMI</button>
+  <button class="build-chip" data-block="pin"><span class="swatch" style="background:#f87171"></span>Note Pin</button>
+  <span id="build-hint" style="font-size:11.5px;color:#fde68a;margin-left:4px;">Click any CMP subsystem or sub-fab isolator to place</span>
+</div>
+
+<!-- WALK CROSSHAIR -->
+<div class="reticle" id="reticle">
+  <div class="reticle-dot"></div>
+  <div class="reticle-label" id="reticle-label">Walk / Fly Mode — Aim at any CMP subsystem</div>
+</div>
+<div class="walk-hud" id="walk-hud">
+  <strong style="color:var(--emerald);">Free-Fly / Walk Mode</strong> · WASD move · E/Q vertical · G floor/fly · P drop suggestion · Esc exit
+</div>
+
+<!-- RIGHT STUDIO DRAWER -->
+<aside class="drawer" id="drawer">
+  <div class="drawer-tabs" role="tablist">
+    <button class="drawer-tab active" data-tab="sim">Process &amp; Vibration</button>
+    <button class="drawer-tab" data-tab="oems">OEMs &amp; Chain</button>
+    <button class="drawer-tab" data-tab="pins">Pins (<span id="tab-pin-count">0</span>)</button>
+  </div>
+
+  <!-- TAB 1: VIBRATION ISOLATION + MASS CUSTOMIZER -->
+  <div class="drawer-body" id="tab-sim">
+    <!-- KEY DISTINCTION: VIBRATION ISOLATION SIMULATOR -->
+    <div class="card vib-card" id="vib-card">
+      <div class="card-title">
+        <span>Vibration Isolation Architecture</span>
+        <span class="vc-badge pass" id="vc-badge">VC-F · 1.2 µm/s</span>
+      </div>
+      <div class="seg-3" role="group" aria-label="Vibration isolation regime">
+        <button class="seg-btn" data-iso="rigid">Rigid Bolted<br><span style="font-weight:500;opacity:0.8">No Isolation</span></button>
+        <button class="seg-btn" data-iso="passive">Passive<br><span style="font-weight:500;opacity:0.8">Elastomer 8Hz</span></button>
+        <button class="seg-btn active active-ok" data-iso="active">Active Pneumatic<br><span style="font-weight:500;opacity:0.8">+ Sub-Fab Pit</span></button>
+      </div>
+      <canvas id="vib-scope" width="350" height="92" aria-label="Live vibration isolation waveform monitor"></canvas>
+      <div class="kpi-grid">
+        <div class="kpi"><label>Floor Transmitted</label><strong id="kpi-floor-vel">1.2 µm/s</strong></div>
+        <div class="kpi"><label>Isolation Atten.</label><strong id="kpi-atten">-29 dB (96.5%)</strong></div>
+        <div class="kpi"><label>EUV / SEM Neighbor</label><strong id="kpi-neighbor" style="color:var(--emerald)">VC-E / VC-F SAFE</strong></div>
+        <div class="kpi"><label>Scratch / Chatter</label><strong id="kpi-chatter" style="color:var(--emerald)">LOW (&lt;0.3 nm)</strong></div>
+      </div>
+      <div class="usp-note" id="iso-explainer">
+        <strong>4-Layer Source Isolation:</strong> Active pneumatic air-springs (1.4 Hz) + piezo actuators + mineral-granite inertia base + decoupled concrete waffle-slab pedestal + flexible braided bellows cut 5–60 Hz platen chatter by &gt;96%.
+      </div>
+    </div>
+
+    <!-- MASS CUSTOMIZER: OEM + 7-SOURCE RECIPE -->
+    <div class="card">
+      <div class="card-title"><span>Mass-Customize CMP System</span></div>
+      <div class="field">
+        <label for="sel-oem"><span>OEM Architecture Profile</span></label>
+        <select id="sel-oem">
+          <option value="amat">Applied Materials — Reflexion LK Prime / GT Pro (USA)</option>
+          <option value="ebara">Ebara Corporation — F-REX300XA DIDO (Japan)</option>
+          <option value="hwatsing">Hwatsing Technology — Universal-300 Dual/X (China)</option>
+          <option value="kctech">KC Tech — Ventus 300mm + Slurry Co-Opt (Korea)</option>
+          <option value="acm">ACM Research — Ultra SFP Stress-Free Polish</option>
+          <option value="accretech">ACCRETECH / DISCO — 3D-IC Thinning &amp; TSV CMP (Japan)</option>
+          <option value="axus">Axus Capstone / Okamoto — SiC &amp; Specialty CMP</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sel-recipe"><span>7-Source Process Recipe Preset</span></label>
+        <select id="sel-recipe">
+          <option value="hybrid">3D Hybrid Bonding Cu/SiO₂ (Source: 3D Packaging)</option>
+          <option value="tsv">TSV Cu Reveal &amp; Stress Relief (3D Pkg + Micro-Raman)</option>
+          <option value="damascene">BEOL Cu Damascene / ULK (FA of ICs + Bâzu EM)</option>
+          <option value="postclean">Zeta-Potential Post-CMP Clean (Cleaning + Bruker/AZtec EDS)</option>
+          <option value="audit">Scratch &amp; Abrasive Audit (Hitachi SEM/FIB + Pkg Rel.)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sel-consumable"><span>Consumables Supply Chain (Companies PDF)</span></label>
+        <select id="sel-consumable">
+          <option value="entegris">Entegris (CMC Materials) Slurry + DuPont IC1000 + 3M Disk</option>
+          <option value="fujimi">Fujimi Ceria/Silica + DuPont Politex + Saesol Disk</option>
+          <option value="resonac">Resonac (Hitachi Chem) + Fujibo Pad + Kinik Disk</option>
+          <option value="anji">Anji Microelectronics Slurry + Hubei Dinglong Pad</option>
+          <option value="merck">Merck EMD (Versum) + JSR / BASF Chemistry</option>
+        </select>
+      </div>
+      <div class="field">
+        <label><span>Platen Speed</span><span id="lbl-rpm">72 RPM</span></label>
+        <input id="sl-rpm" type="range" min="20" max="120" step="2" value="72">
+      </div>
+      <div class="field">
+        <label><span>Carrier Downforce (Preston P)</span><span id="lbl-psi">1.6 psi</span></label>
+        <input id="sl-psi" type="range" min="0.5" max="4.5" step="0.1" value="1.6">
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><label>Preston MRR</label><strong id="kpi-mrr">425 nm/min</strong></div>
+        <div class="kpi"><label>Surface Ra</label><strong id="kpi-ra">0.38 nm</strong></div>
+        <div class="kpi"><label>Cu Dishing</label><strong id="kpi-dish">2.1 nm</strong></div>
+        <div class="kpi"><label>EM Reliability</label><strong id="kpi-em" style="color:var(--emerald)">PASS</strong></div>
+      </div>
+      <div class="usp-note" id="recipe-note"></div>
+    </div>
+
+    <!-- SELECTED SUBSYSTEM INSPECTOR -->
+    <div class="card" id="subsys-card">
+      <div class="card-title"><span>Clicked Subsystem Inspector</span></div>
+      <div id="subsys-body" style="font-size:12px;color:#cbd5e1;line-height:1.48;">
+        Click any platen, carrier head, diamond conditioner, PVA brush box, FOUP load port, active isolator mount, or sub-fab concrete waffle slab to inspect its engineering role and USD prim path.
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: GLOBAL OEMs & SUPPLY CHAIN -->
+  <div class="drawer-body" id="tab-oems" style="display:none;">
+    <div style="font-size:11.5px;color:var(--muted);line-height:1.45;">
+      Verified via Tavily (2025–2026) &amp; cross-referenced with <code>Companies behind semiconductor supply chain.pdf</code>. Click any OEM to load its architecture profile live.
+    </div>
+    <div id="oem-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <div class="card">
+      <div class="card-title"><span>Vibration Isolator Suppliers</span></div>
+      <div style="font-size:11.6px;color:#cbd5e1;line-height:1.5;">
+        <strong>Active 6-DOF / Piezo:</strong> TMC (AMETEK STACIS), Integrated Dynamics Engineering (IDE), Accurion.<br>
+        <strong>Active Pneumatic / Air Springs:</strong> Newport (MKS), Fabreeka, Bilz, Kurashiki Kako.<br>
+        <strong>Passive Elastomer / Negative-Stiffness:</strong> Minus K (0.5 Hz), Mason Industries, LORD (Parker Hannifin).<br>
+        <strong>Seismic Base Bearings:</strong> Bridgestone, Oiles, Maurer (Taiwan/Japan fabs).
+      </div>
+    </div>
+    <a class="nav-link" href="./CMP_Research_and_Architecture.md" target="_blank" style="justify-content:center;">Read Full Scientific &amp; OEM Dossier (.md) →</a>
+  </div>
+
+  <!-- TAB 3: COLLABORATIVE PINS -->
+  <div class="drawer-body" id="tab-pins" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <span id="gh-status" style="font-size:11px;color:var(--muted);">Syncing GitHub Issues…</span>
+      <button class="hud-btn" id="btn-sync-gh" style="min-height:28px;padding:4px 8px;font-size:11px;">↻ Sync</button>
+    </div>
+    <div id="pin-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</aside>
+
+<!-- BOTTOM VIEWPOINTS & TELEMETRY -->
+<div class="bottom-dock">
+  <nav class="zone-strip" aria-label="CMP camera viewpoints">
+    <button class="zone-btn active" data-view="hero">Hero Isometric</button>
+    <button class="zone-btn" data-view="pit">Sub-Fab Vibration Pit</button>
+    <button class="zone-btn" data-view="deck">3-Platen Deck</button>
+    <button class="zone-btn" data-view="head">Carrier Head</button>
+    <button class="zone-btn" data-view="cleaner">Post-CMP Cleaner</button>
+    <button class="zone-btn" data-view="efem">EFEM &amp; FOUPs</button>
+  </nav>
+  <div class="telemetry-pill">
+    <span id="telem-iso">Active Isolation · 1.4 Hz</span>
+    <span>USD <strong id="telem-coords">(3.4, -6.2, 3.0)</strong></span>
+  </div>
+</div>
+
+<!-- SUGGESTION MODAL -->
+<div class="modal-backdrop" id="suggest-modal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Pin CMP Design / Process Suggestion</h2>
+      <button class="modal-close" id="btn-modal-close">×</button>
+    </div>
+    <div class="coord-banner" id="modal-coord-banner">Target: /World/CMP_HeroTool</div>
+    <form id="suggest-form">
+      <div class="form-group">
+        <label for="sug-title">Suggestion Title *</label>
+        <input id="sug-title" type="text" required maxlength="90" placeholder="e.g. Add inline acoustic emission scratch detector on Platen 2">
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="sug-cat">Focus Area</label>
+          <select id="sug-cat">
+            <option value="vibration">Vibration Isolation / Structural</option>
+            <option value="process">CMP Process / Endpoint / Slurry</option>
+            <option value="cleaning">Post-CMP Cleaning / Defectivity</option>
+            <option value="hardware">Hardware / Mechanical CAD</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sug-author">Your Name / Handle</label>
+          <input id="sug-author" type="text" maxlength="40" placeholder="@cmp-engineer">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="sug-notes">Engineering Rationale *</label>
+        <textarea id="sug-notes" required placeholder="Describe the improvement, vendor USP, or vibration/process tradeoff..."></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button type="button" class="btn-secondary" id="btn-save-local">Save Local Draft</button>
+        <button type="submit" class="btn-primary">Pin &amp; Open GitHub Issue →</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { PointerLockControls } from 'three/addons/PointerLockControls.js';
+
+// =========================================================================
+// 1. SCIENTIFIC DATA: OEMs, 7-SOURCE RECIPES, SUBSYSTEMS & VIEWPOINTS
+// =========================================================================
+const GITHUB_REPO = 'JeremyHow-source/Semiconductors';
+const GITHUB_ISSUES_API = `https://api.github.com/repos/${GITHUB_REPO}/issues?labels=fab-suggestion&state=open&per_page=100`;
+const GITHUB_NEW_ISSUE_URL = `https://github.com/${GITHUB_REPO}/issues/new`;
+const LOCAL_KEY = 'cmp_lab_suggestions_v1';
+
+const usdToThree = (u) => new THREE.Vector3(u[0], u[2], -u[1]);
+const threeToUsd = (v) => [Number(v.x.toFixed(2)), Number((-v.z).toFixed(2)), Number(v.y.toFixed(2))];
+
+const OEM_PROFILES = {
+  amat: {
+    name: 'Applied Materials (AMAT)', tier: 'Tier 1', hq: 'USA · Repo PDF',
+    platform: 'Reflexion GT Pro / Reflexion LK Prime',
+    kp: 1.05, defaultRpm: 78, defaultPsi: 1.5, accent: 0x38bdf8,
+    usp: 'Global installed-base leader (~55–60%). Reflexion LK Prime scales to 4 pads, 6 heads, 8 cleaners, and 2 dryers (14 stations, up to 2× throughput) with Titan/Contour multi-zone heads, multi-mode optical + eddy-current + motor-current endpoint, and tight fab APC fleet matching.',
+  },
+  ebara: {
+    name: 'Ebara Corporation', tier: 'Tier 1', hq: 'Japan',
+    platform: 'F-REX300XA / F-REX300X (>3,600 tools)',
+    kp: 1.00, defaultRpm: 72, defaultPsi: 1.6, accent: 0x34d399,
+    usp: 'Pioneer of sealed Dry-In/Dry-Out (DIDO) polisher + cleaner integration. Dual-module independent tables, compact cleanroom footprint, low slurry CoO; dominant across SK hynix, Samsung Memory, Kioxia, and Sony.',
+  },
+  hwatsing: {
+    name: 'Hwatsing Technology (华海清科)', tier: 'Tier 2', hq: 'China (>1,000 tools)',
+    platform: 'Universal-300 Dual/X · Master-P510APEX',
+    kp: 0.96, defaultRpm: 70, defaultPsi: 1.8, accent: 0xf59e0b,
+    usp: '>90% of China domestic CMP shipments by mid-2026. Turnkey 300mm dry-in/dry-out multi-zone integration spanning mature/advanced logic, 3D NAND, HBM/TSV, plus panel-level packaging (P510APEX).',
+  },
+  kctech: {
+    name: 'KC Tech (케이씨텍)', tier: 'Tier 2', hq: 'South Korea',
+    platform: 'Ventus 300mm CMP (2026) + Cleaners',
+    kp: 0.98, defaultRpm: 74, defaultPsi: 1.7, accent: 0xa78bfa,
+    usp: 'Vertically integrated CMP tool + proprietary ceria/silica slurry co-optimization embedded inside Samsung and SK hynix memory fabs, lowering defectivity & consumable cost.',
+  },
+  acm: {
+    name: 'ACM Research', tier: 'Tier 2', hq: 'USA / China',
+    platform: 'Ultra SFP (Stress-Free Polishing)',
+    kp: 0.85, defaultRpm: 44, defaultPsi: 0.5, accent: 0x2dd4bf,
+    usp: 'Near-zero-downforce electrochemical Stress-Free Polishing eliminates mechanical shear chatter and dielectric delamination on ultra-porous low-k (ULK) films and fragile TSV stacks.',
+  },
+  accretech: {
+    name: 'ACCRETECH / DISCO', tier: 'Tier 3', hq: 'Japan · Repo PDF',
+    platform: 'CHA-300 / A-FP-300A · DGP TAIKO/DBG',
+    kp: 0.92, defaultRpm: 62, defaultPsi: 1.2, accent: 0xfb923c,
+    usp: 'Cross-platform "Cut-Grind-Polish" integration linking ultra-thin backside grinding, dicing (DBG), and stress-relief CMP to erase subsurface micro-cracks & wafer warpage in stacked HBM/3D-IC.',
+  },
+  axus: {
+    name: 'Axus Technology / Okamoto', tier: 'Tier 3', hq: 'USA / Japan · Repo PDF',
+    platform: 'Capstone CS200 / Cappa · SPP800S',
+    kp: 0.78, defaultRpm: 96, defaultPsi: 3.2, accent: 0xe879f9,
+    usp: 'High-pressure/high-velocity single-wafer CMP for extreme-hardness SiC power wafers, sapphire, SOI, and microLED; Capstone processes dual wafer sizes simultaneously with integrated cleaner.',
+  },
+};
+
+const RECIPES = {
+  hybrid: {
+    rpm: 58, psi: 0.8, iso: 'active',
+    sources: ['3D Microelectronic Packaging', 'Oxford AZtec TEM', 'Cleaning Handbook Ch. 5'],
+    note: 'Direct Cu/SiO₂ hybrid bonding demands oxide Ra < 0.5 nm and 1–3 nm controlled Cu recess. Requires low downforce (0.8 psi), Platen 3 soft Politex buff, and Active Pneumatic isolation so pad chatter cannot create nanometer-scale bonding voids.',
+  },
+  tsv: {
+    rpm: 68, psi: 1.4, iso: 'active',
+    sources: ['3D Microelectronic Packaging', 'Micro-Raman Stress', 'Hitachi SEM/EBSD'],
+    note: 'TSV Cu overburden removal + backside silicon reveal. Controlled multi-zone carrier pressure + active isolation minimizes silicon subsurface stress (monitored by Micro-Raman mode-3 shift) and suppresses Cu pumping/protrusion during thermal anneal.',
+  },
+  damascene: {
+    rpm: 76, psi: 1.6, iso: 'active',
+    sources: ['Failure Analysis of ICs', 'Bâzu FA (2011)', 'Applied/Ebara DIDO'],
+    note: 'BEOL Cu/TaN damascene planarization. Multi-mode eddy-current + optical endpoint stops barrier over-polish before excessive Cu dishing thins interconnects, raises current density J, and slashes electromigration (EM) MTTF (Bâzu Ch. 4–5).',
+  },
+  postclean: {
+    rpm: 64, psi: 1.3, iso: 'active',
+    sources: ['Cleaning Handbook Ch. 5', 'Bruker QUANTAX EDS', 'Oxford AZtec EDS'],
+    note: 'Dry-In/Dry-Out Megasonic + Dual PVA roller brush scrubbing + IPA Marangoni drying. pH tuned for Zeta-potential repulsion + BTA inhibitor within Pourbaix passivity window; verified via low-kV SDD-EDS for zero SiO₂/CeO₂ residue.',
+  },
+  audit: {
+    rpm: 104, psi: 3.4, iso: 'rigid',
+    sources: ['Hitachi SEM/FIB', 'IC Packaging Reliability', 'Failure Analysis of ICs'],
+    note: 'Failure-mode stress test (intentionally Rigid Bolted + high downforce!). Watch floor vibration breach VC-C/VC-E and micro-scratch risk spike — showing the exact root cause of ULK delamination & Metal-2 shorts seen in FIB/SEM FA.',
+  },
+};
+
+const SUBSYSTEM_INFO = {
+  VibrationIsolation: {
+    title: '6× Active Pneumatic + Piezo Isolation Mounts & Mineral-Granite Base',
+    path: '/World/CMP_HeroTool/VibrationIsolation',
+    desc: 'Monolithic epoxy-granite inertia slab floats on 6 active air-spring + piezo actuators (1.4 Hz natural frequency) with triaxial geophones and flexible corrugated bellows — isolating 5–60 Hz platen chatter from the sub-fab.',
+  },
+  SubFabArchitecture: {
+    title: 'Decoupled Reinforced Concrete Waffle Slab & Isolated Pedestal',
+    path: '/World/SubFabArchitecture',
+    desc: 'Deep-rib concrete waffle slab with circular laminar air-return openings supports a dedicated concrete tool pedestal, physically separated from the raised operator walkway by a perimeter 60 mm isolation gap.',
+  },
+  Platen_1_Bulk: {
+    title: 'Platen 1 — Bulk Cu / Oxide Removal (IC1000 Pad)',
+    path: '/World/CMP_HeroTool/PolishingDeck/Platen_1_Bulk',
+    desc: '860 mm stainless platen on a hydrostatic air-bearing spindle with concentric-grooved polyurethane IC1000 pad and embedded cyan optical/eddy-current endpoint sensor window.',
+  },
+  Platen_2_Barrier: {
+    title: 'Platen 2 — TaN/TiN Barrier & Planarization',
+    path: '/World/CMP_HeroTool/PolishingDeck/Platen_2_Barrier',
+    desc: 'Selective barrier slurry platen with real-time in-situ reflectometry (ISRM) and eddy-current clearing to hold Cu dishing and dielectric erosion within 1–3 nm.',
+  },
+  Platen_3_Buff: {
+    title: 'Platen 3 — Soft Politex Buff & Defect Zeroing',
+    path: '/World/CMP_HeroTool/PolishingDeck/Platen_3_Buff',
+    desc: 'Low-downforce soft poromeric buff pad stripping micro-scratches and achieving <0.5 nm Ra surface smoothness required for 3D hybrid bonding.',
+  },
+  CarrierHead: {
+    title: '5-Zone Pneumatic Membrane Carrier Head + PEEK Retaining Ring',
+    path: '/World/CMP_HeroTool/PolishingDeck/CarrierHead_3',
+    desc: 'Counter-rotating gimbal head independently modulating 5 concentric pressure zones across the 300 mm wafer backside for <1.5% WIWNU. Click "Explode Head (X)" to inspect inside!',
+  },
+  Conditioner: {
+    title: 'CVD Diamond Grit Pad Conditioner (3M / Saesol / Kinik)',
+    path: '/World/CMP_HeroTool/PolishingDeck/Conditioner_1',
+    desc: 'Oscillating sweep arm continuously micro-dresses glazed polyurethane pad asperities to stabilize the Preston coefficient K_P and prevent slurry starvation.',
+  },
+  PostCMPCleaner: {
+    title: 'Integrated Dry-In / Dry-Out (DIDO) Post-CMP Cleaner',
+    path: '/World/CMP_HeroTool/PostCMPCleaner',
+    desc: 'Megasonic immersion tank → Dual counter-rotating PVA sponge roller brush boxes (Zeta-potential alkaline/BTA chemistry) → IPA Marangoni Spin-Rinse-Dry (SRD) preventing watermarks & galvanic corrosion.',
+  },
+  EFEM_FrontEnd: {
+    title: 'EFEM Front-End, 3× 300mm FOUP Load Ports & Inline Metrology',
+    path: '/World/CMP_HeroTool/EFEM_FrontEnd',
+    desc: 'ISO Class 1 dry mini-environment with OHT-ready FOUP load ports, dual-blade wafer transfer robot, inline optical film-thickness scanner, and HMI recipe console.',
+  },
+};
+
+const VIEWPOINTS = {
+  hero:    { eye: [3.6, -6.1, 3.0],  target: [-0.25, 0.0, 0.72], hoodOpen: true,  pitOpen: true,  explode: false },
+  pit:     { eye: [2.4, -4.4, -0.15],target: [-0.55, 0.0, -0.18],hoodOpen: true,  pitOpen: true,  explode: false },
+  deck:    { eye: [-1.2, -3.1, 2.55],target: [-1.25, 0.0, 1.18], hoodOpen: true,  pitOpen: false, explode: false },
+  head:    { eye: [0.55, -1.75, 1.88],target: [-0.66, 0.12, 1.34],hoodOpen: true, pitOpen: false, explode: true },
+  cleaner: { eye: [1.3, -2.8, 2.25], target: [0.88, 0.05, 1.30], hoodOpen: true,  pitOpen: false, explode: false },
+  efem:    { eye: [4.6, -2.0, 2.05], target: [2.10, 0.15, 1.25], hoodOpen: false, pitOpen: false, explode: false },
+};
+
+// =========================================================================
+// 2. THREE.JS SCENE, LIGHTING, CONTROLS & VIBRATION WAVE VISUALIZER
+// =========================================================================
+const wrap = document.getElementById('canvas-wrap');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x061224);
+scene.fog = new THREE.FogExp2(0x061224, 0.022);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.05, 120);
+camera.position.copy(usdToThree(VIEWPOINTS.hero.eye));
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.22;
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x16243a, 0.95));
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
+keyLight.position.set(6, 10, 7);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.left = -8; keyLight.shadow.camera.right = 8;
+keyLight.shadow.camera.top = 8;  keyLight.shadow.camera.bottom = -8;
+keyLight.shadow.bias = -0.0004;
+scene.add(keyLight);
+
+const pitFill = new THREE.PointLight(0x34d399, 6.5, 9, 1.5);
+pitFill.position.set(-0.4, -0.3, 3.6);
+scene.add(pitFill);
+
+const deckSpot = new THREE.PointLight(0x38bdf8, 8.0, 10, 1.4);
+deckSpot.position.set(-1.1, 3.2, 0.0);
+scene.add(deckSpot);
+
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.enableDamping = true;
+orbit.dampingFactor = 0.08;
+orbit.screenSpacePanning = true;
+orbit.target.copy(usdToThree(VIEWPOINTS.hero.target));
+orbit.update();
+
+const pointerLock = new PointerLockControls(camera, renderer.domElement);
+scene.add(pointerLock.object);
+
+// 3D Floor Vibration Ripples (visualizing vibration transmission into neighboring cleanroom walkway!)
+const vibWaveGroup = new THREE.Group();
+vibWaveGroup.position.set(0, 0.025, 0);
+scene.add(vibWaveGroup);
+const vibRings = [];
+for (let i = 0; i < 4; i++) {
+  const geo = new THREE.RingGeometry(2.65, 2.78, 64);
+  geo.rotateX(-Math.PI / 2);
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0x34d399, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.userData.phase = i * 0.25;
+  vibWaveGroup.add(mesh);
+  vibRings.push(mesh);
+}
+
+// =========================================================================
+// 3. STATE & ANIMATED KINEMATIC HANDLES
+// =========================================================================
+let heroRoot = null;
+const pickables = [];
+const platens = [];
+const carrierHeads = [];
+const conditioners = [];
+const pvaBrushes = [];
+const isolatorCollars = [];
+let transferRobot = null;
+let srdWafer = null;
+let enclosureGroup = null;
+let walkwaySouth = null;
+let cmpToolNode = null;
+let head3Parts = [];
+
+let mode = 'orbit';
+let isoMode = 'active'; // 'rigid' | 'passive' | 'active'
+let hoodOpen = true;
+let pitOpen = true;
+let headExploded = false;
+let running = true;
+let platenRpm = 72;
+let downforcePsi = 1.6;
+let currentOem = 'amat';
+let walkGravity = false;
+let activeBlockType = 'module';
+let glideAnim = null;
+let pendingPlacement = null;
+const keys = new Set();
+
+const suggestionsGroup = new THREE.Group();
+scene.add(suggestionsGroup);
+const pinMeshes = [];
+const pinLabelEls = new Map();
+let allSuggestions = [];
+
+// Ghost placement preview
+const ghostMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.45, emissive: 0xf59e0b, emissiveIntensity: 0.35, depthWrite: false });
+const ghostMesh = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 0.45), ghostMat);
+ghostMesh.visible = false;
+scene.add(ghostMesh);
+
+// =========================================================================
+// 4. LOAD cmp_hero.glb & BIND ANIMATABLE SUBSYSTEMS
+// =========================================================================
+new GLTFLoader().load('./cmp_hero.glb', (gltf) => {
+  heroRoot = gltf.scene;
+  heroRoot.traverse((child) => {
+    if (child.isMesh) {
+      child.castShadow = true;
+      child.receiveShadow = true;
+      pickables.push(child);
+      const mat = child.material;
+      if (mat && mat.name) {
+        if (mat.name.includes('SafetyGlassMat')) {
+          mat.transparent = true; mat.opacity = 0.18; mat.depthWrite = false; mat.side = THREE.DoubleSide;
+        } else if (mat.name.includes('MegasonicGlowMat')) {
+          mat.transparent = true; mat.opacity = 0.52; mat.depthWrite = false;
+        } else if (mat.name.includes('Slurry')) {
+          mat.transparent = true; mat.opacity = 0.72; mat.depthWrite = false;
+        } else if (mat.name.includes('ActiveIsoGlowMat')) {
+          isolatorCollars.push(mat);
+        }
+      }
+    }
+    const n = (child.name || '').replace(/\.\d+$/, '');
+    if (n === 'CMP_HeroTool') cmpToolNode = child;
+    else if (n === 'CleanroomEnclosure') enclosureGroup = child;
+    else if (n === 'Walkway_South') walkwaySouth = child;
+    else if (n === 'TransferRobot') transferRobot = child;
+    else if (n === 'DryWafer') srdWafer = child;
+    else if (/^Platen_\d/.test(n)) platens.push(child);
+    else if (/^CarrierHead_\d$/.test(n)) {
+      carrierHeads.push({ obj: child, basePos: child.position.clone(), idx: Number(n.slice(-1)) });
+      if (n === 'CarrierHead_3') {
+        child.children.forEach((part) => {
+          head3Parts.push({ obj: part, baseY: part.position.y, name: part.name.replace(/\.\d+$/, '') });
+        });
+      }
+    }
+    else if (/^Conditioner_\d$/.test(n)) {
+      conditioners.push({ obj: child, baseRotY: child.rotation.y, idx: Number(n.slice(-1)) });
+    }
+    else if (/^PVABrush_\d$/.test(n)) {
+      pvaBrushes.push({ obj: child, dir: n.endsWith('1') ? 1 : -1 });
+    }
+  });
+
+  scene.add(heroRoot);
+  applyCutaways();
+  applyPhysicsMetrics();
+  document.getElementById('loader').classList.add('hidden');
+  showToast('Hero 300mm CMP ready — Toggle Vibration Isolation modes to see live floor waves!');
+}, undefined, (err) => {
+  console.error('Failed to load cmp_hero.glb:', err);
+  document.getElementById('loader').innerHTML = '<strong style="color:#f87171;">Failed to load cmp_hero.glb</strong>';
+});
+
+// =========================================================================
+// 5. VIBRATION ISOLATION PHYSICS & REAL-TIME OSCILLOSCOPE
+// =========================================================================
+function computeMetrics() {
+  const oem = OEM_PROFILES[currentOem];
+  const relVel = platenRpm * 0.017; // m/s approximate effective velocity
+  const mrr = 285 * oem.kp * downforcePsi * (platenRpm / 70.0);
+
+  // Source disturbance RMS velocity at platen deck (increases with RPM & downforce tribological stick-slip)
+  const sourceVel = (14.0 + 0.19 * platenRpm + 3.2 * downforcePsi); // ~28–48 µm/s
+
+  // Transmissibility factor by isolation architecture
+  let trans = 0.036; // Active Pneumatic + Sub-Fab Decoupled Pedestal (~-29 dB, 96.4% isolation)
+  let fnHz = 1.4;
+  if (isoMode === 'passive') { trans = 0.24; fnHz = 8.5; }
+  else if (isoMode === 'rigid') { trans = 1.08; fnHz = 24.0; } // slight slab amplification!
+
+  const floorVel = sourceVel * trans;
+  const attenDb = 20 * Math.log10(Math.max(trans, 0.001));
+  const attenPct = Math.max(0, (1 - trans) * 100);
+
+  // VC curve classification (rms velocity 1–80 Hz)
+  let vc = 'VC-G', vcClass = 'pass', neighbor = 'EUV & CD-SEM SAFE';
+  if (floorVel <= 0.78) { vc = 'VC-G'; }
+  else if (floorVel <= 1.56) { vc = 'VC-F'; }
+  else if (floorVel <= 3.12) { vc = 'VC-E'; }
+  else if (floorVel <= 6.25) { vc = 'VC-D'; vcClass = 'mid'; neighbor = 'EUV / SEM AT RISK'; }
+  else if (floorVel <= 12.5) { vc = 'VC-C'; vcClass = 'mid'; neighbor = 'VIOLATES VC-E SEM'; }
+  else { vc = 'FAIL (>VC-B)'; vcClass = 'fail'; neighbor = 'BREACHES LITHO & SEM'; }
+
+  // Wafer quality impact (chatter adds micro-scratch roughness & dishing)
+  const chatterFactor = isoMode === 'active' ? 1.0 : (isoMode === 'passive' ? 1.8 : 3.4);
+  const ra = Number((0.22 + 0.09 * downforcePsi * chatterFactor + (platenRpm > 95 ? 0.14 : 0)).toFixed(2));
+  const dish = Number((1.1 + 0.85 * downforcePsi * (chatterFactor * 0.75)).toFixed(1));
+  const emPass = dish <= 5.0 && ra <= 0.85;
+
+  return { mrr, sourceVel, floorVel, trans, fnHz, attenDb, attenPct, vc, vcClass, neighbor, ra, dish, emPass };
+}
+
+function applyPhysicsMetrics() {
+  const m = computeMetrics();
+  document.getElementById('lbl-rpm').textContent = `${platenRpm} RPM`;
+  document.getElementById('lbl-psi').textContent = `${downforcePsi.toFixed(1)} psi`;
+  document.getElementById('kpi-mrr').textContent = `${Math.round(m.mrr)} nm/min`;
+  document.getElementById('kpi-ra').textContent = `${m.ra} nm`;
+  document.getElementById('kpi-dish').textContent = `${m.dish} nm`;
+
+  const emEl = document.getElementById('kpi-em');
+  emEl.textContent = m.emPass ? 'PASS (Hybrid-Ready)' : 'RISK (EM / Dishing)';
+  emEl.style.color = m.emPass ? 'var(--emerald)' : 'var(--danger)';
+
+  document.getElementById('kpi-floor-vel').textContent = `${m.floorVel.toFixed(1)} µm/s`;
+  document.getElementById('kpi-atten').textContent = m.trans >= 1
+    ? `+${m.attenDb.toFixed(1)} dB (Amplified!)`
+    : `${m.attenDb.toFixed(0)} dB (${m.attenPct.toFixed(1)}%)`;
+
+  const nbEl = document.getElementById('kpi-neighbor');
+  nbEl.textContent = m.neighbor;
+  nbEl.style.color = m.vcClass === 'pass' ? 'var(--emerald)' : (m.vcClass === 'mid' ? 'var(--amber)' : 'var(--danger)');
+
+  const chEl = document.getElementById('kpi-chatter');
+  chEl.textContent = isoMode === 'active' ? 'SUPPRESSED (<0.4 nm)' : (isoMode === 'passive' ? 'MODERATE (Pad Bounce)' : 'SEVERE (Micro-Scratch!)');
+  chEl.style.color = nbEl.style.color;
+
+  const badge = document.getElementById('vc-badge');
+  badge.textContent = `${m.vc} · ${m.floorVel.toFixed(1)} µm/s`;
+  badge.className = `vc-badge ${m.vcClass}`;
+
+  const card = document.getElementById('vib-card');
+  card.className = `card vib-card ${m.vcClass === 'fail' ? 'warn' : (m.vcClass === 'mid' ? 'mid' : '')}`;
+
+  const exp = document.getElementById('iso-explainer');
+  if (isoMode === 'active') {
+    exp.innerHTML = '<strong>4-Layer Source Isolation (fn = 1.4 Hz):</strong> Active pneumatic air-springs + 6-DOF piezo actuators + mineral-granite base + decoupled concrete waffle-slab pedestal + flexible braided bellows cut 5–60 Hz platen chatter by &gt;96%.';
+  } else if (isoMode === 'passive') {
+    exp.innerHTML = '<strong>Passive Elastomer Mounts (fn = 8.5 Hz):</strong> Suppresses high-frequency bearing whine (&gt;25 Hz), but transmits low-frequency platen/pump harmonics (~8–15 Hz) into neighboring VC-E metrology bays.';
+  } else {
+    exp.innerHTML = '<strong>Rigid Bolted — NO Structural Decoupling:</strong> Platen stick-slip chatter couples directly into the cleanroom floor slab, radiating &gt;30 µm/s RMS waves that ruin nearby CD-SEM imaging and EUV overlay!';
+  }
+
+  document.getElementById('telem-iso').textContent = isoMode === 'active'
+    ? `Active Isolation · ${m.vc}`
+    : (isoMode === 'passive' ? `Passive Elastomer · ${m.vc}` : `RIGID UNISOLATED · ${m.vc}`);
+
+  // Tint active isolator glow collars & pit light dynamically
+  const glowColor = isoMode === 'active' ? 0x10b981 : (isoMode === 'passive' ? 0xf59e0b : 0xef4444);
+  pitFill.color.setHex(glowColor);
+  for (const mat of isolatorCollars) {
+    mat.color.setHex(glowColor);
+    if (mat.emissive) mat.emissive.setHex(glowColor);
+  }
+}
+
+function updateRecipePanel() {
+  const oem = OEM_PROFILES[currentOem];
+  const rec = RECIPES[document.getElementById('sel-recipe').value];
+  const tags = rec.sources.map((s) => `<span class="source-tag">${s}</span>`).join('');
+  document.getElementById('recipe-note').innerHTML =
+    `<div style="margin-bottom:4px;">${tags}</div>` +
+    `<strong>${oem.name} (${oem.platform}):</strong> ${oem.usp}<br><br>` +
+    `<strong>Process Link:</strong> ${rec.note}`;
+}
+
+// Live Oscilloscope drawing
+const scopeCanvas = document.getElementById('vib-scope');
+const sctx = scopeCanvas.getContext('2d');
+function drawVibrationScope(t) {
+  const m = computeMetrics();
+  const w = scopeCanvas.width, h = scopeCanvas.height;
+  sctx.clearRect(0, 0, w, h);
+
+  // Grid & VC-E threshold line
+  sctx.strokeStyle = 'rgba(56,189,248,0.12)';
+  sctx.lineWidth = 1;
+  for (let y = 18; y < h; y += 22) {
+    sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(w, y); sctx.stroke();
+  }
+  const midY = h * 0.54;
+
+  // Source platen disturbance waveform (amber)
+  sctx.strokeStyle = 'rgba(245,158,11,0.72)';
+  sctx.lineWidth = 1.4;
+  sctx.beginPath();
+  const srcAmp = Math.min(32, m.sourceVel * 0.65);
+  for (let x = 0; x < w; x += 2) {
+    const ph = x * 0.055 + t * (platenRpm * 0.14);
+    const y = midY + Math.sin(ph) * srcAmp * 0.62 + Math.sin(ph * 2.7) * srcAmp * 0.28 + Math.cos(ph * 5.1) * srcAmp * 0.14;
+    if (x === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+  }
+  sctx.stroke();
+
+  // Transmitted floor velocity waveform (emerald / amber / red)
+  const trColor = isoMode === 'active' ? '#34d399' : (isoMode === 'passive' ? '#f59e0b' : '#f87171');
+  sctx.strokeStyle = trColor;
+  sctx.lineWidth = 2.0;
+  sctx.beginPath();
+  const flAmp = Math.min(34, m.floorVel * 0.72);
+  for (let x = 0; x < w; x += 2) {
+    const ph = x * 0.055 + t * (platenRpm * 0.14) - 0.6;
+    const y = midY + Math.sin(ph) * flAmp * 0.68 + Math.sin(ph * 2.7) * flAmp * 0.26;
+    if (x === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+  }
+  sctx.stroke();
+
+  // Labels
+  sctx.font = '600 10px ui-monospace, monospace';
+  sctx.textAlign = 'left';
+  sctx.fillStyle = '#fcd34d'; sctx.fillText(`Source: ${m.sourceVel.toFixed(0)} µm/s`, 7, 13);
+  sctx.textAlign = 'right';
+  sctx.fillStyle = trColor;   sctx.fillText(`Floor: ${m.floorVel.toFixed(1)} µm/s (${m.vc})`, w - 7, 13);
+  sctx.textAlign = 'left';
+}
+
+// =========================================================================
+// 6. CUTAWAYS, CAMERA GLIDE & OEM LIST
+// =========================================================================
+function applyCutaways() {
+  if (enclosureGroup) enclosureGroup.visible = !hoodOpen;
+  if (walkwaySouth) walkwaySouth.visible = !pitOpen;
+  document.getElementById('btn-hood').classList.toggle('active', hoodOpen);
+  document.getElementById('btn-hood').innerHTML = `${hoodOpen ? 'Close Hood' : 'Open Hood'} <span class="kbd">H</span>`;
+  document.getElementById('btn-pit').classList.toggle('active', pitOpen);
+  document.getElementById('btn-pit').innerHTML = `${pitOpen ? 'Hide Pit' : 'Sub-Fab Pit'} <span class="kbd">V</span>`;
+  document.getElementById('btn-explode').classList.toggle('active', headExploded);
+}
+
+function jumpView(key) {
+  const vp = VIEWPOINTS[key];
+  if (!vp) return;
+  if (mode === 'walk') exitWalkMode();
+  hoodOpen = vp.hoodOpen;
+  pitOpen = vp.pitOpen;
+  headExploded = vp.explode;
+  applyCutaways();
+  glideAnim = {
+    start: performance.now(), duration: 600,
+    fromEye: camera.position.clone(), toEye: usdToThree(vp.eye),
+    fromTarget: orbit.target.clone(), toTarget: usdToThree(vp.target),
+  };
+  document.querySelectorAll('.zone-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === key));
+}
+
+function renderOemList() {
+  const list = document.getElementById('oem-list');
+  list.innerHTML = '';
+  for (const [k, o] of Object.entries(OEM_PROFILES)) {
+    const el = document.createElement('div');
+    el.className = 'oem-item' + (k === currentOem ? ' selected' : '');
+    const tcls = o.tier === 'Tier 1' ? 't1' : (o.tier === 'Tier 2' ? 't2' : '');
+    el.innerHTML = `
+      <div class="oem-head"><strong>${o.name}</strong><span class="tier-badge ${tcls}">${o.tier} · ${o.hq}</span></div>
+      <div class="oem-sub">${o.platform}</div>
+      <div class="oem-desc">${o.usp}</div>
+    `;
+    el.addEventListener('click', () => {
+      currentOem = k;
+      document.getElementById('sel-oem').value = k;
+      platenRpm = o.defaultRpm;
+      downforcePsi = o.defaultPsi;
+      document.getElementById('sl-rpm').value = platenRpm;
+      document.getElementById('sl-psi').value = downforcePsi;
+      applyPhysicsMetrics();
+      updateRecipePanel();
+      renderOemList();
+      showToast(`Loaded ${o.name} profile (${o.platform})`);
+    });
+    list.appendChild(el);
+  }
+}
+
+// =========================================================================
+// 7. COLLABORATIVE 3D SUGGESTIONS (GitHub Issues + Curated + Local Drafts)
+// =========================================================================
+function loadLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); } catch { return []; } }
+function saveLocal(arr) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(arr)); } catch {} }
+
+function parseGhIssue(iss) {
+  const m = (iss.body || '').match(/```json\s*(\{[\s\S]*?\})\s*```/);
+  if (!m) return null;
+  try {
+    const p = JSON.parse(m[1]);
+    if (p.schema !== 'waferfab-suggestion-v1' || !Array.isArray(p.usdPos)) return null;
+    if (!(p.targetPrim || '').includes('CMP') && !(p.targetPrim || '').includes('SubFab')) return null;
+    return { id: `gh-${iss.number}`, issueNumber: iss.number, issueUrl: iss.html_url, source: 'github', ...p };
+  } catch { return null; }
+}
+
+async function loadSuggestions() {
+  const st = document.getElementById('gh-status');
+  let curated = [];
+  try {
+    const r = await fetch('./cmp-suggestions.json', { cache: 'no-cache' });
+    if (r.ok) curated = (await r.json()).suggestions || [];
+  } catch {}
+  let gh = [];
+  try {
+    const r = await fetch(GITHUB_ISSUES_API, { headers: { Accept: 'application/vnd.github+json' } });
+    if (r.ok) {
+      gh = (await r.json()).map(parseGhIssue).filter(Boolean);
+      st.textContent = `Live GitHub sync: ${gh.length} CMP issue(s) · ${curated.length} curated`;
+    } else st.textContent = `Showing ${curated.length} curated + local drafts`;
+  } catch { st.textContent = 'Offline — showing curated + local drafts'; }
+
+  allSuggestions = [...gh, ...loadLocal(), ...curated];
+  rebuildPins();
+  renderPinList();
+}
+
+function rebuildPins() {
+  while (suggestionsGroup.children.length) suggestionsGroup.remove(suggestionsGroup.children[0]);
+  pinMeshes.length = 0;
+  const layer = document.getElementById('pin-labels-layer');
+  layer.innerHTML = '';
+  pinLabelEls.clear();
+
+  for (const s of allSuggestions) {
+    const g = new THREE.Group();
+    g.position.copy(usdToThree(s.usdPos));
+    const col = s.source === 'github' ? 0x34d399 : (s.source === 'local' ? 0xf59e0b : 0x38bdf8);
+    const [sx, sy, sz] = s.usdSize || [0.4, 0.4, 0.3];
+    if (s.blockType !== 'pin') {
+      const geo = new THREE.BoxGeometry(sx, sz, sy);
+      const box = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col, transparent: true, opacity: 0.32, emissive: col, emissiveIntensity: 0.3, depthWrite: false }));
+      box.userData.sugId = s.id;
+      const wire = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: col }));
+      g.add(box, wire);
+      pinMeshes.push(box);
+    }
+    const bh = (s.blockType === 'pin' ? 0.25 : sz * 0.5 + 0.28);
+    const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.8 }));
+    beacon.position.y = bh;
+    beacon.userData = { sugId: s.id, isBeacon: true, baseY: bh };
+    g.add(beacon);
+    pinMeshes.push(beacon);
+    suggestionsGroup.add(g);
+
+    const el = document.createElement('button');
+    el.className = `pin-badge-3d ${s.source}`;
+    el.textContent = s.issueNumber ? `#${s.issueNumber} ${s.title}` : s.title;
+    el.addEventListener('click', (e) => { e.stopPropagation(); focusPin(s.id); });
+    layer.appendChild(el);
+    pinLabelEls.set(s.id, { el, group: g, bh: bh + 0.2 });
+  }
+  document.getElementById('pin-count-badge').textContent = String(allSuggestions.length);
+  document.getElementById('tab-pin-count').textContent = String(allSuggestions.length);
+}
+
+function renderPinList() {
+  const list = document.getElementById('pin-list');
+  list.innerHTML = '';
+  for (const s of allSuggestions) {
+    const c = document.createElement('div');
+    c.className = 'pin-card';
+    const tag = s.source === 'github' ? `GitHub #${s.issueNumber}` : (s.source === 'local' ? 'Local Draft' : 'Curated');
+    c.innerHTML = `
+      <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:4px;">
+        <strong style="font-size:12.5px;color:#f8fafc;">${esc(s.title)}</strong>
+        <span class="pin-tag ${s.source}">${tag}</span>
+      </div>
+      <div style="font-family:monospace;font-size:10.5px;color:var(--accent);margin-bottom:4px;">${esc(s.targetPrim)}</div>
+      <div style="font-size:11.6px;color:#cbd5e1;line-height:1.45;">${esc(s.notes)}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:10.5px;color:var(--muted);">
+        <span>${esc(s.author || 'Visitor')}</span><span></span>
+      </div>
+    `;
+    const right = c.querySelector('div:last-child span:last-child');
+    if (s.source === 'local') {
+      const del = document.createElement('button');
+      del.className = 'btn-danger-sm';
+      del.textContent = 'Delete';
+      del.addEventListener('click', (e) => {
+        e.stopPropagation();
+        saveLocal(loadLocal().filter((d) => d.id !== s.id));
+        allSuggestions = allSuggestions.filter((x) => x.id !== s.id);
+        rebuildPins(); renderPinList();
+      });
+      right.appendChild(del);
+    } else if (s.issueUrl) {
+      const a = document.createElement('a');
+      a.href = s.issueUrl; a.target = '_blank'; a.style.color = 'var(--accent)'; a.textContent = 'GitHub →';
+      a.addEventListener('click', (e) => e.stopPropagation());
+      right.appendChild(a);
+    }
+    c.addEventListener('click', () => focusPin(s.id));
+    list.appendChild(c);
+  }
+}
+
+function focusPin(id) {
+  const s = allSuggestions.find((x) => x.id === id);
+  if (!s) return;
+  const tgt = usdToThree(s.usdPos);
+  const eye = tgt.clone().add(new THREE.Vector3(2.2, 1.0, 2.4));
+  glideAnim = { start: performance.now(), duration: 550, fromEye: camera.position.clone(), toEye: eye, fromTarget: orbit.target.clone(), toTarget: tgt };
+  switchTab('pins');
+}
+
+function buildIssueUrl(s) {
+  const payload = { schema: 'waferfab-suggestion-v1', ...s };
+  delete payload.id; delete payload.source;
+  const body = `### 300mm CMP Lab Collaborative Suggestion\n\n- **Target USD Prim:** \`${s.targetPrim}\`\n- **OpenUSD Position:** \`[${s.usdPos.join(', ')}]\` m\n- **Focus:** ${s.category}\n\n${s.notes}\n\n\`\`\`json\n${JSON.stringify(payload, null, 2)}\n\`\`\``;
+  return `${GITHUB_NEW_ISSUE_URL}?${new URLSearchParams({ title: `[CMP 3D] ${s.title}`, labels: 'fab-suggestion', body })}`;
+}
+
+function esc(str) { return String(str || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+// =========================================================================
+// 8. INTERACTION, RAYCASTING & MODES
+// =========================================================================
+function setMode(next) {
+  if (next === 'walk') {
+    mode = 'walk'; orbit.enabled = false; ghostMesh.visible = false;
+    document.getElementById('build-bar').classList.remove('visible');
+    pointerLock.lock();
+  } else if (next === 'build') {
+    if (pointerLock.isLocked) pointerLock.unlock();
+    mode = 'build'; orbit.enabled = true;
+    document.getElementById('build-bar').classList.add('visible');
+    document.getElementById('walk-hud').classList.remove('visible');
+    document.getElementById('reticle').classList.remove('visible');
+    showToast('Placement Mode: click any CMP platen, isolator, or sub-fab part');
+  } else {
+    if (pointerLock.isLocked) pointerLock.unlock();
+    mode = 'orbit'; orbit.enabled = true; ghostMesh.visible = false;
+    document.getElementById('build-bar').classList.remove('visible');
+    document.getElementById('walk-hud').classList.remove('visible');
+    document.getElementById('reticle').classList.remove('visible');
+  }
+  document.getElementById('btn-orbit').classList.toggle('active', mode === 'orbit');
+  document.getElementById('btn-walk').classList.toggle('active', mode === 'walk');
+  document.getElementById('btn-build').classList.toggle('active', mode === 'build');
+}
+
+function exitWalkMode() {
+  if (pointerLock.isLocked) pointerLock.unlock();
+  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+  orbit.target.copy(camera.position).addScaledVector(fwd, 2.6);
+  setMode('orbit');
+}
+
+pointerLock.addEventListener('lock', () => {
+  document.getElementById('reticle').classList.add('visible');
+  document.getElementById('walk-hud').classList.add('visible');
+});
+pointerLock.addEventListener('unlock', () => { if (mode === 'walk') exitWalkMode(); });
+
+function resolveSubsystem(obj) {
+  let cur = obj;
+  while (cur) {
+    const clean = (cur.name || '').replace(/\.\d+$/, '');
+    for (const k of Object.keys(SUBSYSTEM_INFO)) {
+      if (clean === k || clean.startsWith(k)) return { key: k, primName: clean, info: SUBSYSTEM_INFO[k] };
+    }
+    cur = cur.parent;
+  }
+  return { key: 'CMP_HeroTool', primName: (obj.name || 'CMP_HeroTool').replace(/\.\d+$/, ''), info: SUBSYSTEM_INFO.VibrationIsolation };
+}
+
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+let downXY = null;
+
+function castScene(v2) {
+  raycaster.setFromCamera(v2, camera);
+  const hit = raycaster.intersectObjects(pickables, false).find((h) => {
+    let cur = h.object;
+    while (cur) { if (!cur.visible) return false; cur = cur.parent; }
+    return true;
+  });
+  return hit || null;
+}
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (mode !== 'build') return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  const hit = castScene(ndc);
+  if (hit) {
+    ghostMesh.position.copy(hit.point).add(new THREE.Vector3(0, 0.18, 0));
+    ghostMesh.visible = true;
+    const sub = resolveSubsystem(hit.object);
+    document.getElementById('build-hint').textContent = `Click to pin on ${sub.primName} · USD (${threeToUsd(hit.point).join(', ')})`;
+  } else ghostMesh.visible = false;
+});
+
+renderer.domElement.addEventListener('pointerdown', (e) => { if (e.button === 0) downXY = { x: e.clientX, y: e.clientY }; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (e.button !== 0 || !downXY || mode === 'walk') return;
+  const d = Math.hypot(e.clientX - downXY.x, e.clientY - downXY.y);
+  downXY = null;
+  if (d > 6) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  const hit = castScene(ndc);
+  if (!hit) return;
+  const sub = resolveSubsystem(hit.object);
+  if (mode === 'build') {
+    pendingPlacement = { usdPos: threeToUsd(hit.point.clone().add(new THREE.Vector3(0, 0.18, 0))), targetPrim: sub.info.path, blockType: activeBlockType };
+    document.getElementById('modal-coord-banner').innerHTML =
+      `<strong>Target:</strong> ${sub.info.path} (${sub.primName})<br><strong>OpenUSD Z-up:</strong> [${pendingPlacement.usdPos.join(', ')}] m`;
+    document.getElementById('suggest-modal').classList.add('open');
+    document.getElementById('sug-title').focus();
+    return;
+  }
+  document.getElementById('subsys-body').innerHTML =
+    `<strong style="color:#f8fafc;display:block;margin-bottom:3px;">${sub.info.title}</strong>` +
+    `<div style="font-family:monospace;font-size:10.8px;color:var(--accent);margin-bottom:5px;">${sub.info.path}</div>` +
+    `<div>${sub.info.desc}</div>`;
+  switchTab('sim');
+});
+
+function switchTab(name) {
+  document.querySelectorAll('.drawer-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === name));
+  ['sim', 'oems', 'pins'].forEach((k) => {
+    document.getElementById(`tab-${k}`).style.display = k === name ? 'flex' : 'none';
+  });
+}
+
+let toastT = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+// Button bindings
+document.getElementById('btn-orbit').addEventListener('click', () => setMode('orbit'));
+document.getElementById('btn-walk').addEventListener('click', () => setMode(mode === 'walk' ? 'orbit' : 'walk'));
+document.getElementById('btn-build').addEventListener('click', () => setMode(mode === 'build' ? 'orbit' : 'build'));
+document.getElementById('btn-drawer').addEventListener('click', () => document.getElementById('drawer').classList.toggle('collapsed'));
+document.getElementById('btn-hood').addEventListener('click', () => { hoodOpen = !hoodOpen; applyCutaways(); });
+document.getElementById('btn-pit').addEventListener('click', () => { pitOpen = !pitOpen; applyCutaways(); });
+document.getElementById('btn-explode').addEventListener('click', () => { headExploded = !headExploded; applyCutaways(); });
+document.getElementById('btn-play').addEventListener('click', (e) => {
+  running = !running;
+  e.currentTarget.classList.toggle('active', running);
+  e.currentTarget.innerHTML = `${running ? 'Running' : 'Paused'} <span class="kbd">Space</span>`;
+});
+document.getElementById('btn-sync-gh').addEventListener('click', loadSuggestions);
+
+document.querySelectorAll('.drawer-tab').forEach((t) => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+document.querySelectorAll('.zone-btn').forEach((b) => b.addEventListener('click', () => jumpView(b.dataset.view)));
+document.querySelectorAll('.seg-btn[data-iso]').forEach((b) => {
+  b.addEventListener('click', () => {
+    isoMode = b.dataset.iso;
+    document.querySelectorAll('.seg-btn[data-iso]').forEach((x) => x.classList.remove('active', 'active-ok', 'active-mid', 'active-fail'));
+    b.classList.add('active', isoMode === 'active' ? 'active-ok' : (isoMode === 'passive' ? 'active-mid' : 'active-fail'));
+    applyPhysicsMetrics();
+  });
+});
+
+document.getElementById('sel-oem').addEventListener('change', (e) => {
+  currentOem = e.target.value;
+  const o = OEM_PROFILES[currentOem];
+  platenRpm = o.defaultRpm; downforcePsi = o.defaultPsi;
+  document.getElementById('sl-rpm').value = platenRpm;
+  document.getElementById('sl-psi').value = downforcePsi;
+  applyPhysicsMetrics(); updateRecipePanel(); renderOemList();
+});
+
+document.getElementById('sel-recipe').addEventListener('change', (e) => {
+  const r = RECIPES[e.target.value];
+  platenRpm = r.rpm; downforcePsi = r.psi; isoMode = r.iso;
+  document.getElementById('sl-rpm').value = platenRpm;
+  document.getElementById('sl-psi').value = downforcePsi;
+  document.querySelectorAll('.seg-btn[data-iso]').forEach((x) => {
+    x.classList.remove('active', 'active-ok', 'active-mid', 'active-fail');
+    if (x.dataset.iso === isoMode) x.classList.add('active', isoMode === 'active' ? 'active-ok' : (isoMode === 'passive' ? 'active-mid' : 'active-fail'));
+  });
+  applyPhysicsMetrics(); updateRecipePanel();
+});
+
+document.getElementById('sl-rpm').addEventListener('input', (e) => { platenRpm = Number(e.target.value); applyPhysicsMetrics(); });
+document.getElementById('sl-psi').addEventListener('input', (e) => { downforcePsi = Number(e.target.value); applyPhysicsMetrics(); });
+
+document.querySelectorAll('.build-chip[data-block]').forEach((c) => {
+  c.addEventListener('click', () => {
+    activeBlockType = c.dataset.block;
+    document.querySelectorAll('.build-chip[data-block]').forEach((x) => x.classList.toggle('active', x === c));
+  });
+});
+
+document.getElementById('btn-modal-close').addEventListener('click', () => document.getElementById('suggest-modal').classList.remove('open'));
+function commitPin(openGh) {
+  if (!pendingPlacement) return;
+  const title = document.getElementById('sug-title').value.trim();
+  const notes = document.getElementById('sug-notes').value.trim();
+  if (!title || !notes) return;
+  const s = {
+    id: `local-${Date.now()}`, source: 'local', title, notes,
+    category: document.getElementById('sug-cat').value,
+    author: document.getElementById('sug-author').value.trim() || 'You (Draft)',
+    blockType: pendingPlacement.blockType, targetPrim: pendingPlacement.targetPrim,
+    usdPos: pendingPlacement.usdPos, usdSize: [0.42, 0.42, 0.32], rotZDeg: 0,
+  };
+  const d = loadLocal(); d.unshift(s); saveLocal(d);
+  allSuggestions.unshift(s);
+  rebuildPins(); renderPinList();
+  document.getElementById('suggest-modal').classList.remove('open');
+  document.getElementById('suggest-form').reset();
+  setMode('orbit'); switchTab('pins');
+  if (openGh) { window.open(buildIssueUrl(s), '_blank', 'noopener,noreferrer'); showToast('Pinned & opened GitHub Issue!'); }
+  else showToast('Saved 3D suggestion locally');
+}
+document.getElementById('btn-save-local').addEventListener('click', () => commitPin(false));
+document.getElementById('suggest-form').addEventListener('submit', (e) => { e.preventDefault(); commitPin(true); });
+
+window.addEventListener('keydown', (e) => {
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  keys.add(e.code);
+  if (e.code === 'Digit1' && mode !== 'walk') setMode('orbit');
+  else if (e.code === 'KeyF' && mode !== 'walk') setMode('walk');
+  else if (e.code === 'KeyB' && mode !== 'walk') setMode(mode === 'build' ? 'orbit' : 'build');
+  else if (e.code === 'KeyH') { hoodOpen = !hoodOpen; applyCutaways(); }
+  else if (e.code === 'KeyV') { pitOpen = !pitOpen; applyCutaways(); }
+  else if (e.code === 'KeyX') { headExploded = !headExploded; applyCutaways(); }
+  else if (e.code === 'KeyG' && mode === 'walk') { walkGravity = !walkGravity; showToast(walkGravity ? 'Floor Walk ON' : 'Free Fly ON'); }
+  else if (e.code === 'Space' && mode !== 'walk') { e.preventDefault(); document.getElementById('btn-play').click(); }
+  else if (e.code === 'KeyP' && mode === 'walk') {
+    const hit = castScene(new THREE.Vector2(0, 0));
+    exitWalkMode();
+    if (hit) {
+      const sub = resolveSubsystem(hit.object);
+      pendingPlacement = { usdPos: threeToUsd(hit.point), targetPrim: sub.info.path, blockType: activeBlockType };
+      document.getElementById('modal-coord-banner').innerHTML = `<strong>Target:</strong> ${sub.info.path}<br><strong>OpenUSD Z-up:</strong> [${pendingPlacement.usdPos.join(', ')}] m`;
+      document.getElementById('suggest-modal').classList.add('open');
+    }
+  }
+});
+window.addEventListener('keyup', (e) => keys.delete(e.code));
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// =========================================================================
+// 9. ANIMATION LOOP (PLATENS, CONDITIONERS, PVA BRUSHES, EXPLODE, VIBRATION WAVES)
+// =========================================================================
+const clock = new THREE.Clock();
+const tmpProj = new THREE.Vector3();
+const telemCoords = document.getElementById('telem-coords');
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+  const omega = (platenRpm * Math.PI * 2) / 60.0;
+
+  if (glideAnim) {
+    const p = Math.min(1, (performance.now() - glideAnim.start) / glideAnim.duration);
+    const e = 1 - Math.pow(1 - p, 3);
+    camera.position.lerpVectors(glideAnim.fromEye, glideAnim.toEye, e);
+    orbit.target.lerpVectors(glideAnim.fromTarget, glideAnim.toTarget, e);
+    if (p >= 1) glideAnim = null;
+  }
+
+  if (mode === 'walk') {
+    const spd = (keys.has('ShiftLeft') ? 7.5 : 3.5) * dt;
+    const f = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
+    const s = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
+    if (f) pointerLock.moveForward(f * spd);
+    if (s) pointerLock.moveRight(s * spd);
+    if (walkGravity) camera.position.y = 1.72;
+    else camera.position.y += ((keys.has('KeyE') ? 1 : 0) - (keys.has('KeyQ') ? 1 : 0)) * spd;
+  } else {
+    orbit.update();
+  }
+
+  // Live CMP Process Kinematics
+  if (running) {
+    for (const p of platens) p.rotation.y += omega * dt * 0.45;
+    for (const h of carrierHeads) {
+      h.obj.rotation.y -= omega * dt * 0.52;
+      const osc = Math.sin(t * 1.4 + h.idx * 2.1) * 0.045;
+      h.obj.position.x = h.basePos.x + osc;
+    }
+    for (const c of conditioners) {
+      c.obj.rotation.y = c.baseRotY + Math.sin(t * 1.15 + c.idx * 1.7) * 0.22;
+    }
+    for (const b of pvaBrushes) b.obj.rotation.x += b.dir * 6.5 * dt;
+    if (srdWafer) srdWafer.rotation.y += 14.0 * dt;
+    if (transferRobot) transferRobot.rotation.y = Math.sin(t * 0.65) * 0.72;
+  }
+
+  // Smooth Exploded Carrier Head 3 animation (startsWith handles Blender glTF numeric suffixes)
+  for (const part of head3Parts) {
+    let lift = 0;
+    if (headExploded) {
+      if (part.name.startsWith('Wafer_300mm')) lift = 0.05;
+      else if (part.name.startsWith('RetainingRing')) lift = 0.14;
+      else if (part.name.startsWith('Membrane_')) lift = 0.25;
+      else if (part.name.startsWith('CarrierBody') || part.name.startsWith('CarrierBezel')) lift = 0.39;
+      else if (part.name.startsWith('DriveShaft')) lift = 0.45;
+    }
+    part.obj.position.y += ((part.baseY + lift) - part.obj.position.y) * Math.min(1, dt * 8);
+  }
+
+  // Subtle unisolated chassis micro-chatter + dramatic expanding 3D floor vibration waves!
+  const metrics = computeMetrics();
+  if (cmpToolNode) {
+    const jitter = running && isoMode === 'rigid' ? 0.0045 : (running && isoMode === 'passive' ? 0.0012 : 0.0);
+    cmpToolNode.position.x = Math.sin(t * 62) * jitter;
+    cmpToolNode.position.z = Math.cos(t * 53) * jitter;
+  }
+
+  const waveColor = isoMode === 'active' ? 0x34d399 : (isoMode === 'passive' ? 0xf59e0b : 0xf87171);
+  const wavePeakOpacity = isoMode === 'active' ? 0.14 : (isoMode === 'passive' ? 0.48 : 0.85);
+  const waveSpeed = isoMode === 'active' ? 0.22 : (isoMode === 'passive' ? 0.42 : 0.72);
+  for (const ring of vibRings) {
+    const ph = ((running ? t * waveSpeed : 0.35) + ring.userData.phase) % 1.0;
+    const sc = 1.0 + ph * (isoMode === 'active' ? 0.18 : 1.05);
+    ring.scale.set(sc, 1, sc);
+    ring.material.color.setHex(waveColor);
+    ring.material.opacity = Math.sin(ph * Math.PI) * wavePeakOpacity;
+  }
+
+  // Project 3D pin labels
+  const w = window.innerWidth, h = window.innerHeight;
+  for (const [, info] of pinLabelEls.entries()) {
+    for (const ch of info.group.children) {
+      if (ch.userData.isBeacon) { ch.rotation.y = t * 1.6; ch.position.y = ch.userData.baseY + Math.sin(t * 2.8) * 0.03; }
+    }
+    tmpProj.copy(info.group.position); tmpProj.y += info.bh;
+    tmpProj.project(camera);
+    const ok = tmpProj.z >= -1 && tmpProj.z <= 1 && mode !== 'walk';
+    if (!ok) { info.el.style.display = 'none'; continue; }
+    const sx = (tmpProj.x * 0.5 + 0.5) * w, sy = (-tmpProj.y * 0.5 + 0.5) * h;
+    if (sx < 0 || sx > w || sy < 55 || sy > h - 55) { info.el.style.display = 'none'; continue; }
+    info.el.style.display = 'block';
+    info.el.style.left = `${sx}px`; info.el.style.top = `${sy}px`;
+  }
+
+  drawVibrationScope(t);
+  const u = threeToUsd(camera.position);
+  telemCoords.textContent = `(${u[0].toFixed(1)}, ${u[1].toFixed(1)}, ${u[2].toFixed(1)})`;
+
+  renderer.render(scene, camera);
+}
+
+renderOemList();
+updateRecipePanel();
+applyPhysicsMetrics();
+loadSuggestions();
+animate();
+</script>
+</body>
+</html>

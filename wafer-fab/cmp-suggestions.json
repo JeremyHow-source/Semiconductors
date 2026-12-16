@@ -1,0 +1,48 @@
+{
+  "schema": "waferfab-suggestions-v1",
+  "repo": "JeremyHow-source/Semiconductors",
+  "suggestions": [
+    {
+      "id": "cmp-seed-stacis",
+      "source": "curated",
+      "title": "Upgrade to 6-DOF Active Piezo/Pneumatic Isolation (TMC STACIS / IDE)",
+      "category": "vibration",
+      "blockType": "fixture",
+      "targetPrim": "/World/CMP_HeroTool/VibrationIsolation/ActiveIsolator_ML",
+      "zone": "Sub-Fab Vibration Isolation",
+      "author": "Supply Chain Spec",
+      "usdPos": [-0.45, -1.25, 0.22],
+      "usdSize": [0.42, 0.42, 0.34],
+      "rotZDeg": 0,
+      "notes": "Adding closed-loop triaxial geophone feedback + voice-coil/piezo actuators cuts 5–60 Hz platen chatter transmission by >95%, protecting neighboring EUV (VC-G) and CD-SEM (VC-E) bays."
+    },
+    {
+      "id": "cmp-seed-eddy",
+      "source": "curated",
+      "title": "Dual-Mode Eddy-Current + Optical ISRM Endpoint Window",
+      "category": "process",
+      "blockType": "module",
+      "targetPrim": "/World/CMP_HeroTool/PolishingDeck/Platen_2_Barrier",
+      "zone": "Platen 2: Barrier & Hybrid Bond",
+      "author": "3D Packaging Source",
+      "usdPos": [-1.52, 0.66, 1.24],
+      "usdSize": [0.30, 0.22, 0.14],
+      "rotZDeg": 0,
+      "notes": "Combining real-time eddy-current Cu thickness sensing with optical reflectometry holds Cu recess to 1–3 nm and oxide Ra < 0.5 nm for Cu-Cu/SiO2 direct hybrid bonding."
+    },
+    {
+      "id": "cmp-seed-zeta",
+      "source": "curated",
+      "title": "Zeta-Potential pH Controller & Dual-Frequency Megasonic Bar",
+      "category": "process",
+      "blockType": "console",
+      "targetPrim": "/World/CMP_HeroTool/PostCMPCleaner/MegasonicTank",
+      "zone": "Post-CMP DIDO Cleaner",
+      "author": "Cleaning Handbook Ch. 5",
+      "usdPos": [0.88, -0.82, 1.62],
+      "usdSize": [0.48, 0.42, 0.24],
+      "rotZDeg": 0,
+      "notes": "Maintaining alkaline Zeta-potential repulsion with BTA corrosion inhibitor prevents SiO2/CeO2 slurry re-adhesion and galvanic Cu divots before PVA roller scrubbing and IPA Marangoni dry."
+    }
+  ]
+}
