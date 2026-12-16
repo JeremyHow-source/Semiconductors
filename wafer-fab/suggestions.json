@@ -43,6 +43,21 @@
       "usdSize": [0.7, 2.2, 0.55],
       "rotZDeg": 0,
       "notes": "Real high-volume fabs mount under-track Overhead Buffer (OHB) FOUP storage shelves with N2 purge nozzles beside the OHT rail to reduce delivery latency to metrology and etch."
+    },
+    {
+      "id": "seed-cmp-research-atlas",
+      "source": "curated",
+      "title": "i · CMP Cited Research & Vibration Isolation (25 Sources → Open Lab)",
+      "category": "process",
+      "blockType": "pin",
+      "targetPrim": "/World/Equipment/CMP_Polisher_L1",
+      "zone": "Zone 3: CMP & Wet Clean",
+      "author": "25 Verified Citations",
+      "usdPos": [-4.25, 8.0, 2.85],
+      "usdSize": [0.4, 0.4, 0.4],
+      "rotZDeg": 0,
+      "issueUrl": "./cmp-lab.html#research",
+      "notes": "Full Tavily-verified CMP OEM comparison (AMAT, Ebara, Hwatsing, KC Tech, ACM, Accretech, DISCO, Okamoto, Axus), 4-layer sub-fab vibration isolation architecture, and 7-source recipe study. Click 'Discuss / Open' to launch the interactive 3D CMP Lab & Full Cited Research Reader."
     }
   ]
 }

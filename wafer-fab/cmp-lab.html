@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>300mm CMP Polisher — Interactive 3D Lab &amp; Vibration Isolation Studio</title>
+<script src="../vendor/marked/marked.min.js"></script>
 <script type="importmap">
 {
   "imports": {
@@ -244,7 +245,141 @@
   .telemetry-pill strong { color: var(--accent); }
 
   /* FLOATING 3D CALLOUTS & WALK HUD */
-  #pin-labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 12; overflow: hidden; }
+  #pin-labels-layer, #info-points-layer { position: fixed; inset: 0; pointer-events: none; z-index: 12; overflow: hidden; }
+  #info-points-layer { z-index: 14; }
+
+  /* FLOATING 3D RESEARCH INFORMATION POINTS */
+  .info-hotspot {
+    position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px;
+    border-radius: 999px; background: rgba(7, 22, 46, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.78); color: #e0f2fe;
+    font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55), 0 6px 18px rgba(2, 8, 20, 0.62);
+    transition: transform 0.16s, background 0.16s, border-color 0.16s;
+  }
+  .info-hotspot:hover, .info-hotspot.active {
+    transform: translate(-50%, -54%) scale(1.05);
+    background: rgba(14, 42, 82, 0.97);
+    border-color: #7dd3fc;
+  }
+  .info-hotspot.active {
+    border-color: var(--emerald);
+    box-shadow: 0 0 18px rgba(52, 211, 153, 0.48), 0 6px 20px rgba(2, 8, 20, 0.72);
+  }
+  .info-orb {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+    color: #041324; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; font-weight: 900; flex-shrink: 0;
+    animation: infoPulse 2.6s ease-out infinite;
+  }
+  .info-hotspot.active .info-orb {
+    background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+  }
+  .info-cite-cnt {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px;
+    padding: 1px 5px; border-radius: 999px; background: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+  }
+  @keyframes infoPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65); }
+    70%  { box-shadow: 0 0 0 9px rgba(56, 189, 248, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .info-orb { animation: none !important; }
+  }
+
+  /* FLOATING INTERACTIVE RESEARCH POPOVER CARD */
+  .info-popover {
+    position: fixed; left: 12px; bottom: 68px; z-index: 29;
+    width: 430px; max-width: calc(100vw - 24px); max-height: calc(100vh - 205px);
+    display: none; flex-direction: column; overflow: hidden;
+    background: rgba(7, 19, 38, 0.96); border: 1px solid rgba(56, 189, 248, 0.62);
+    border-radius: 13px; backdrop-filter: blur(16px);
+    box-shadow: 0 18px 48px rgba(2, 8, 20, 0.78);
+  }
+  .info-popover.open { display: flex; }
+  .info-pop-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 12px; background: rgba(12, 30, 58, 0.92);
+    border-bottom: 1px solid var(--border);
+  }
+  .info-pop-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .info-pop-body {
+    padding: 12px 13px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px;
+  }
+  .info-pop-body::-webkit-scrollbar { width: 6px; }
+  .info-pop-body::-webkit-scrollbar-thumb { background: rgba(147, 170, 199, 0.35); border-radius: 3px; }
+  .info-pop-title { font-size: 14.5px; font-weight: 800; color: #f8fafc; line-height: 1.3; }
+  .info-pop-path {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.8px;
+    color: var(--emerald); background: rgba(5, 15, 32, 0.78); padding: 4px 8px;
+    border-radius: 6px; border: 1px solid rgba(52, 211, 153, 0.28); word-break: break-all;
+  }
+  .info-pop-text { font-size: 12.2px; color: #d6e2f0; line-height: 1.55; }
+  .info-pop-bullets { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; font-size: 11.8px; color: #cbd5e1; line-height: 1.46; }
+  .info-pop-bullets strong { color: #f8fafc; }
+  .cite-list { display: flex; flex-direction: column; gap: 5px; }
+  .cite-item {
+    display: flex; align-items: flex-start; gap: 7px; padding: 6px 8px; border-radius: 7px;
+    background: rgba(17, 37, 69, 0.65); border: 1px solid rgba(56, 189, 248, 0.18);
+    font-size: 11.2px; line-height: 1.38; color: #cbd5e1; text-decoration: none;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  a.cite-item:hover { border-color: var(--accent); background: rgba(24, 54, 98, 0.85); color: #fff; }
+  .cite-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 800;
+    padding: 1px 5px; border-radius: 4px; background: rgba(56, 189, 248, 0.22); color: #7dd3fc; flex-shrink: 0;
+  }
+  .cite-num.repo { background: rgba(167, 139, 250, 0.24); color: #ddd6fe; }
+  .info-pop-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 12px; border-top: 1px solid var(--border); background: rgba(5, 15, 32, 0.82);
+  }
+  .step-btns { display: inline-flex; gap: 5px; }
+
+  /* IN-APP FULL CITED RESEARCH READER MODAL */
+  .research-card {
+    width: 100%; max-width: 940px; height: 88vh; display: flex; flex-direction: column;
+    background: #081529; border: 1px solid var(--border-strong); border-radius: 14px;
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.78); overflow: hidden;
+  }
+  .research-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 13px 18px; background: #0c1f3d; border-bottom: 1px solid var(--border);
+  }
+  .research-toc {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding: 8px 18px; background: rgba(5, 15, 32, 0.82); border-bottom: 1px solid var(--border);
+  }
+  .toc-pill {
+    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: rgba(17, 37, 69, 0.72); color: #bae6fd; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .toc-pill:hover { background: var(--accent); color: #051122; border-color: var(--accent); }
+  .research-body {
+    flex: 1; overflow-y: auto; padding: 20px 24px 32px; color: #dbe7f5; line-height: 1.66; font-size: 13.8px;
+  }
+  .research-body h1 { font-size: 20px; color: #f8fafc; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .research-body h2 { font-size: 16.5px; color: #7dd3fc; margin: 22px 0 10px; padding-top: 8px; border-top: 1px solid rgba(56, 189, 248, 0.16); }
+  .research-body h3 { font-size: 14.2px; color: #6ee7b7; margin: 14px 0 6px; }
+  .research-body p { margin-bottom: 10px; }
+  .research-body ul, .research-body ol { margin: 0 0 12px 20px; }
+  .research-body li { margin-bottom: 5px; }
+  .research-body blockquote { padding: 9px 12px; border-left: 3px solid var(--accent); background: rgba(56, 189, 248, 0.08); border-radius: 6px; margin-bottom: 12px; color: #bae6fd; }
+  .research-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: rgba(56, 189, 248, 0.12); color: #93c5fd; padding: 1px 5px; border-radius: 4px; }
+  .research-body a { color: #38bdf8; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+  .research-body a:hover { color: #7dd3fc; }
+  .research-body table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 12px; display: block; overflow-x: auto; }
+  .research-body th, .research-body td { border: 1px solid rgba(56, 189, 248, 0.22); padding: 7px 9px; text-align: left; vertical-align: top; }
+  .research-body th { background: rgba(17, 37, 69, 0.92); color: #7dd3fc; font-weight: 700; white-space: nowrap; }
+  .research-body tr:nth-child(even) td { background: rgba(12, 28, 52, 0.52); }
   .pin-badge-3d {
     position: absolute; transform: translate(-50%, -100%); pointer-events: auto; display: block;
     padding: 3px 9px; border-radius: 999px; background: rgba(5, 15, 32, 0.90);
@@ -329,6 +464,7 @@
 
 <div id="canvas-wrap" aria-label="Interactive 300mm CMP Polisher 3D Viewport"></div>
 <div id="pin-labels-layer"></div>
+<div id="info-points-layer" aria-label="Floating cited research information points"></div>
 
 <div class="loader-overlay" id="loader">
   <div class="spinner"></div>
@@ -351,6 +487,8 @@
     <button class="hud-btn active" id="btn-orbit">Orbit / Pan <span class="kbd">1</span></button>
     <button class="hud-btn mode-walk" id="btn-walk">Walk / Fly <span class="kbd">F</span></button>
     <button class="hud-btn mode-build" id="btn-build">Suggest / Pin <span class="kbd">B</span></button>
+    <button class="hud-btn active" id="btn-info-toggle" title="Toggle floating 3D cited research information points">Info Points <span class="kbd">I</span></button>
+    <button class="hud-btn" id="btn-open-research" style="border-color:rgba(167,139,250,0.55);color:#ddd6fe;" title="Open complete cited scientific research dossier (25 references)">Cited Research <span class="kbd">R</span></button>
     <button class="hud-btn" id="btn-drawer">Studio <span class="count-pill" id="pin-count-badge">0</span></button>
   </div>
 </header>
@@ -490,7 +628,7 @@
         <strong>Seismic Base Bearings:</strong> Bridgestone, Oiles, Maurer (Taiwan/Japan fabs).
       </div>
     </div>
-    <a class="nav-link" href="./CMP_Research_and_Architecture.md" target="_blank" style="justify-content:center;">Read Full Scientific &amp; OEM Dossier (.md) →</a>
+    <button type="button" class="nav-link" id="btn-oem-open-research" style="justify-content:center;width:100%;cursor:pointer;">Read Full Cited Research &amp; 25 Sources (In-App) →</button>
   </div>
 
   <!-- TAB 3: COLLABORATIVE PINS -->
@@ -516,6 +654,54 @@
   <div class="telemetry-pill">
     <span id="telem-iso">Active Isolation · 1.4 Hz</span>
     <span>USD <strong id="telem-coords">(3.4, -6.2, 3.0)</strong></span>
+  </div>
+</div>
+
+<!-- FLOATING INTERACTIVE RESEARCH POPOVER -->
+<section class="info-popover" id="info-popover" role="region" aria-label="Cited research details">
+  <div class="info-pop-head">
+    <span class="info-pop-kicker" id="info-pop-kicker">Research Point 1 / 6</span>
+    <button class="modal-close" id="btn-info-pop-close" aria-label="Close research popover" style="width:26px;height:26px;font-size:15px;">×</button>
+  </div>
+  <div class="info-pop-body">
+    <div class="info-pop-title" id="info-pop-title"></div>
+    <div class="info-pop-path" id="info-pop-path"></div>
+    <p class="info-pop-text" id="info-pop-text"></p>
+    <ul class="info-pop-bullets" id="info-pop-bullets"></ul>
+    <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--accent);margin-top:2px;">Cited Primary Sources (Click to Read)</div>
+    <div class="cite-list" id="info-pop-cites"></div>
+  </div>
+  <div class="info-pop-foot">
+    <div class="step-btns">
+      <button type="button" class="btn-secondary" id="btn-info-prev" style="padding:5px 9px;font-size:11.5px;">← Prev</button>
+      <button type="button" class="btn-secondary" id="btn-info-next" style="padding:5px 9px;font-size:11.5px;">Next →</button>
+    </div>
+    <button type="button" class="btn-primary" id="btn-info-read-full" style="padding:6px 11px;font-size:11.8px;">Read Full Cited Dossier →</button>
+  </div>
+</section>
+
+<!-- IN-APP FULL CITED RESEARCH READER MODAL -->
+<div class="modal-backdrop" id="research-modal" role="dialog" aria-modal="true" aria-labelledby="research-modal-title">
+  <div class="research-card">
+    <div class="research-head">
+      <div>
+        <h2 id="research-modal-title" style="font-size:16px;color:#f8fafc;">Full Cited Scientific Research &amp; Global CMP Supply Chain</h2>
+        <span style="font-size:11.5px;color:var(--muted);">25 Tavily-Verified Technical Sources + Repository Handbooks &amp; Companies PDF</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <a class="nav-link" href="./CMP_Research_and_Architecture.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a>
+        <button class="modal-close" id="btn-research-close" aria-label="Close research reader">×</button>
+      </div>
+    </div>
+    <div class="research-toc" id="research-toc">
+      <button class="toc-pill" data-sec="sec-physics">1. Process Physics</button>
+      <button class="toc-pill" data-sec="sec-oems">2. All Global OEMs &amp; USPs</button>
+      <button class="toc-pill" data-sec="sec-supply">Consumables Chain</button>
+      <button class="toc-pill" data-sec="sec-vibration">3. 4-Layer Vibration Isolation</button>
+      <button class="toc-pill" data-sec="sec-sources">4. 7 Repo Sources</button>
+      <button class="toc-pill" data-sec="sec-references">5. All 25 Citations</button>
+    </div>
+    <div class="research-body" id="research-body">Loading cited scientific dossier…</div>
   </div>
 </div>
 
@@ -810,6 +996,304 @@ scene.add(suggestionsGroup);
 const pinMeshes = [];
 const pinLabelEls = new Map();
 let allSuggestions = [];
+
+// =========================================================================
+// 3B. FLOATING 3D CITED RESEARCH INFORMATION POINTS (25 VERIFIED CITATIONS)
+// =========================================================================
+const RESEARCH_HOTSPOTS = [
+  {
+    id: 'info-1',
+    num: 1,
+    short: 'Sub-Fab Waffle Slab & VC-Curves',
+    kicker: 'Research Point 1 / 6 · Structural Decoupling',
+    title: 'Sub-Fab Concrete Waffle Slab & Cleanroom VC-E / VC-G Isolation',
+    primPath: '/World/SubFabArchitecture/WaffleSlab + IsolatedToolPedestal',
+    usdPos: [-1.85, -1.62, -0.35],
+    camEye: [2.2, -4.6, -0.1],
+    camTarget: [-0.8, -0.4, -0.35],
+    cutaway: { hoodOpen: true, pitOpen: true, explode: false },
+    sectionId: 'sec-vibration',
+    summary: 'CMP tools tolerate VC-B/VC-C (25–12.5 µm/s) themselves, yet act as heavy vibration generators (5–180 Hz). Neighboring EUV scanners (<0.78 µm/s, stricter than VC-G) and CD-SEM/TEM tools (VC-E/VC-F, 3.12–1.56 µm/s) require structural decoupling via a stiff concrete waffle slab and a perimeter-gapped isolated tool pedestal.',
+    bullets: [
+      '<strong>Waffle-Slab Design:</strong> Deep intersecting concrete ribs maximize stiffness while circular openings preserve vertical cleanroom laminar airflow to the sub-fab.',
+      '<strong>Walkway Separation:</strong> A 60 mm perimeter trench prevents operator footsteps and CMP tool chatter from coupling across the raised cleanroom floor.',
+    ],
+    cites: [
+      { id: '18', title: 'SemiconductorX — Seismic Risk & 4-Layer Fab Vibration Isolation (VC-Curves)', url: 'https://semiconductorx.com/fab-seismic.html' },
+      { id: '22', title: 'Colin Gordon Associates — Fab Vibration Source Case Study (Concrete Waffle Slab)', url: 'https://colingordon.com/research/case-study-vibration-source-investigation-in-large-semiconductor-fab-facility' },
+      { id: '23', title: 'DAEIL Systems — Cleanroom & Semiconductor Metrology Vibration Criteria (VC-A to VC-G)', url: 'https://www.daeilsys.com/support/technical-notes/vibration-isolation-for-semiconductor-metrology' },
+      { id: '24', title: 'US Patent US10060501B1 — Semiconductor Tool Pedestal/Pad Vibration Isolation', url: 'https://patents.google.com/patent/US10060501B1/en' },
+      { id: '25', title: 'Tata Consulting Engineers — Why Vibration Isolation Matters in Semiconductor Fabs & OSAT', url: 'https://www.tataconsultingengineers.com/blogs/why-vibration-isolation-matters-in-semiconductor-fabs-and-osat-facilities' },
+    ],
+  },
+  {
+    id: 'info-2',
+    num: 2,
+    short: 'Active Pneumatic Isolators & Flex Bellows',
+    kicker: 'Research Point 2 / 6 · 4-Layer Source Isolation',
+    title: '6× Active Pneumatic + Piezo Mounts, Mineral-Granite Base & Flex Bellows',
+    primPath: '/World/CMP_HeroTool/VibrationIsolation',
+    usdPos: [-2.18, -1.05, 0.34],
+    camEye: [-4.4, -3.5, 0.75],
+    camTarget: [-1.85, -0.4, 0.35],
+    cutaway: { hoodOpen: true, pitOpen: true, explode: false },
+    sectionId: 'sec-vibration',
+    summary: 'Passive elastomers (5–15 Hz) amplify low-frequency platen/pump harmonics near resonance. Pairing a high-damping monolithic mineral-granite inertia base with active pneumatic air-springs (1.4 Hz) + 6-DOF piezo feedback actuators and braided flexible utility bellows cuts 5–60 Hz floor transmission by >96% (-29 dB).',
+    bullets: [
+      '<strong>Active Isolation OEMs:</strong> TMC / AMETEK (STACIS piezo), Integrated Dynamics Engineering (IDE), Newport / MKS (active pneumatic), Minus K (0.5 Hz negative-stiffness), Fabreeka, Mason / LORD.',
+      '<strong>No Pipe Short-Circuits:</strong> Corrugated stainless/PTFE bellows on slurry, UPW, and exhaust lines prevent rigid conduits from bypassing the isolation mounts.',
+    ],
+    cites: [
+      { id: '18', title: 'SemiconductorX — Passive vs Active Pneumatic & Electromagnetic Fab Isolators', url: 'https://semiconductorx.com/fab-seismic.html' },
+      { id: '24', title: 'US10060501B1 — Pedestal/Pad Isolation & Sub-Fab Decoupling Architecture', url: 'https://patents.google.com/patent/US10060501B1/en' },
+      { id: '23', title: 'DAEIL Systems — Active vs Passive Transmissibility in Metrology & Process Bays', url: 'https://www.daeilsys.com/support/technical-notes/vibration-isolation-for-semiconductor-metrology' },
+      { id: '26', title: 'Repo Source — Bâzu FA (2011): Holographic Interferometry & Mechanical Vibration Analysis', repo: true },
+    ],
+  },
+  {
+    id: 'info-3',
+    num: 3,
+    short: '3-Platen Deck & Global OEM USPs',
+    kicker: 'Research Point 3 / 6 · Global CMP Equipment OEMs',
+    title: '3-Platen Rotary Architecture, Endpoint Sensors & Global Manufacturer USPs',
+    primPath: '/World/CMP_HeroTool/PolishingDeck/Platen_1_Bulk',
+    usdPos: [-1.72, -0.66, 1.48],
+    camEye: [-1.1, -3.2, 2.55],
+    camTarget: [-1.35, 0.0, 1.18],
+    cutaway: { hoodOpen: true, pitOpen: false, explode: false },
+    sectionId: 'sec-oems',
+    summary: 'Leading-edge 300mm CMP is a concentrated global ecosystem led by Applied Materials (Reflexion LK Prime / GT Pro, 14 stations) and Ebara (F-REX300XA, >3,600 cumulative tools, DIDO pioneer), challenged regionally by Hwatsing (>1,000 tools shipped), KC Tech (Ventus 2026), ACM Research (Ultra SFP), and 3D-thinning/SiC leaders Accretech, DISCO, Okamoto & Axus.',
+    bullets: [
+      '<strong>Preston Mechanics (MRR = K_P · P · V):</strong> Sequential Bulk → Barrier → Soft Politex Buff platens on hydrostatic spindles with real-time Eddy-Current & Optical ISRM endpoint windows.',
+      '<strong>System Integration USP:</strong> Dry-In/Dry-Out sealed architecture, APC fleet matching, and Cut-Grind-Polish (DISCO/Accretech) or Tool+Slurry co-optimization (KC Tech).',
+    ],
+    cites: [
+      { id: '1', title: 'SemiconductorX — CMP Equipment: Applied, Ebara, Hwatsing, KC Tech & Accretech', url: 'https://semiconductorx.com/wfe-cmp.php' },
+      { id: '2', title: 'JEEZ Semiconductor — Global CMP Machine Manufacturers & Platform Landscape (2026)', url: 'https://jeez-semicon.com/blog/top-cmp-machine-manufacturers-applied-materials-ebara-the-global-equipment-landscape' },
+      { id: '3', title: 'Applied Materials — Reflexion LK Prime 4-Pad / 6-Head / 8-Cleaner Specifications', url: 'https://www.appliedmaterials.com/us/en/product-library/reflexion-lk-prime-cmp.html' },
+      { id: '5', title: 'EBARA Technologies — F-REX300XA / F-REX300X Dry-In/Dry-Out CMP Brochure', url: 'https://www.ebaratech.com/products/brochure/chemical-mechanical-planarization-systems' },
+      { id: '7', title: 'Dataintelo (2025–2034) — Ebara FY25 (¥212.6B), Hwatsing 1,000th Tool & KC Tech Ventus', url: 'https://dataintelo.com/report/global-12-inch-300mm-chemical-mechanical-polishing-cmp-equipment-market' },
+      { id: '8', title: 'EEfocus — Global CMP Market & ACM Research Stress-Free Polishing Localization', url: 'https://global.eefocus.com/article/global-cmp-equipment-market-localization-breakthroughs-for-semiconductor-advanced-nodes.html' },
+      { id: '9', title: 'Axus Technology — Capstone Dual-Size 150/200mm Single-Wafer SiC CMP CoO', url: 'https://axustech.com/2024/09/24/axus-technology-delivers-industrys-lowest-cost-of-ownership-for-cmp-processes-on-200mm-sic-wafers' },
+      { id: '10', title: 'SURAGUS — Eddy-Current CMP Process Monitoring & Endpoint Detection', url: 'https://suragus.com/thickness-measurement-before-etching-processes' },
+    ],
+  },
+  {
+    id: 'info-4',
+    num: 4,
+    short: '5-Zone Head, Hybrid Bonding & Consumables',
+    kicker: 'Research Point 4 / 6 · Hybrid Bonding & Supply Chain',
+    title: '5-Zone Membrane Head, Cu/SiO₂ Hybrid Bonding & Consumables Oligopoly',
+    primPath: '/World/CMP_HeroTool/PolishingDeck/CarrierHead_3',
+    usdPos: [-0.66, 0.12, 1.72],
+    camEye: [0.65, -1.85, 1.95],
+    camTarget: [-0.66, 0.12, 1.38],
+    cutaway: { hoodOpen: true, pitOpen: false, explode: true },
+    sectionId: 'sec-supply',
+    summary: 'Room-temperature 3D-IC direct Cu/SiO₂ hybrid bonding requires oxide roughness <0.5 nm Ra and 1–3 nm controlled Cu recess. Independent 5-zone pneumatic carrier pressures, diamond pad conditioning, and ultra-pure silica/ceria slurries prevent dishing, erosion, ULK delamination, and electromigration (EM) lifetime collapse.',
+    bullets: [
+      '<strong>Slurries & Pads (Repo Companies PDF):</strong> Entegris/CMC (~23% #1), DuPont (IC1000/Politex #1), Fujimi, Merck EMD/Versum, Resonac, Anji Microelectronics, Hubei Dinglong, BASF, JSR, Dongjin.',
+      '<strong>Diamond Conditioners:</strong> Near-100% global oligopoly held by 3M (Trizact), Entegris/Saesol, and Kinik.',
+    ],
+    cites: [
+      { id: '11', title: 'PatSnap Eureka — CMP Hybrid Bonding Copper Planarization & Recess Control', url: 'https://eureka.patsnap.com/materials/cmp-hybrid-bonding-copper' },
+      { id: '12', title: 'PMC / NIH (PMC12806195) — CMP of Plasma-Modified Cu/Polymer Hybrid Bonding Interfaces', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12806195' },
+      { id: '13', title: 'Bohrium Sciencepedia — Dishing, Erosion & Topography Evolution in CMP', url: 'https://www.bohrium.com/en/sciencepedia/feynman/semiconductor_manufacturing_process_modeling_graduate-dishing_erosion_and_topography_evolution_in_CMP' },
+      { id: '14', title: 'SemiconductorX — CMP Slurries and Pads: Global Suppliers & Abrasives', url: 'https://semiconductorx.com/semiconductor-cmp-slurries.html' },
+      { id: '15', title: 'JEEZ Semiconductor — CMP Slurry Suppliers Compared (Entegris, DuPont, Merck EMD)', url: 'https://jeez-semicon.com/blog/tungsten-cmp-slurry-suppliers-compared-entegris-dupont-merck-emd-and-when-to-consider-alternatives' },
+      { id: '16', title: 'China Chip Stack — Anji Microelectronics CMP Slurry & Post-CMP Cleaner Profile', url: 'https://chips.techbuzzchina.com/companies/anji-microelectronics' },
+      { id: '17', title: 'Tianxia Gongchang (2026) — CMP Pads, Slurries & Diamond Conditioners (3M/Saesol/Kinik)', url: 'https://faxiangongchang.com/en/reports/china-cmp-pad-slurry-2026' },
+      { id: '19', title: 'Repo Source — Companies behind semiconductor supply chain.pdf (WireScreen / CSET)', repo: true },
+    ],
+  },
+  {
+    id: 'info-5',
+    num: 5,
+    short: 'Post-CMP DIDO Cleaner & Zeta/EDS',
+    kicker: 'Research Point 5 / 6 · Surface Contamination & FA',
+    title: 'Post-CMP Megasonic, Dual PVA Brushes, Zeta Potential & SEM/EDS Verification',
+    primPath: '/World/CMP_HeroTool/PostCMPCleaner',
+    usdPos: [0.88, 0.12, 1.78],
+    camEye: [1.35, -2.85, 2.28],
+    camTarget: [0.88, 0.05, 1.32],
+    cutaway: { hoodOpen: true, pitOpen: false, explode: false },
+    sectionId: 'sec-sources',
+    summary: 'Slurry can never dry on a polished wafer. Integrated DIDO cleaners combine megasonic cavitation, double-sided PVA sponge roller brushes, and IPA Marangoni drying — chemically tuned via Zeta-potential repulsion and Cu Pourbaix passivity windows (BTA inhibitor) so nanoscale SiO₂/CeO₂ particles cannot trigger Metal-2 shorts.',
+    bullets: [
+      '<strong>7-Source Metrology Loop:</strong> Low-kV Bruker QUANTAX SDD-EDS fingerprints nanoscale silica/ceria/organic residues; Hitachi SEM/FIB & Oxford AZtec TEM QuantMap verify barrier integrity and zero micro-scratches.',
+      '<strong>Wet Cleaning OEMs (Repo PDF):</strong> Screen (SU-3200), Tokyo Electron, SEMES, Ebara, Applied Materials.',
+    ],
+    cites: [
+      { id: '20', title: 'Repo Source — Handbook of Silicon Wafer Cleaning Technology (3rd Ed.), Ch. 5: Post-CMP Cleaning', repo: true },
+      { id: '21', title: 'Repo Source — Developments in Surface Contamination & Cleaning, Vol. 8: Post-CMP Cleaning', repo: true },
+      { id: '26', title: 'Repo Sources — Bruker QUANTAX EDS, Oxford AZtec TEM, Hitachi SEM & Failure Analysis of ICs', repo: true },
+      { id: '4', title: 'Applied Materials — Copper/Low-k Low-Downforce CMP & Defectivity Control', url: 'https://ir.appliedmaterials.com/node/8881/pdf' },
+    ],
+  },
+  {
+    id: 'info-6',
+    num: 6,
+    short: 'Full Cited Research Atlas (25 Sources)',
+    kicker: 'Research Point 6 / 6 · Complete Citation Index',
+    title: 'Complete Cited Research Index: 10+ OEMs, Supply Chain & 7 Technical Handbooks',
+    primPath: '/World/CMP_HeroTool/EFEM_FrontEnd/OperatorHMI_Screen',
+    usdPos: [2.36, 1.24, 2.66],
+    camEye: [4.8, -2.2, 2.35],
+    camTarget: [2.1, 0.4, 1.55],
+    cutaway: { hoodOpen: false, pitOpen: false, explode: false },
+    sectionId: 'sec-references',
+    summary: 'Open the full in-app scientific dossier consolidating all 25 verified Tavily citations (2025–2026 OEM specs, peer-reviewed hybrid bonding studies, fab waffle-slab vibration case studies, VC-curve standards) cross-referenced with your entire Semiconductors repository.',
+    bullets: [
+      '<strong>All 10+ Global CMP OEMs:</strong> AMAT, Ebara, Hwatsing, KC Tech, ACM Research, ACCRETECH, DISCO, Okamoto, Axus, Lapmaster Wolters / Revasum / Entrepix.',
+      '<strong>Click "Read Full Cited Dossier →" below</strong> to browse the complete formatted paper & clickable bibliography without leaving the 3D scene.',
+    ],
+    cites: [
+      { id: '1', title: 'SemiconductorX — Global CMP Equipment & WFE Landscape', url: 'https://semiconductorx.com/wfe-cmp.php' },
+      { id: '6', title: 'EBARA Precision Machinery Europe — CMP Systems Portfolio', url: 'https://www.ebara-pm.eu/systems/cmp-tools' },
+      { id: '18', title: 'SemiconductorX — Semiconductor Fab Seismic & 4-Layer Vibration Isolation', url: 'https://semiconductorx.com/fab-seismic.html' },
+      { id: '19', title: 'Repo Source — Companies behind semiconductor supply chain.pdf + All 7 Technical Books', repo: true },
+    ],
+  },
+];
+
+let showInfoPoints = true;
+let activeInfoIdx = -1;
+const infoGroup3D = new THREE.Group();
+infoGroup3D.name = 'ResearchInfoHotspots3D';
+scene.add(infoGroup3D);
+const infoNodes = [];
+
+function buildResearchHotspots() {
+  const layer = document.getElementById('info-points-layer');
+  layer.innerHTML = '';
+  for (let i = 0; i < RESEARCH_HOTSPOTS.length; i++) {
+    const h = RESEARCH_HOTSPOTS[i];
+    const tPos = usdToThree(h.usdPos);
+
+    const g = new THREE.Group();
+    g.position.copy(tPos);
+    const ringGeo = new THREE.RingGeometry(0.06, 0.095, 24);
+    ringGeo.rotateX(-Math.PI / 2);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    const stemGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -0.22, 0), new THREE.Vector3(0, 0, 0)]);
+    const stem = new THREE.Line(stemGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 }));
+    g.add(ring, stem);
+    infoGroup3D.add(g);
+
+    const btn = document.createElement('button');
+    btn.className = 'info-hotspot';
+    btn.id = `hotspot-${h.id}`;
+    btn.type = 'button';
+    btn.setAttribute('aria-label', `Inspect cited research point ${h.num}: ${h.short}`);
+    btn.innerHTML = `<span class="info-orb">i${h.num}</span><span>${esc(h.short)}</span><span class="info-cite-cnt">${h.cites.length}</span>`;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openInfoPoint(i);
+    });
+    layer.appendChild(btn);
+    infoNodes.push({ data: h, group: g, ring, el: btn });
+  }
+}
+
+function openInfoPoint(idx) {
+  const i = ((idx % RESEARCH_HOTSPOTS.length) + RESEARCH_HOTSPOTS.length) % RESEARCH_HOTSPOTS.length;
+  activeInfoIdx = i;
+  const h = RESEARCH_HOTSPOTS[i];
+
+  infoNodes.forEach((n, ni) => n.el.classList.toggle('active', ni === i));
+
+  if (mode === 'walk') exitWalkMode();
+  hoodOpen = h.cutaway.hoodOpen;
+  pitOpen = h.cutaway.pitOpen;
+  headExploded = h.cutaway.explode;
+  applyCutaways();
+  glideAnim = {
+    start: performance.now(), duration: 600,
+    fromEye: camera.position.clone(), toEye: usdToThree(h.camEye),
+    fromTarget: orbit.target.clone(), toTarget: usdToThree(h.camTarget),
+  };
+
+  document.getElementById('info-pop-kicker').textContent = h.kicker;
+  document.getElementById('info-pop-title').textContent = h.title;
+  document.getElementById('info-pop-path').textContent = h.primPath;
+  document.getElementById('info-pop-text').textContent = h.summary;
+  document.getElementById('info-pop-bullets').innerHTML = h.bullets.map((b) => `<li>${b}</li>`).join('');
+
+  const citesEl = document.getElementById('info-pop-cites');
+  citesEl.innerHTML = '';
+  for (const c of h.cites) {
+    if (c.url) {
+      const a = document.createElement('a');
+      a.className = 'cite-item';
+      a.href = c.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.innerHTML = `<span class="cite-num">[${c.id}]</span><span>${esc(c.title)} ↗</span>`;
+      citesEl.appendChild(a);
+    } else {
+      const div = document.createElement('div');
+      div.className = 'cite-item';
+      div.innerHTML = `<span class="cite-num repo">[${c.id}]</span><span>${esc(c.title)}</span>`;
+      citesEl.appendChild(div);
+    }
+  }
+
+  document.getElementById('info-popover').classList.add('open');
+}
+
+function closeInfoPopover() {
+  activeInfoIdx = -1;
+  infoNodes.forEach((n) => n.el.classList.remove('active'));
+  document.getElementById('info-popover').classList.remove('open');
+}
+
+let researchLoaded = false;
+async function openResearchReader(sectionId) {
+  const modal = document.getElementById('research-modal');
+  modal.classList.add('open');
+  const body = document.getElementById('research-body');
+
+  if (!researchLoaded) {
+    try {
+      const res = await fetch('./CMP_Research_and_Architecture.md', { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      let md = await res.text();
+      const headingIds = [];
+      md = md.replace(/^(#{1,3})\s+(.+?)\s+\{#([a-z0-9-]+)\}\s*$/gm, (_, hashes, title, id) => {
+        headingIds.push({ title: title.trim(), id });
+        return `${hashes} ${title}`;
+      });
+      body.innerHTML = window.marked ? window.marked.parse(md) : `<pre style="white-space:pre-wrap">${esc(md)}</pre>`;
+      body.querySelectorAll('h1, h2, h3').forEach((hEl) => {
+        const match = headingIds.find((x) => hEl.textContent.trim().includes(x.title.replace(/`|\*/g, '').slice(0, 18)));
+        if (match) hEl.id = match.id;
+      });
+      body.querySelectorAll('a[href^="http"]').forEach((a) => {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      });
+      researchLoaded = true;
+    } catch (err) {
+      body.innerHTML = `<p style="color:#fca5a5;">Could not fetch CMP_Research_and_Architecture.md (${esc(err.message)}). Open <a href="./CMP_Research_and_Architecture.md" target="_blank">raw markdown</a> directly.</p>`;
+    }
+  }
+
+  if (sectionId) {
+    setTimeout(() => {
+      const target = document.getElementById(sectionId);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }
+}
+
+function setInfoPointsVisible(vis) {
+  showInfoPoints = vis;
+  infoGroup3D.visible = vis;
+  document.getElementById('info-points-layer').style.display = vis ? 'block' : 'none';
+  document.getElementById('btn-info-toggle').classList.toggle('active', vis);
+  if (!vis) closeInfoPopover();
+}
 
 // Ghost placement preview
 const ghostMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.45, emissive: 0xf59e0b, emissiveIntensity: 0.35, depthWrite: false });
@@ -1343,6 +1827,28 @@ document.getElementById('btn-orbit').addEventListener('click', () => setMode('or
 document.getElementById('btn-walk').addEventListener('click', () => setMode(mode === 'walk' ? 'orbit' : 'walk'));
 document.getElementById('btn-build').addEventListener('click', () => setMode(mode === 'build' ? 'orbit' : 'build'));
 document.getElementById('btn-drawer').addEventListener('click', () => document.getElementById('drawer').classList.toggle('collapsed'));
+document.getElementById('btn-info-toggle').addEventListener('click', () => setInfoPointsVisible(!showInfoPoints));
+document.getElementById('btn-open-research').addEventListener('click', () => openResearchReader());
+document.getElementById('btn-oem-open-research').addEventListener('click', () => openResearchReader('sec-oems'));
+document.getElementById('btn-info-pop-close').addEventListener('click', closeInfoPopover);
+document.getElementById('btn-info-prev').addEventListener('click', () => openInfoPoint(activeInfoIdx - 1));
+document.getElementById('btn-info-next').addEventListener('click', () => openInfoPoint(activeInfoIdx + 1));
+document.getElementById('btn-info-read-full').addEventListener('click', () => {
+  const sec = activeInfoIdx >= 0 ? RESEARCH_HOTSPOTS[activeInfoIdx].sectionId : 'sec-references';
+  openResearchReader(sec);
+});
+document.getElementById('btn-research-close').addEventListener('click', () => {
+  document.getElementById('research-modal').classList.remove('open');
+});
+document.getElementById('research-modal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+});
+document.querySelectorAll('#research-toc .toc-pill').forEach((pill) => {
+  pill.addEventListener('click', () => {
+    const el = document.getElementById(pill.dataset.sec);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
 document.getElementById('btn-hood').addEventListener('click', () => { hoodOpen = !hoodOpen; applyCutaways(); });
 document.getElementById('btn-pit').addEventListener('click', () => { pitOpen = !pitOpen; applyCutaways(); });
 document.getElementById('btn-explode').addEventListener('click', () => { headExploded = !headExploded; applyCutaways(); });
@@ -1424,9 +1930,21 @@ window.addEventListener('keydown', (e) => {
   const tag = (e.target && e.target.tagName) || '';
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   keys.add(e.code);
+  if (e.key === 'Escape') {
+    if (document.getElementById('research-modal').classList.contains('open')) {
+      document.getElementById('research-modal').classList.remove('open');
+      return;
+    }
+    if (document.getElementById('info-popover').classList.contains('open')) {
+      closeInfoPopover();
+      return;
+    }
+  }
   if (e.code === 'Digit1' && mode !== 'walk') setMode('orbit');
   else if (e.code === 'KeyF' && mode !== 'walk') setMode('walk');
   else if (e.code === 'KeyB' && mode !== 'walk') setMode(mode === 'build' ? 'orbit' : 'build');
+  else if (e.code === 'KeyI' && mode !== 'walk') setInfoPointsVisible(!showInfoPoints);
+  else if (e.code === 'KeyR' && mode !== 'walk') openResearchReader();
   else if (e.code === 'KeyH') { hoodOpen = !hoodOpen; applyCutaways(); }
   else if (e.code === 'KeyV') { pitOpen = !pitOpen; applyCutaways(); }
   else if (e.code === 'KeyX') { headExploded = !headExploded; applyCutaways(); }
@@ -1531,8 +2049,23 @@ function animate() {
     ring.material.opacity = Math.sin(ph * Math.PI) * wavePeakOpacity;
   }
 
-  // Project 3D pin labels
+  // Project 3D Floating Cited Research Info Points
   const w = window.innerWidth, h = window.innerHeight;
+  if (showInfoPoints) {
+    for (const node of infoNodes) {
+      node.ring.rotation.z = t * 0.9;
+      tmpProj.copy(node.group.position);
+      tmpProj.project(camera);
+      const ok = tmpProj.z >= -1 && tmpProj.z <= 1 && mode !== 'walk';
+      if (!ok) { node.el.style.display = 'none'; continue; }
+      const sx = (tmpProj.x * 0.5 + 0.5) * w, sy = (-tmpProj.y * 0.5 + 0.5) * h;
+      if (sx < 16 || sx > w - 16 || sy < 58 || sy > h - 58) { node.el.style.display = 'none'; continue; }
+      node.el.style.display = 'inline-flex';
+      node.el.style.left = `${sx}px`; node.el.style.top = `${sy}px`;
+    }
+  }
+
+  // Project 3D pin labels
   for (const [, info] of pinLabelEls.entries()) {
     for (const ch of info.group.children) {
       if (ch.userData.isBeacon) { ch.rotation.y = t * 1.6; ch.position.y = ch.userData.baseY + Math.sin(t * 2.8) * 0.03; }
@@ -1554,10 +2087,13 @@ function animate() {
   renderer.render(scene, camera);
 }
 
+buildResearchHotspots();
 renderOemList();
 updateRecipePanel();
 applyPhysicsMetrics();
 loadSuggestions();
+if (window.location.hash === '#research') openResearchReader('sec-references');
+else if (/^#info-[1-6]$/.test(window.location.hash)) openInfoPoint(Number(window.location.hash.slice(-1)) - 1);
 animate();
 </script>
 </body>
