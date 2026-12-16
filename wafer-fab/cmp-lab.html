@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>300mm CMP Polisher — Interactive 3D Lab &amp; Vibration Isolation Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23050f20' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2334d399'/%3E%3C/svg%3E">
 <script src="../vendor/marked/marked.min.js"></script>
 <script type="importmap">
 {
@@ -92,7 +93,47 @@
     display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
     padding: 6px 8px; background: var(--panel); border: 1px solid var(--border);
     border-radius: 10px; backdrop-filter: blur(10px); box-shadow: var(--shadow);
+    max-width: calc(100vw - 420px);
   }
+  .oem-quick-select {
+    padding: 6px 9px; min-height: 34px; border-radius: 8px;
+    border: 1px solid rgba(56, 189, 248, 0.52); background: rgba(6, 22, 46, 0.92);
+    color: #e0f2fe; font-size: 12px; font-weight: 700; cursor: pointer;
+    max-width: 240px;
+  }
+  .oem-quick-select:hover { border-color: var(--accent); }
+
+  /* LIVE WAFER-INTERACTION BANNER (BOTTOM-LEFT ABOVE VIEWPOINTS) */
+  .wafer-banner {
+    position: fixed; left: 10px; bottom: 64px; z-index: 23;
+    width: 396px; max-width: calc(100vw - 424px);
+    padding: 9px 12px; border-radius: 11px;
+    background: rgba(7, 20, 40, 0.92); border: 1px solid var(--border);
+    backdrop-filter: blur(12px); box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 5px;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .wafer-banner.hidden { opacity: 0; pointer-events: none; transform: translateY(8px); }
+  .wafer-banner-head { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .wafer-oem-pill {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800;
+    color: #f8fafc; letter-spacing: 0.02em;
+  }
+  .wafer-oem-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .wafer-mode-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 700;
+    color: #7dd3fc; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+  }
+  .wafer-banner-desc { font-size: 11.6px; color: #cbd5e1; line-height: 1.42; }
+  .wafer-banner-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 1px; }
+  .wafer-banner-link {
+    background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.48);
+    color: #bae6fd; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 7px; cursor: pointer;
+  }
+  .wafer-banner-link:hover { background: var(--accent); color: #041324; }
+  .oem-item.selected { border-color: var(--amber); background: rgba(245, 158, 11, 0.10); }
+  .oem-item-action { font-size: 10.5px; font-weight: 700; color: var(--emerald); margin-top: 4px; }
 
   /* BUILD PALETTE BAR */
   .build-bar {
@@ -456,7 +497,8 @@
   @media (max-width: 900px) {
     .brand-title span, .kbd, .telemetry-pill { display: none; }
     .drawer { top: 118px; width: calc(100vw - 20px); }
-    .cutaway-bar { top: 108px; }
+    .cutaway-bar { top: 108px; max-width: calc(100vw - 20px); }
+    .wafer-banner { display: none; }
   }
 </style>
 </head>
@@ -468,8 +510,8 @@
 
 <div class="loader-overlay" id="loader">
   <div class="spinner"></div>
-  <strong style="font-size:15px;color:#e0f2fe;">Loading Hero 300mm CMP Polisher &amp; Sub-Fab Isolation Pit…</strong>
-  <span style="font-size:12px;color:#93aac7;">OpenUSD Stage 2 · 3-Platen Rotary Deck · Active Pneumatic Isolation · DIDO Post-CMP Cleaner</span>
+  <strong style="font-size:15px;color:#e0f2fe;">Loading 7 Switchable OpenUSD CMP OEM Assemblies &amp; Sub-Fab Pit…</strong>
+  <span style="font-size:12px;color:#93aac7;">AMAT Reflexion · Ebara F-REX · Hwatsing · KC Tech · ACM Ultra SFP · ACCRETECH/DISCO · Axus SiC</span>
 </div>
 
 <!-- TOP HUD -->
@@ -494,12 +536,34 @@
 </header>
 
 <!-- MECHANICAL CUTAWAY & KINEMATICS CONTROLS -->
-<div class="cutaway-bar" role="toolbar" aria-label="Mechanical cutaway and process controls">
+<div class="cutaway-bar" role="toolbar" aria-label="Mechanical cutaway and OEM 3D model controls">
+  <select id="quick-oem" class="oem-quick-select" aria-label="Switch live 3D CMP OEM make and model">
+    <option value="amat">3D Model: AMAT Reflexion (4-Pad / 6-Head)</option>
+    <option value="ebara">3D Model: Ebara F-REX300XA (Dual-Module Swing)</option>
+    <option value="hwatsing">3D Model: Hwatsing U-300 (3-Platen / 4 FOUP)</option>
+    <option value="kctech">3D Model: KC Tech Ventus (3 Enclosed Chambers)</option>
+    <option value="acm">3D Model: ACM Ultra SFP (Non-Contact Bowls)</option>
+    <option value="accretech">3D Model: ACCRETECH / DISCO (Grind + CMP)</option>
+    <option value="axus">3D Model: Axus Capstone CS200 (Dual SiC)</option>
+  </select>
   <button class="hud-btn active" id="btn-hood" title="Hide or show cleanroom ULPA hood and glass">Open Hood <span class="kbd">H</span></button>
   <button class="hud-btn active" id="btn-pit" title="Slide open raised walkway to inspect concrete waffle slab, active isolators, and flex bellows">Sub-Fab Pit <span class="kbd">V</span></button>
-  <button class="hud-btn" id="btn-explode" title="Explode Carrier Head 3 to reveal 5-zone pneumatic membrane, retaining ring, and 300mm wafer">Explode Head <span class="kbd">X</span></button>
+  <button class="hud-btn" id="btn-explode" title="Explode active wafer-contact head to reveal internal membrane, wafer, or polishing pad">Explode Head <span class="kbd">X</span></button>
   <button class="hud-btn active" id="btn-play" title="Pause or run live CMP kinematics">Running <span class="kbd">Space</span></button>
 </div>
+
+<!-- LIVE WAFER-INTERACTION BANNER -->
+<section class="wafer-banner" id="wafer-banner" aria-label="Active OEM wafer interaction architecture">
+  <div class="wafer-banner-head">
+    <span class="wafer-oem-pill"><span class="wafer-oem-dot" id="wb-dot" style="background:#38bdf8;"></span><span id="wb-oem">Applied Materials · Reflexion LK Prime</span></span>
+    <span class="wafer-mode-tag" id="wb-mode">4-Pad × 6-Head Rotary</span>
+  </div>
+  <div class="wafer-banner-desc" id="wb-desc"></div>
+  <div class="wafer-banner-foot">
+    <span style="font-size:10.5px;color:var(--muted);" id="wb-kinematics">Collision-checked kinematics · Active 3D CAD</span>
+    <button type="button" class="wafer-banner-link" id="btn-wb-wafer">Inspect Wafer Contact →</button>
+  </div>
+</section>
 
 <!-- BUILD MODE PALETTE -->
 <div class="build-bar" id="build-bar">
@@ -593,7 +657,7 @@
       </div>
       <div class="field">
         <label><span>Carrier Downforce (Preston P)</span><span id="lbl-psi">1.6 psi</span></label>
-        <input id="sl-psi" type="range" min="0.5" max="4.5" step="0.1" value="1.6">
+        <input id="sl-psi" type="range" min="0.1" max="7.0" step="0.1" value="1.6">
       </div>
       <div class="kpi-grid">
         <div class="kpi"><label>Preston MRR</label><strong id="kpi-mrr">425 nm/min</strong></div>
@@ -616,7 +680,7 @@
   <!-- TAB 2: GLOBAL OEMs & SUPPLY CHAIN -->
   <div class="drawer-body" id="tab-oems" style="display:none;">
     <div style="font-size:11.5px;color:var(--muted);line-height:1.45;">
-      Verified via Tavily (2025–2026) &amp; cross-referenced with <code>Companies behind semiconductor supply chain.pdf</code>. Click any OEM to load its architecture profile live.
+      Verified via Tavily (2025–2026) &amp; cross-referenced with <code>Companies behind semiconductor supply chain.pdf</code>. <strong>Click any OEM below to completely swap the 3D machine architecture &amp; wafer-contact kinematics live!</strong>
     </div>
     <div id="oem-list" style="display:flex;flex-direction:column;gap:8px;"></div>
     <div class="card">
@@ -645,10 +709,11 @@
 <div class="bottom-dock">
   <nav class="zone-strip" aria-label="CMP camera viewpoints">
     <button class="zone-btn active" data-view="hero">Hero Isometric</button>
-    <button class="zone-btn" data-view="pit">Sub-Fab Vibration Pit</button>
-    <button class="zone-btn" data-view="deck">3-Platen Deck</button>
-    <button class="zone-btn" data-view="head">Carrier Head</button>
-    <button class="zone-btn" data-view="cleaner">Post-CMP Cleaner</button>
+    <button class="zone-btn" data-view="wafer" style="border-color:rgba(52,211,153,0.45);color:#6ee7b7;">Wafer Contact</button>
+    <button class="zone-btn" data-view="pit">Sub-Fab Pit</button>
+    <button class="zone-btn" data-view="deck">Process Deck</button>
+    <button class="zone-btn" data-view="head">Exploded Head</button>
+    <button class="zone-btn" data-view="cleaner">Cleaner</button>
     <button class="zone-btn" data-view="efem">EFEM &amp; FOUPs</button>
   </nav>
   <div class="telemetry-pill">
@@ -767,44 +832,100 @@ const threeToUsd = (v) => [Number(v.x.toFixed(2)), Number((-v.z).toFixed(2)), Nu
 const OEM_PROFILES = {
   amat: {
     name: 'Applied Materials (AMAT)', tier: 'Tier 1', hq: 'USA · Repo PDF',
-    platform: 'Reflexion GT Pro / Reflexion LK Prime',
-    kp: 1.05, defaultRpm: 78, defaultPsi: 1.5, accent: 0x38bdf8,
+    platform: 'Reflexion LK Prime / GT Pro',
+    glb: './oems/cmp_amat.glb',
+    kp: 1.05, defaultRpm: 78, defaultPsi: 1.5, vibMult: 1.0,
+    accent: 0x38bdf8, accentHex: '#38bdf8',
+    waferMode: '4-Pad × 6-Head Spider Carousel',
+    waferDetail: 'Four 2×2 rotary platens simultaneously polish 4 wafers face-down under 5-zone pneumatic membrane heads while Heads #5–#6 index at load/unload cups on the 6-spoke overhead spider.',
+    kinematicsLabel: '4 rotary pads · 6 spider heads · 4 outer corner diamond dressers · Dual-stack cleaner',
+    explodeHead: 'CarrierHead_4',
+    waferCam: { eye: [0.68, -2.25, 2.08], target: [-0.92, -0.35, 1.32] },
+    headCam:  { eye: [0.45, -1.78, 1.92], target: [-0.70, -0.50, 1.35] },
     usp: 'Global installed-base leader (~55–60%). Reflexion LK Prime scales to 4 pads, 6 heads, 8 cleaners, and 2 dryers (14 stations, up to 2× throughput) with Titan/Contour multi-zone heads, multi-mode optical + eddy-current + motor-current endpoint, and tight fab APC fleet matching.',
   },
   ebara: {
     name: 'Ebara Corporation', tier: 'Tier 1', hq: 'Japan',
     platform: 'F-REX300XA / F-REX300X (>3,600 tools)',
-    kp: 1.00, defaultRpm: 72, defaultPsi: 1.6, accent: 0x34d399,
+    glb: './oems/cmp_ebara.glb',
+    kp: 1.00, defaultRpm: 72, defaultPsi: 1.6, vibMult: 0.94,
+    accent: 0x34d399, accentHex: '#34d399',
+    waferMode: 'Dual-Module Twin Swing-Arm DIDO',
+    waferDetail: 'Center partition separates Module A & B; twin linear overhead swing-arm rails sweep 4 independent top-ring carriers linearly across 4 pads while outer edge diamond dressers condition opposite sides.',
+    kinematicsLabel: 'Dual-module divider · Twin linear swing rails · 4 independent tables · Dual-stack cleaner',
+    explodeHead: 'CarrierHead_2',
+    waferCam: { eye: [0.68, -2.30, 2.08], target: [-1.02, -0.25, 1.32] },
+    headCam:  { eye: [0.42, -1.80, 1.90], target: [-0.70, -0.54, 1.35] },
     usp: 'Pioneer of sealed Dry-In/Dry-Out (DIDO) polisher + cleaner integration. Dual-module independent tables, compact cleanroom footprint, low slurry CoO; dominant across SK hynix, Samsung Memory, Kioxia, and Sony.',
   },
   hwatsing: {
     name: 'Hwatsing Technology (华海清科)', tier: 'Tier 2', hq: 'China (>1,000 tools)',
     platform: 'Universal-300 Dual/X · Master-P510APEX',
-    kp: 0.96, defaultRpm: 70, defaultPsi: 1.8, accent: 0xf59e0b,
+    glb: './oems/cmp_hwatsing.glb',
+    kp: 0.96, defaultRpm: 70, defaultPsi: 1.8, vibMult: 0.98,
+    accent: 0xf59e0b, accentHex: '#f59e0b',
+    waferMode: '3-Platen Triangular Gantry + 4 FOUPs',
+    waferDetail: 'Three 800mm sequential platens (Bulk → Barrier → Buff) driven from a rigid overhead triangular gantry; every diamond conditioner and slurry arm sits in an opposite open quadrant with verified zero clipping.',
+    kinematicsLabel: '3 triangular platens · Opposite-quadrant dressers · 4-FOUP high-capacity EFEM',
+    explodeHead: 'CarrierHead_3',
+    waferCam: { eye: [0.76, -2.02, 2.02], target: [-0.62, 0.02, 1.30] },
+    headCam:  { eye: [0.55, -1.70, 1.92], target: [-0.72, 0.16, 1.36] },
     usp: '>90% of China domestic CMP shipments by mid-2026. Turnkey 300mm dry-in/dry-out multi-zone integration spanning mature/advanced logic, 3D NAND, HBM/TSV, plus panel-level packaging (P510APEX).',
   },
   kctech: {
     name: 'KC Tech (케이씨텍)', tier: 'Tier 2', hq: 'South Korea',
-    platform: 'Ventus 300mm CMP (2026) + Cleaners',
-    kp: 0.98, defaultRpm: 74, defaultPsi: 1.7, accent: 0xa78bfa,
+    platform: 'Ventus 300mm Chamber-Type CMP (2026)',
+    glb: './oems/cmp_kctech.glb',
+    kp: 0.98, defaultRpm: 74, defaultPsi: 1.7, vibMult: 0.96,
+    accent: 0xa78bfa, accentHex: '#a78bfa',
+    waferMode: '3 Enclosed Process Chambers + Slurry Co-Opt',
+    waferDetail: 'Each platen sits inside its own cylindrical containment shroud with local exhaust to prevent ceria/silica cross-contamination, fed directly from onboard proprietary slurry co-optimization blending towers.',
+    kinematicsLabel: '3 shrouded process chambers · Internal compact dressers · Onboard 3-tank slurry rack',
+    explodeHead: 'CarrierHead_3',
+    waferCam: { eye: [0.85, -2.38, 2.06], target: [-0.88, -0.32, 1.36] },
+    headCam:  { eye: [0.55, -1.65, 1.95], target: [-0.40, 0.04, 1.36] },
     usp: 'Vertically integrated CMP tool + proprietary ceria/silica slurry co-optimization embedded inside Samsung and SK hynix memory fabs, lowering defectivity & consumable cost.',
   },
   acm: {
     name: 'ACM Research', tier: 'Tier 2', hq: 'USA / China',
     platform: 'Ultra SFP (Stress-Free Polishing)',
-    kp: 0.85, defaultRpm: 44, defaultPsi: 0.5, accent: 0x2dd4bf,
+    glb: './oems/cmp_acm.glb',
+    kp: 0.85, defaultRpm: 44, defaultPsi: 0.1, vibMult: 0.34,
+    accent: 0x2dd4bf, accentHex: '#2dd4bf',
+    waferMode: 'Non-Contact ~0.1 psi Electrochemical Bowls',
+    waferDetail: 'ZERO abrasive pads and ZERO diamond conditioners! Four 300mm Cu wafers hover face-down over glowing cyan electrolyte baths & submerged Pt cathodes, anodically dissolving overburden stress-free.',
+    kinematicsLabel: '4 open electrolyte bowls · Hovering anode chucks (~0.1 psi) · -66% mechanical chatter',
+    explodeHead: 'HoverChuck_4',
+    waferCam: { eye: [0.58, -2.10, 1.96], target: [-0.78, -0.52, 1.34] },
+    headCam:  { eye: [0.32, -1.68, 1.84], target: [-0.54, -0.66, 1.36] },
     usp: 'Near-zero-downforce electrochemical Stress-Free Polishing eliminates mechanical shear chatter and dielectric delamination on ultra-porous low-k (ULK) films and fragile TSV stacks.',
   },
   accretech: {
     name: 'ACCRETECH / DISCO', tier: 'Tier 3', hq: 'Japan · Repo PDF',
-    platform: 'CHA-300 / A-FP-300A · DGP TAIKO/DBG',
-    kp: 0.92, defaultRpm: 62, defaultPsi: 1.2, accent: 0xfb923c,
+    platform: 'DGP / CHA-300 (Cut-Grind-Polish + TAIKO)',
+    glb: './oems/cmp_accretech.glb',
+    kp: 0.92, defaultRpm: 62, defaultPsi: 1.2, vibMult: 1.22,
+    accent: 0xfb923c, accentHex: '#fb923c',
+    waferMode: '3-Chuck Rotary Table · Cup-Wheel Grind + CMP',
+    waferDetail: 'Wafers clamp face-down (silicon backside UP) on 3 porous ceramic vacuum chucks around a 1.76m index table: Station 1 Coarse + Station 2 Fine high-RPM diamond cup wheels → Station 3 TAIKO stress-relief CMP.',
+    kinematicsLabel: '120° lift-index turntable · Dual high-RPM diamond cup wheels · Station 3 TAIKO CMP',
+    explodeHead: 'StressReliefPolisher',
+    waferCam: { eye: [0.62, -2.20, 2.12], target: [-1.12, -0.08, 1.36] },
+    headCam:  { eye: [0.35, -1.55, 1.88], target: [-0.68, 0.00, 1.36] },
     usp: 'Cross-platform "Cut-Grind-Polish" integration linking ultra-thin backside grinding, dicing (DBG), and stress-relief CMP to erase subsurface micro-cracks & wafer warpage in stacked HBM/3D-IC.',
   },
   axus: {
     name: 'Axus Technology / Okamoto', tier: 'Tier 3', hq: 'USA / Japan · Repo PDF',
-    platform: 'Capstone CS200 / Cappa · SPP800S',
-    kp: 0.78, defaultRpm: 96, defaultPsi: 3.2, accent: 0xe879f9,
+    platform: 'Capstone CS200 (Dual 150mm + 200mm SiC)',
+    glb: './oems/cmp_axus.glb',
+    kp: 0.78, defaultRpm: 96, defaultPsi: 6.2, vibMult: 1.38,
+    accent: 0xe879f9, accentHex: '#e879f9',
+    waferMode: 'Dual 960mm Heavy Platens · 200mm + 150mm SiC',
+    waferDetail: 'Monolithic box-bridge gantry applies 6+ psi onto emerald Silicon Carbide wafers (200mm South + 150mm North simultaneously) over an extra-thick granite slab and 8 heavy active isolators.',
+    kinematicsLabel: '8-mount heavy isolation · Dual 960mm platens · Simultaneous 200mm + 150mm SiC cassettes',
+    explodeHead: 'CarrierHead_1',
+    waferCam: { eye: [0.72, -2.35, 2.16], target: [-1.16, -0.14, 1.38] },
+    headCam:  { eye: [0.15, -1.92, 1.98], target: [-1.04, -0.44, 1.40] },
     usp: 'High-pressure/high-velocity single-wafer CMP for extreme-hardness SiC power wafers, sapphire, SOI, and microLED; Capstone processes dual wafer sizes simultaneously with integrated cleaner.',
   },
 };
@@ -879,9 +1000,79 @@ const SUBSYSTEM_INFO = {
     desc: 'Megasonic immersion tank → Dual counter-rotating PVA sponge roller brush boxes (Zeta-potential alkaline/BTA chemistry) → IPA Marangoni Spin-Rinse-Dry (SRD) preventing watermarks & galvanic corrosion.',
   },
   EFEM_FrontEnd: {
-    title: 'EFEM Front-End, 3× 300mm FOUP Load Ports & Inline Metrology',
-    path: '/World/CMP_HeroTool/EFEM_FrontEnd',
-    desc: 'ISO Class 1 dry mini-environment with OHT-ready FOUP load ports, dual-blade wafer transfer robot, inline optical film-thickness scanner, and HMI recipe console.',
+    title: 'EFEM Front-End, FOUP / Cassette Load Ports & Inline Metrology',
+    path: '/Asset/EFEM_FrontEnd',
+    desc: 'ISO Class 1 dry mini-environment with OHT-ready load ports (3 FOUPs, 4 FOUPs on Hwatsing, or dual 200mm/150mm SiC open cassettes on Axus), collision-checked wafer transfer robot, inline optical scanner, and HMI.',
+  },
+  RotaryCarousel_6Head: {
+    title: 'Applied Materials 6-Head Rotating Spider Carousel',
+    path: '/Asset/PolishingDeck/RotaryCarousel_6Head',
+    desc: 'Iconic 6-spoke overhead spider simultaneously polishing 4 wafers across the 2×2 platen grid while Heads #5–#6 index at load/unload cups for up to 2× wafer throughput.',
+  },
+  DualModuleDivider: {
+    title: 'Ebara Dual-Module Center Partition & Linear Swing Rails',
+    path: '/Asset/PolishingDeck/DualModuleDivider',
+    desc: 'Physically separates Module A and Module B polishing bays so twin independent linear swing-arm top-ring rails can run parallel DIDO recipes without slurry mist crossover.',
+  },
+  SwingRail: {
+    title: 'Ebara Twin Linear Swing-Arm Top-Ring Rail',
+    path: '/Asset/PolishingDeck/SwingRail_ModA',
+    desc: 'Compact overhead linear gantry translating independent top-ring carriers cleanly across dual tables without the footprint of a central spider carousel.',
+  },
+  ProcessChamber: {
+    title: 'KC Tech Ventus Enclosed Cylindrical Process Chamber',
+    path: '/Asset/PolishingDeck/ProcessChamber_1',
+    desc: 'Dedicated transparent process shroud + local exhaust around each platen prevents ceria/silica slurry mist cross-contamination between oxide, metal, and buff steps.',
+  },
+  IntegratedSlurryCoOptRack: {
+    title: 'KC Tech Integrated Proprietary Slurry Co-Opt Blending Towers',
+    path: '/Asset/PolishingDeck/IntegratedSlurryCoOptRack',
+    desc: 'Onboard metering pumps and blending columns vertically integrate KC Tech proprietary ceria/silica slurries directly into the Ventus wet deck for lower defectivity and CoO.',
+  },
+  SFP_Bowl: {
+    title: 'ACM Research Ultra SFP Electrochemical Electrolyte Bowl',
+    path: '/Asset/PolishingDeck/SFP_Bowl_1',
+    desc: 'Open chemical-resistant PVDF bath housing a submerged platinum-mesh cathode, fluidic jet ring, and glowing cyan electrolyte meniscus — polishing Cu anodically with ZERO abrasive pads!',
+  },
+  HoverChuck: {
+    title: 'ACM Ultra SFP Non-Contact Anode Hovering Wafer Chuck (~0.1 psi)',
+    path: '/Asset/PolishingDeck/HoverChuck_1',
+    desc: 'Holds the 300mm wafer face-down just above the electrolyte meniscus with electrical anode contact ring, eliminating mechanical pad shear on fragile porous ultra-low-k (ULK) stacks.',
+  },
+  PulseRectifierUnit: {
+    title: 'ACM Reverse-Pulse Electrochemical DC Power Rectifier',
+    path: '/Asset/PolishingDeck/PulseRectifierUnit',
+    desc: 'Delivers precision forward/reverse current waveforms across all 4 SFP bowls to planarize copper overburden uniformly without mechanical dishing or delamination.',
+  },
+  RotaryIndexTable: {
+    title: 'ACCRETECH / DISCO 3-Chuck Rotary Index Turntable (Ø1.76m)',
+    path: '/Asset/PolishingDeck/RotaryIndexTable',
+    desc: 'High-stiffness rotary index table carrying 3 porous ceramic vacuum chucks sequentially through Coarse Grind → Fine Grind → Stress-Relief CMP (with synchronized spindle lift-index-lower).',
+  },
+  VacuumChuck: {
+    title: 'Porous Ceramic Vacuum Chuck (Wafer Face-Down + TAIKO Ring)',
+    path: '/Asset/PolishingDeck/RotaryIndexTable/VacuumChuck_3',
+    desc: 'Holds ultra-thin 3D-IC/HBM wafers device-side down so the silicon backside faces up for grinding & stress-relief CMP; Station 3 preserves a thick outer TAIKO support ring to prevent warpage.',
+  },
+  CupWheelSpindle: {
+    title: 'High-RPM Vertical Diamond Cup-Wheel Backside Grinding Spindle',
+    path: '/Asset/PolishingDeck/CupWheelSpindle_Coarse',
+    desc: 'Ultra-rigid vertical spindle spinning a resin/vitrified diamond cup rim at thousands of RPM to thin silicon wafers from 775 µm down to <50 µm before TSV reveal.',
+  },
+  StressReliefPolisher: {
+    title: 'Station 3 Dry/Wet Stress-Relief CMP Polishing Head',
+    path: '/Asset/PolishingDeck/StressReliefPolisher',
+    desc: 'Follows fine diamond grinding directly on the same turntable to strip 1–3 µm of subsurface grinding damage and micro-cracks, tripling die fracture strength.',
+  },
+  HeavyBridgeBeam: {
+    title: 'Axus Capstone Monolithic High-Pressure Box-Bridge Gantry',
+    path: '/Asset/PolishingDeck/HeavyBridgeBeam',
+    desc: 'Reinforced box-section steel bridge engineered to react 6–8 psi Silicon Carbide (SiC) polishing loads over dual 960mm platens without structural deflection.',
+  },
+  SiC_SlurryChiller: {
+    title: 'High-Pressure SiC Oxidizer Slurry Thermal Chiller',
+    path: '/Asset/PolishingDeck/SiC_SlurryChiller',
+    desc: 'Removes extreme frictional heat generated by high-torque SiC polishing on dual 200mm + 150mm crystal wafers simultaneously.',
   },
 };
 
@@ -960,21 +1151,37 @@ for (let i = 0; i < 4; i++) {
 }
 
 // =========================================================================
-// 3. STATE & ANIMATED KINEMATIC HANDLES
+// 3. STATE & ANIMATED KINEMATIC HANDLES (MULTI-OEM LIVE SWAPPING)
 // =========================================================================
-let heroRoot = null;
-const pickables = [];
-const platens = [];
-const carrierHeads = [];
-const conditioners = [];
-const pvaBrushes = [];
-const isolatorCollars = [];
+const gltfLoader = new GLTFLoader();
+let pitRoot = null;
+let activeOemRoot = null;
+const oemModelCache = new Map();
+let oemSwapSeq = 0;
+
+const pitPickables = [];
+let oemPickables = [];
+let pickables = [];
+
+let platens = [];
+let carrierHeads = [];
+let conditioners = [];
+let pvaBrushes = [];
+let isolatorCollars = [];
+let hoverChucks = [];
+let meniscusRings = [];
+let vacuumChucks = [];
+let cupWheels = [];
+let blendTanks = [];
+let rotaryCarousel = null;
+let rotaryIndexTable = null;
+let stressPolisher = null;
 let transferRobot = null;
 let srdWafer = null;
 let enclosureGroup = null;
 let walkwaySouth = null;
 let cmpToolNode = null;
-let head3Parts = [];
+let explodeParts = [];
 
 let mode = 'orbit';
 let isoMode = 'active'; // 'rigid' | 'passive' | 'active'
@@ -1240,12 +1447,14 @@ function openInfoPoint(idx) {
   }
 
   document.getElementById('info-popover').classList.add('open');
+  document.getElementById('wafer-banner').classList.add('hidden');
 }
 
 function closeInfoPopover() {
   activeInfoIdx = -1;
   infoNodes.forEach((n) => n.el.classList.remove('active'));
   document.getElementById('info-popover').classList.remove('open');
+  if (mode !== 'walk') document.getElementById('wafer-banner').classList.remove('hidden');
 }
 
 let researchLoaded = false;
@@ -1302,60 +1511,205 @@ ghostMesh.visible = false;
 scene.add(ghostMesh);
 
 // =========================================================================
-// 4. LOAD cmp_hero.glb & BIND ANIMATABLE SUBSYSTEMS
+// 4. LOAD SHARED SUB-FAB PIT + HOT-SWAPPABLE 7-OEM GLB ASSEMBLIES
 // =========================================================================
-new GLTFLoader().load('./cmp_hero.glb', (gltf) => {
-  heroRoot = gltf.scene;
-  heroRoot.traverse((child) => {
+function styleMaterialTransparency(mat) {
+  if (!mat || !mat.name) return;
+  if (mat.name.includes('SafetyGlassMat')) {
+    mat.transparent = true; mat.opacity = 0.18; mat.depthWrite = false; mat.side = THREE.DoubleSide;
+  } else if (mat.name.includes('MegasonicGlowMat')) {
+    mat.transparent = true; mat.opacity = 0.52; mat.depthWrite = false;
+  } else if (mat.name.includes('ElectrolyteGlowMat')) {
+    mat.transparent = true; mat.opacity = 0.56; mat.depthWrite = false; mat.side = THREE.DoubleSide;
+  } else if (mat.name.includes('WaferSiCMat')) {
+    mat.transparent = true; mat.opacity = 0.84;
+  } else if (mat.name.includes('Slurry') && !mat.name.includes('Tank')) {
+    mat.transparent = true; mat.opacity = 0.72; mat.depthWrite = false;
+  }
+}
+
+function bindActiveOemScene(root, oemKey) {
+  const oem = OEM_PROFILES[oemKey];
+  oemPickables = [];
+  platens = [];
+  carrierHeads = [];
+  conditioners = [];
+  pvaBrushes = [];
+  isolatorCollars = [];
+  hoverChucks = [];
+  meniscusRings = [];
+  vacuumChucks = [];
+  cupWheels = [];
+  blendTanks = [];
+  explodeParts = [];
+  rotaryCarousel = null;
+  rotaryIndexTable = null;
+  stressPolisher = null;
+  transferRobot = null;
+  srdWafer = null;
+  enclosureGroup = null;
+  cmpToolNode = root;
+
+  root.traverse((child) => {
     if (child.isMesh) {
       child.castShadow = true;
       child.receiveShadow = true;
-      pickables.push(child);
+      oemPickables.push(child);
       const mat = child.material;
-      if (mat && mat.name) {
-        if (mat.name.includes('SafetyGlassMat')) {
-          mat.transparent = true; mat.opacity = 0.18; mat.depthWrite = false; mat.side = THREE.DoubleSide;
-        } else if (mat.name.includes('MegasonicGlowMat')) {
-          mat.transparent = true; mat.opacity = 0.52; mat.depthWrite = false;
-        } else if (mat.name.includes('Slurry')) {
-          mat.transparent = true; mat.opacity = 0.72; mat.depthWrite = false;
-        } else if (mat.name.includes('ActiveIsoGlowMat')) {
-          isolatorCollars.push(mat);
-        }
+      styleMaterialTransparency(mat);
+      if (mat && mat.name && mat.name.includes('ActiveIsoGlowMat')) {
+        isolatorCollars.push(mat);
       }
     }
     const n = (child.name || '').replace(/\.\d+$/, '');
-    if (n === 'CMP_HeroTool') cmpToolNode = child;
-    else if (n === 'CleanroomEnclosure') enclosureGroup = child;
-    else if (n === 'Walkway_South') walkwaySouth = child;
+    if (!child.userData.baseSaved) {
+      child.userData.basePos = child.position.clone();
+      child.userData.baseRotY = child.rotation.y;
+      child.userData.baseSaved = true;
+    } else {
+      child.position.copy(child.userData.basePos);
+      child.rotation.y = child.userData.baseRotY;
+    }
+
+    if (n === 'CleanroomEnclosure') enclosureGroup = child;
     else if (n === 'TransferRobot') transferRobot = child;
     else if (n === 'DryWafer') srdWafer = child;
+    else if (n === 'RotaryCarousel_6Head') rotaryCarousel = child;
+    else if (n === 'RotaryIndexTable') rotaryIndexTable = child;
+    else if (n === 'StressReliefPolisher') stressPolisher = child;
     else if (/^Platen_\d/.test(n)) platens.push(child);
-    else if (/^CarrierHead_\d$/.test(n)) {
-      carrierHeads.push({ obj: child, basePos: child.position.clone(), idx: Number(n.slice(-1)) });
-      if (n === 'CarrierHead_3') {
-        child.children.forEach((part) => {
-          head3Parts.push({ obj: part, baseY: part.position.y, name: part.name.replace(/\.\d+$/, '') });
-        });
-      }
+    else if (/^CarrierHead_\d+$/.test(n)) {
+      carrierHeads.push({ obj: child, basePos: child.userData.basePos.clone(), idx: Number(n.split('_')[1]) });
     }
-    else if (/^Conditioner_\d$/.test(n)) {
-      conditioners.push({ obj: child, baseRotY: child.rotation.y, idx: Number(n.slice(-1)) });
+    else if (/^HoverChuck_\d+$/.test(n)) {
+      hoverChucks.push({ obj: child, basePos: child.userData.basePos.clone(), idx: Number(n.split('_')[1]) });
     }
-    else if (/^PVABrush_\d$/.test(n)) {
+    else if (n === 'EFieldMeniscusRing') {
+      meniscusRings.push(child);
+    }
+    else if (/^VacuumChuck_\d+$/.test(n)) {
+      vacuumChucks.push(child);
+    }
+    else if (/^CupWheelSpindle_/.test(n)) {
+      cupWheels.push({ obj: child, baseY: child.userData.basePos.y });
+    }
+    else if (/^BlendTank_\d+$/.test(n)) {
+      blendTanks.push(child);
+    }
+    else if (/^Conditioner_\d+$/.test(n)) {
+      conditioners.push({ obj: child, baseRotY: child.userData.baseRotY, idx: Number(n.split('_')[1]) });
+    }
+    else if (/^PVABrush_\d+(_\d+)?$/.test(n)) {
       pvaBrushes.push({ obj: child, dir: n.endsWith('1') ? 1 : -1 });
+    }
+
+    if (n === oem.explodeHead) {
+      child.children.forEach((part) => {
+        if (!part.userData.baseSaved) {
+          part.userData.basePos = part.position.clone();
+          part.userData.baseRotY = part.rotation.y;
+          part.userData.baseSaved = true;
+        }
+        explodeParts.push({ obj: part, baseY: part.userData.basePos.y, name: part.name.replace(/\.\d+$/, '') });
+      });
     }
   });
 
-  scene.add(heroRoot);
+  pickables = [...pitPickables, ...oemPickables];
+}
+
+function loadGlbAsync(url) {
+  return new Promise((resolve, reject) => {
+    gltfLoader.load(url, (gltf) => resolve(gltf.scene), undefined, reject);
+  });
+}
+
+async function swapOemModel(oemKey, { silent = false } = {}) {
+  const oem = OEM_PROFILES[oemKey];
+  if (!oem) return;
+  const token = ++oemSwapSeq;
+
+  if (!oemModelCache.has(oemKey) && !silent) {
+    showToast(`Loading 3D CAD: ${oem.name} (${oem.platform})…`);
+  }
+
+  let nextRoot = oemModelCache.get(oemKey);
+  if (!nextRoot) {
+    try {
+      nextRoot = await loadGlbAsync(oem.glb);
+      oemModelCache.set(oemKey, nextRoot);
+    } catch (err) {
+      console.error(`Failed to load ${oem.glb}:`, err);
+      showToast(`Failed to load ${oem.glb}`);
+      return;
+    }
+  }
+  if (token !== oemSwapSeq) return; // superseded by newer selection
+
+  if (activeOemRoot && activeOemRoot !== nextRoot) {
+    scene.remove(activeOemRoot);
+  }
+  activeOemRoot = nextRoot;
+  scene.add(activeOemRoot);
+  bindActiveOemScene(activeOemRoot, oemKey);
   applyCutaways();
   applyPhysicsMetrics();
-  document.getElementById('loader').classList.add('hidden');
-  showToast('Hero 300mm CMP ready — Toggle Vibration Isolation modes to see live floor waves!');
-}, undefined, (err) => {
-  console.error('Failed to load cmp_hero.glb:', err);
-  document.getElementById('loader').innerHTML = '<strong style="color:#f87171;">Failed to load cmp_hero.glb</strong>';
-});
+  updateWaferContactBanner();
+  if (!silent) {
+    showToast(`3D Model Swapped → ${oem.name} · ${oem.waferMode}`);
+  }
+}
+
+function updateWaferContactBanner() {
+  const o = OEM_PROFILES[currentOem];
+  document.getElementById('wb-dot').style.background = o.accentHex;
+  document.getElementById('wb-oem').textContent = `${o.name} · ${o.platform}`;
+  document.getElementById('wb-mode').textContent = o.waferMode;
+  document.getElementById('wb-desc').textContent = o.waferDetail;
+  document.getElementById('wb-kinematics').textContent = o.kinematicsLabel;
+  document.getElementById('quick-oem').value = currentOem;
+  document.getElementById('sel-oem').value = currentOem;
+}
+
+async function selectOem(oemKey, { focusWafer = false, silent = false } = {}) {
+  const o = OEM_PROFILES[oemKey];
+  if (!o) return;
+  currentOem = oemKey;
+  platenRpm = o.defaultRpm;
+  downforcePsi = o.defaultPsi;
+  document.getElementById('sl-rpm').value = platenRpm;
+  document.getElementById('sl-psi').value = downforcePsi;
+  updateWaferContactBanner();
+  updateRecipePanel();
+  renderOemList();
+  applyPhysicsMetrics();
+  await swapOemModel(oemKey, { silent });
+  if (focusWafer) jumpView('wafer');
+}
+
+async function initModels() {
+  try {
+    const pitScene = await loadGlbAsync('./subfab_pit.glb');
+    pitRoot = pitScene;
+    pitRoot.traverse((child) => {
+      if (child.isMesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+        pitPickables.push(child);
+      }
+      const n = (child.name || '').replace(/\.\d+$/, '');
+      if (n === 'Walkway_South') walkwaySouth = child;
+    });
+    scene.add(pitRoot);
+    await selectOem(currentOem, { silent: true });
+    document.getElementById('loader').classList.add('hidden');
+    showToast('7 OEM CMP 3D Models ready — switch OEMs above or in OEMs & Chain to inspect wafer contact!');
+  } catch (err) {
+    console.error('Failed to initialize CMP models:', err);
+    document.getElementById('loader').innerHTML = '<strong style="color:#f87171;">Failed to load OpenUSD CMP assemblies</strong>';
+  }
+}
+initModels();
 
 // =========================================================================
 // 5. VIBRATION ISOLATION PHYSICS & REAL-TIME OSCILLOSCOPE
@@ -1365,8 +1719,9 @@ function computeMetrics() {
   const relVel = platenRpm * 0.017; // m/s approximate effective velocity
   const mrr = 285 * oem.kp * downforcePsi * (platenRpm / 70.0);
 
-  // Source disturbance RMS velocity at platen deck (increases with RPM & downforce tribological stick-slip)
-  const sourceVel = (14.0 + 0.19 * platenRpm + 3.2 * downforcePsi); // ~28–48 µm/s
+  // Source disturbance RMS velocity at platen deck (scaled by OEM contact physics:
+  // e.g. ACM Ultra SFP non-contact electropolishing has -66% mechanical chatter vs Axus high-torque SiC!)
+  const sourceVel = (14.0 + 0.19 * platenRpm + 3.2 * downforcePsi) * (oem.vibMult || 1.0);
 
   // Transmissibility factor by isolation architecture
   let trans = 0.036; // Active Pneumatic + Sub-Fab Decoupled Pedestal (~-29 dB, 96.4% isolation)
@@ -1524,7 +1879,13 @@ function applyCutaways() {
 }
 
 function jumpView(key) {
-  const vp = VIEWPOINTS[key];
+  let vp = VIEWPOINTS[key];
+  const oem = OEM_PROFILES[currentOem];
+  if (key === 'wafer' && oem && oem.waferCam) {
+    vp = { eye: oem.waferCam.eye, target: oem.waferCam.target, hoodOpen: true, pitOpen: false, explode: false };
+  } else if (key === 'head' && oem && oem.headCam) {
+    vp = { eye: oem.headCam.eye, target: oem.headCam.target, hoodOpen: true, pitOpen: false, explode: true };
+  }
   if (!vp) return;
   if (mode === 'walk') exitWalkMode();
   hoodOpen = vp.hoodOpen;
@@ -1548,20 +1909,12 @@ function renderOemList() {
     const tcls = o.tier === 'Tier 1' ? 't1' : (o.tier === 'Tier 2' ? 't2' : '');
     el.innerHTML = `
       <div class="oem-head"><strong>${o.name}</strong><span class="tier-badge ${tcls}">${o.tier} · ${o.hq}</span></div>
-      <div class="oem-sub">${o.platform}</div>
-      <div class="oem-desc">${o.usp}</div>
+      <div class="oem-sub">${o.platform} · ${o.waferMode}</div>
+      <div class="oem-desc">${o.waferDetail}</div>
+      <div class="oem-item-action">${k === currentOem ? '● Active 3D CAD Loaded' : 'Click to Swap Full 3D Model →'}</div>
     `;
     el.addEventListener('click', () => {
-      currentOem = k;
-      document.getElementById('sel-oem').value = k;
-      platenRpm = o.defaultRpm;
-      downforcePsi = o.defaultPsi;
-      document.getElementById('sl-rpm').value = platenRpm;
-      document.getElementById('sl-psi').value = downforcePsi;
-      applyPhysicsMetrics();
-      updateRecipePanel();
-      renderOemList();
-      showToast(`Loaded ${o.name} profile (${o.platform})`);
+      selectOem(k);
     });
     list.appendChild(el);
   }
@@ -1740,8 +2093,14 @@ function exitWalkMode() {
 pointerLock.addEventListener('lock', () => {
   document.getElementById('reticle').classList.add('visible');
   document.getElementById('walk-hud').classList.add('visible');
+  document.getElementById('wafer-banner').classList.add('hidden');
 });
-pointerLock.addEventListener('unlock', () => { if (mode === 'walk') exitWalkMode(); });
+pointerLock.addEventListener('unlock', () => {
+  if (mode === 'walk') exitWalkMode();
+  if (!document.getElementById('info-popover').classList.contains('open')) {
+    document.getElementById('wafer-banner').classList.remove('hidden');
+  }
+});
 
 function resolveSubsystem(obj) {
   let cur = obj;
@@ -1871,12 +2230,13 @@ document.querySelectorAll('.seg-btn[data-iso]').forEach((b) => {
 });
 
 document.getElementById('sel-oem').addEventListener('change', (e) => {
-  currentOem = e.target.value;
-  const o = OEM_PROFILES[currentOem];
-  platenRpm = o.defaultRpm; downforcePsi = o.defaultPsi;
-  document.getElementById('sl-rpm').value = platenRpm;
-  document.getElementById('sl-psi').value = downforcePsi;
-  applyPhysicsMetrics(); updateRecipePanel(); renderOemList();
+  selectOem(e.target.value);
+});
+document.getElementById('quick-oem').addEventListener('change', (e) => {
+  selectOem(e.target.value);
+});
+document.getElementById('btn-wb-wafer').addEventListener('click', () => {
+  jumpView('wafer');
 });
 
 document.getElementById('sel-recipe').addEventListener('change', (e) => {
@@ -2001,31 +2361,78 @@ function animate() {
     orbit.update();
   }
 
-  // Live CMP Process Kinematics
+  // Live Per-OEM Collision-Checked CMP Process Kinematics
   if (running) {
+    // 1. Standard Rotary Platens & Counter-Rotating Carrier Heads (AMAT, Ebara, Hwatsing, KC Tech, Axus)
     for (const p of platens) p.rotation.y += omega * dt * 0.45;
+    const headOscAmp = currentOem === 'ebara' ? 0.020 : 0.008;
     for (const h of carrierHeads) {
       h.obj.rotation.y -= omega * dt * 0.52;
-      const osc = Math.sin(t * 1.4 + h.idx * 2.1) * 0.045;
+      // Keep carrier oscillation strictly inside mathematically verified clearance envelope
+      const osc = Math.sin(t * 1.4 + h.idx * 2.1) * headOscAmp;
       h.obj.position.x = h.basePos.x + osc;
     }
+
+    // 2. Collision-Free Diamond Pad Conditioners (strictly <= ±8° / ±5.7° inside verified opposite quadrants!)
+    const condAmp = currentOem === 'kctech' ? 0.10 : 0.14;
     for (const c of conditioners) {
-      c.obj.rotation.y = c.baseRotY + Math.sin(t * 1.15 + c.idx * 1.7) * 0.22;
+      c.obj.rotation.y = c.baseRotY + Math.sin(t * 1.15 + c.idx * 1.7) * condAmp;
     }
+
+    // 3. ACM Ultra SFP — Non-Contact Hovering Anode Chucks + Glowing Electrolyte Meniscus Pulse
+    for (const hc of hoverChucks) {
+      hc.obj.rotation.y -= omega * dt * 0.48;
+      hc.obj.position.y = hc.basePos.y + Math.sin(t * 2.0 + hc.idx * 1.5) * 0.008;
+    }
+    for (let i = 0; i < meniscusRings.length; i++) {
+      const s = 1.0 + Math.sin(t * 3.4 + i) * 0.025;
+      meniscusRings[i].scale.set(s, 1.0, s);
+    }
+
+    // 4. ACCRETECH / DISCO — Synchronized Lift-Index-Lower 120° Rotary Table + High-RPM Diamond Cup Wheels!
+    // Cycle (8.0s): 0..5.6s grind/polish dwell | 5.6..6.1s lift spindles +8cm | 6.1..7.5s index 120° | 7.5..8.0s lower
+    if (rotaryIndexTable) {
+      const cycLen = 8.0;
+      const cycIdx = Math.floor(t / cycLen);
+      const ph = t % cycLen;
+      let spindleLift = 0.0;
+      let idxFrac = 0.0;
+      if (ph >= 5.6 && ph < 6.1) {
+        spindleLift = ((ph - 5.6) / 0.5) * 0.085;
+      } else if (ph >= 6.1 && ph < 7.5) {
+        spindleLift = 0.085;
+        const u = (ph - 6.1) / 1.4;
+        idxFrac = u * u * (3 - 2 * u); // smoothstep 120 deg index
+      } else if (ph >= 7.5) {
+        spindleLift = (1.0 - (ph - 7.5) / 0.5) * 0.085;
+      }
+      rotaryIndexTable.rotation.y = (cycIdx + idxFrac) * ((Math.PI * 2) / 3);
+      for (const vc of vacuumChucks) vc.rotation.y += omega * dt * 0.40;
+      for (const cw of cupWheels) {
+        cw.obj.rotation.y -= omega * dt * 2.8;
+        cw.obj.position.y = cw.baseY + spindleLift;
+      }
+      if (stressPolisher) {
+        stressPolisher.rotation.y -= omega * dt * 0.70;
+        stressPolisher.position.y = stressPolisher.userData.basePos.y + spindleLift;
+      }
+    }
+
+    // 5. Post-CMP PVA Brush Scrubbers, Marangoni SRD & Collision-Free Compact EFEM Transfer Robot (±24°)
     for (const b of pvaBrushes) b.obj.rotation.x += b.dir * 6.5 * dt;
     if (srdWafer) srdWafer.rotation.y += 14.0 * dt;
-    if (transferRobot) transferRobot.rotation.y = Math.sin(t * 0.65) * 0.72;
+    if (transferRobot) transferRobot.rotation.y = Math.sin(t * 0.65) * 0.42;
   }
 
-  // Smooth Exploded Carrier Head 3 animation (startsWith handles Blender glTF numeric suffixes)
-  for (const part of head3Parts) {
+  // Smooth Exploded Wafer-Contact Head animation (works across ALL 7 OEM head types!)
+  for (const part of explodeParts) {
     let lift = 0;
     if (headExploded) {
       if (part.name.startsWith('Wafer_300mm')) lift = 0.05;
-      else if (part.name.startsWith('RetainingRing')) lift = 0.14;
+      else if (part.name.startsWith('RetainingRing') || part.name.startsWith('AnodeContactRing') || part.name.startsWith('StressReliefPad')) lift = 0.14;
       else if (part.name.startsWith('Membrane_')) lift = 0.25;
-      else if (part.name.startsWith('CarrierBody') || part.name.startsWith('CarrierBezel')) lift = 0.39;
-      else if (part.name.startsWith('DriveShaft')) lift = 0.45;
+      else if (part.name.startsWith('CarrierBody') || part.name.startsWith('CarrierBezel') || part.name.startsWith('ChuckPlenum') || part.name.startsWith('PolishHeadBody')) lift = 0.38;
+      else if (part.name.startsWith('DriveShaft') || part.name.startsWith('HoverSpindle') || part.name.startsWith('PolishSpindle')) lift = 0.46;
     }
     part.obj.position.y += ((part.baseY + lift) - part.obj.position.y) * Math.min(1, dt * 8);
   }

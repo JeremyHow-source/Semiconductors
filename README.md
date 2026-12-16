@@ -21,7 +21,7 @@ A modular, `usdchecker`-validated **OpenUSD** (`Z-up`, meters) 300mm semiconduct
 - **Standalone USD Assets (9):** [`wafer-fab/assets/`](wafer-fab/assets) (`euv_scanner.usda`, `etch_cluster.usda`, `deposition_tool.usda`, `cmp_polisher.usda`, `wet_clean.usda`, `metrology_station.usda`, `foup_stocker.usda`, `oht_vehicle.usda`, `ceiling_ffu_tile.usda`)
 - **Composed USD Layers (5):** [`wafer-fab/layers/`](wafer-fab/layers) (`overrides.usda`, `lighting.usda`, `materials.usda`, `layout.usda`, `architecture.usda`)
 - **Parametric Spec & Tooling:** [`wafer-fab/config.py`](wafer-fab/config.py), [`wafer-fab/scripts/`](wafer-fab/scripts) (OpenUSD builder, Blender ↔ USD two-way sync, GLB exporter, and GitHub Issue → USD importer)
-- **Hero 300mm CMP Cutaway & Vibration Isolation Study:** [`wafer-fab/cmp_hero.usda`](wafer-fab/cmp_hero.usda), [`wafer-fab/cmp-lab.html`](wafer-fab/cmp-lab.html), and [`wafer-fab/CMP_Research_and_Architecture.md`](wafer-fab/CMP_Research_and_Architecture.md) (all global CMP OEMs, supply-chain cross-reference, 4-layer sub-fab vibration isolation simulator & 7-source recipe customizer)
+- **Hero 300mm CMP Cutaway & 7-OEM Live Architecture Lab:** [`wafer-fab/cmp-lab.html`](wafer-fab/cmp-lab.html), [`wafer-fab/subfab_pit.usda`](wafer-fab/subfab_pit.usda), [`wafer-fab/assets/oems/`](wafer-fab/assets/oems) (7 collision-verified switchable OpenUSD OEM machines: AMAT Reflexion 4-pad/6-head, Ebara F-REX dual-module swing-arm, Hwatsing Universal-300, KC Tech Ventus enclosed chambers, ACM Ultra SFP non-contact electrolyte bowls, ACCRETECH/DISCO 3-chuck cup-wheel grinder + TAIKO CMP, and Axus Capstone dual 150/200mm SiC), plus [`wafer-fab/CMP_Research_and_Architecture.md`](wafer-fab/CMP_Research_and_Architecture.md) (25 cited sources & 4-layer vibration isolation simulator)
 - **Web Walkthrough & Collaborative Pins:** [`wafer-fab/index.html`](wafer-fab/index.html) + [`wafer-fab/fab.glb`](wafer-fab/fab.glb) (WASD walkthrough, Orbit/Pan, and Minecraft-style 3D suggestion pins backed by GitHub Issues labeled `fab-suggestion`)
 
 ## 📘 Books Covered
@@ -64,7 +64,10 @@ Every contribution helps me continue curating and expanding this semiconductor k
 │   ├── suggestions.json    # Curated roadmap pins (merged live with GitHub Issues)
 │   ├── fab_master.usda     # Modular OpenUSD master stage
 │   ├── config.py           # Single-source-of-truth dimensions & tool placement
-│   ├── assets/             # 9 standalone OpenUSD equipment & cleanroom assets (.usda)
+│   ├── cmp-lab.html        # 7-OEM live-swappable 3D CMP Lab, wafer-contact views & 4-layer vibration simulator
+│   ├── subfab_pit.glb      # Shared decoupled sub-fab concrete waffle-slab pit & walkway
+│   ├── oems/               # 7 compiled switchable OEM CMP WebGL assemblies (cmp_amat.glb .. cmp_axus.glb)
+│   ├── assets/             # Standalone OpenUSD equipment assets + assets/oems/ (7 OEM CMP .usda files)
 │   ├── layers/             # 5 composed USD layers (overrides, lighting, materials, layout, architecture)
 │   ├── launch_blender.sh   # Local Blender 5.3 <-> OpenUSD live-sync workspace launcher
 │   └── scripts/            # OpenUSD builder, Blender two-way sync, GLB export & GitHub Issue sync
