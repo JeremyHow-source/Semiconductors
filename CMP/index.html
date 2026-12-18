@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semiconductor CMP — Real-Time State-Space Defect Simulator &amp; Physics Video Lab</title>
+<script src="cmp_engine.js"></script>
+<style>
+  :root {
+    --bg: #070d18;
+    --bg-grad: linear-gradient(155deg, #060b14 0%, #0b1629 55%, #0f1e38 100%);
+    --bg2: #0d1627;
+    --panel: #111c30;
+    --panel-alt: #16233b;
+    --border: #25395a;
+    --text: #e6eef8;
+    --muted: #94a3b8;
+    --cyan: #22d3ee;
+    --blue: #38bdf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --purple: #c084fc;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+    --font-scale: 1;
+    --video-filter: none;
+  }
+
+  /* Calm / Low-Stimulation Mode (Sensual OE & glare sensitivity) */
+  body.calm-mode {
+    --bg: #15181c;
+    --bg-grad: #15181c;
+    --bg2: #1c2026;
+    --panel: #21262d;
+    --panel-alt: #282e36;
+    --border: #3a424d;
+    --text: #dde2e8;
+    --muted: #a4aeb8;
+    --cyan: #8ab4a8;
+    --blue: #8faec4;
+    --green: #8eb897;
+    --amber: #c9b282;
+    --red: #c98585;
+    --purple: #b0a2c4;
+    --shadow: none;
+    --video-filter: brightness(0.90) saturate(0.84);
+  }
+  body.calm-mode * { transition: none !important; animation: none !important; box-shadow: none !important; }
+  body.calm-mode .hdr-title h1 { background: none !important; -webkit-text-fill-color: #dde2e8 !important; color: #dde2e8 !important; }
+  body.text-lg { --font-scale: 1.13; letter-spacing: 0.015em; }
+  body.text-xl { --font-scale: 1.24; letter-spacing: 0.025em; line-height: 1.68; }
+  body.style-visual .holistic-map { display: block !important; }
+  body.style-sequential .holistic-map { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-grad);
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: calc(15.5px * var(--font-scale));
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(9, 15, 27, 0.94);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  body.calm-mode header { background: #1c2026; }
+  .hdr-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--panel); color: var(--blue);
+    font-size: 0.8rem; font-weight: 600;
+  }
+  .back-link:hover { text-decoration: none; border-color: var(--cyan); }
+  .hdr-title h1 {
+    margin: 0; font-size: 1.14rem; font-weight: 700;
+    background: linear-gradient(90deg, #fbbf24, #38bdf8, #34d399);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hdr-title p { margin: 2px 0 0; color: var(--muted); font-size: 0.76rem; }
+  .hdr-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .pill-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 11px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--panel); color: var(--text);
+    font-size: 0.75rem; font-weight: 600; cursor: pointer;
+  }
+  .pill-link:hover { text-decoration: none; border-color: var(--cyan); background: var(--panel-alt); }
+
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 0 18px; }
+
+  /* Learner Comfort & Thinking-Style Bar */
+  .comfort-bar { margin-top: 12px; }
+  .comfort-inner {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 8px;
+  }
+  .comfort-group { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .cg-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-right: 2px; }
+  .chip-btn {
+    border: 1px solid var(--border); background: var(--bg2); color: var(--text);
+    border-radius: 7px; padding: 4px 9px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+  }
+  .chip-btn:hover { border-color: var(--cyan); background: var(--panel-alt); }
+  .chip-btn.active { background: var(--cyan); color: #08121f; border-color: var(--cyan); }
+  .chip-btn.calm-act { background: var(--green); color: #08121f; border-color: var(--green); }
+
+  /* Primary Mode Tabs */
+  .main-tabs {
+    margin-top: 12px;
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .main-tab {
+    flex: 1 1 220px; text-align: left; cursor: pointer;
+    padding: 12px 15px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--panel); color: var(--text);
+  }
+  .main-tab:hover { border-color: var(--blue); }
+  .main-tab.active {
+    border-color: var(--amber); background: var(--panel-alt);
+    box-shadow: var(--shadow);
+  }
+  .main-tab .mt-kicker { font-size: 0.68rem; font-weight: 700; color: var(--amber); text-transform: uppercase; letter-spacing: 0.5px; }
+  .main-tab .mt-title { font-size: 0.96rem; font-weight: 700; margin-top: 2px; }
+  .main-tab .mt-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+  /* Holistic Visual-Spatial Cause-Effect Map */
+  .holistic-map { display: none; margin-top: 12px; }
+  .holistic-box { background: var(--panel); border: 1px solid var(--cyan); border-radius: 12px; padding: 12px 14px; }
+  .holistic-box h3 { margin: 0 0 8px; font-size: 0.88rem; color: var(--cyan); }
+  .map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 7px; }
+  .map-node {
+    text-align: left; cursor: pointer; padding: 8px 10px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--bg2); color: var(--text);
+  }
+  .map-node:hover { border-color: var(--amber); background: var(--panel-alt); }
+  .map-node .mn-t { font-size: 0.78rem; font-weight: 700; color: var(--amber); }
+  .map-node .mn-s { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+  section.view-panel { display: none; margin: 14px 0 36px; }
+  section.view-panel.active { display: block; }
+
+  /* ===== TAB 1: LIVE INTERACTIVE CMP STATE-SPACE SANDBOX ===== */
+  .preset-bar {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 14px; margin-bottom: 14px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+  }
+  .preset-btn {
+    border: 1px solid var(--border); background: var(--bg2); color: var(--text);
+    border-radius: 8px; padding: 5px 10px; font-size: 0.75rem; font-weight: 600; cursor: pointer;
+  }
+  .preset-btn:hover { border-color: var(--amber); background: var(--panel-alt); }
+  .preset-btn.active { border-color: var(--amber); background: rgba(251, 191, 36, 0.16); color: var(--amber); }
+
+  .sandbox-grid {
+    display: grid;
+    grid-template-columns: minmax(320px, 410px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 980px) { .sandbox-grid { grid-template-columns: 1fr; } }
+
+  .controls-panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px;
+  }
+  .ctrl-top-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+  }
+  .stack-select {
+    flex: 1 1 180px; padding: 6px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg2); color: var(--text);
+    font-size: 0.8rem; font-weight: 600;
+  }
+  .group-hdr {
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--cyan); margin: 11px 0 6px; padding-top: 6px; border-top: 1px dashed var(--border);
+  }
+  .group-hdr:first-of-type { border-top: none; margin-top: 2px; padding-top: 0; }
+  .slider-row {
+    margin-bottom: 8px; padding: 6px 8px; border-radius: 8px;
+    background: var(--bg2); border: 1px solid transparent;
+  }
+  .slider-row.swept { border-color: var(--cyan); }
+  .sl-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 0.78rem; margin-bottom: 3px;
+  }
+  .sl-name { font-weight: 600; color: var(--text); }
+  .sl-right { display: flex; align-items: center; gap: 6px; }
+  .sl-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem; font-weight: 700; color: var(--amber);
+  }
+  .sweep-mini {
+    border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+    border-radius: 5px; padding: 1px 6px; font-size: 0.66rem; font-weight: 700; cursor: pointer;
+  }
+  .sweep-mini.active, .sweep-mini:hover { border-color: var(--cyan); color: var(--cyan); }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; margin: 2px 0; }
+
+  /* Custom User-Added State Variable Box */
+  .custom-var-box {
+    margin-top: 12px; padding: 10px; border-radius: 10px;
+    background: var(--bg2); border: 1px dashed var(--border);
+  }
+  .custom-var-box h4 { margin: 0 0 6px; font-size: 0.78rem; color: var(--purple); }
+  .cv-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+  .cv-inputs input, .cv-inputs select {
+    padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--text); font-size: 0.74rem;
+  }
+
+  /* Right Rendering Stage */
+  .render-stage { display: flex; flex-direction: column; gap: 14px; }
+  .canvas-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 13px 14px;
+  }
+  .cc-hdr {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 8px;
+  }
+  .cc-hdr h3 { margin: 0; font-size: 0.94rem; color: var(--text); }
+  .cc-sub { font-size: 0.74rem; color: var(--muted); }
+  canvas.live-cv {
+    width: 100%; height: auto; display: block;
+    border-radius: 10px; border: 1px solid var(--border); background: #0b111e;
+  }
+  .cycle-bar {
+    margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    font-size: 0.76rem; color: var(--muted);
+  }
+  .cycle-bar input[type="range"] { flex: 1 1 180px; }
+
+  /* KPI Telemetry Grid */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  }
+  @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 11px;
+  }
+  .kpi.ok { border-top: 3px solid var(--green); }
+  .kpi.warn { border-top: 3px solid var(--amber); }
+  .kpi.bad { border-top: 3px solid var(--red); }
+  .kpi-lbl { font-size: 0.68rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .kpi-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.08rem; font-weight: 700; margin-top: 2px; color: var(--text);
+  }
+  .kpi-delta { font-size: 0.7rem; font-weight: 700; margin-top: 2px; min-height: 15px; }
+  .delta-good { color: var(--green); }
+  .delta-bad { color: var(--red); }
+
+  /* Live Root-Cause Diagnostics */
+  .diag-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 14px;
+  }
+  .diag-item {
+    font-size: 0.82rem; padding: 6px 10px; border-radius: 8px;
+    margin-bottom: 6px; background: var(--bg2); border-left: 3px solid var(--green);
+  }
+  .diag-item:last-child { margin-bottom: 0; }
+  .diag-item.red { border-left-color: var(--red); }
+  .diag-item.amber { border-left-color: var(--amber); }
+  .diag-item.green { border-left-color: var(--green); }
+
+  .sub-canvases {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+  }
+
+  /* ===== TAB 2: NARRATED CMP VIDEO LAB ===== */
+  .video-grid {
+    display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+    gap: 18px; align-items: start;
+  }
+  @media (max-width: 920px) { .video-grid { grid-template-columns: 1fr; } }
+  .video-frame {
+    background: #04070d; border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; box-shadow: var(--shadow);
+  }
+  video {
+    width: 100%; max-height: 66vh; aspect-ratio: 704 / 1280;
+    display: block; background: #000; filter: var(--video-filter);
+  }
+  .comp-block {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 8px;
+  }
+  .comp-block.transcript { border-left: 3px solid var(--cyan); }
+  .comp-block.analogy { border-left: 3px solid var(--amber); }
+  .comp-block.physics { border-left: 3px solid var(--green); }
+  .comp-lbl { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+  .comp-block.transcript .comp-lbl { color: var(--cyan); }
+  .comp-block.analogy .comp-lbl { color: var(--amber); }
+  .comp-block.physics .comp-lbl { color: var(--green); }
+  .comp-txt { margin: 0; font-size: 0.84rem; }
+
+  .ch-list { display: flex; flex-direction: column; gap: 7px; max-height: 56vh; overflow-y: auto; }
+  .ch-btn {
+    width: 100%; text-align: left; cursor: pointer; border-radius: 10px;
+    padding: 10px 12px; border: 1px solid var(--border); background: var(--bg2); color: var(--text);
+    display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 9px; align-items: center;
+  }
+  .ch-btn:hover { border-color: var(--blue); background: var(--panel-alt); }
+  .ch-btn.active { border-color: var(--amber); background: var(--panel-alt); box-shadow: inset 3px 0 0 var(--amber); }
+  .ch-time {
+    font-family: ui-monospace, monospace; font-size: 0.74rem; font-weight: 700; color: var(--amber);
+    background: rgba(251, 191, 36, 0.12); border: 1px solid var(--border); border-radius: 6px; padding: 3px 5px; text-align: center;
+  }
+
+  /* ===== TAB 3: TECHNICAL REFERENCE ===== */
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
+  .ref-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+  }
+  .ref-card h3 { margin: 0 0 8px; font-size: 0.98rem; color: var(--amber); }
+  .ref-card p, .ref-card li { font-size: 0.84rem; color: var(--text); }
+  .ref-card ul { margin: 0; padding-left: 18px; }
+  .ref-card li { margin-bottom: 5px; }
+  .eq-pill {
+    display: inline-block; font-family: ui-monospace, monospace; font-weight: 700;
+    background: var(--bg2); border: 1px solid var(--border); color: var(--cyan);
+    padding: 4px 9px; border-radius: 6px; margin: 4px 0 8px; font-size: 0.84rem;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 90; background: rgba(7, 10, 15, 0.84);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    max-width: 560px; width: 100%; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; padding: 22px; text-align: center;
+  }
+  .modal-box h2 { margin: 0 0 8px; font-size: 1.12rem; color: var(--green); }
+  .modal-box p { margin: 0 0 12px; font-size: 0.86rem; color: var(--muted); }
+  .break-timer { font-size: 2.1rem; font-weight: 700; font-family: ui-monospace, monospace; color: var(--cyan); margin: 8px 0 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-left">
+    <a class="back-link" href="../index.html">← All Reading Notes</a>
+    <div class="hdr-title">
+      <h1>Semiconductor CMP — Process Physics &amp; State-Space Defect Lab</h1>
+      <p>Interactive real-time state-space parameter rendering + 8-chapter narrated physics video + engineering reference</p>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <button class="pill-link" onclick="openBreakModal()">🧘 Calm Reset Break</button>
+    <a class="pill-link" href="../wafer-fab/cmp-lab.html">⚙️ 3D OEM CMP Tool Lab</a>
+    <a class="pill-link" href="../Failure/video_lab/index.html">🎬 SEM/FIB Video Lab</a>
+    <a class="pill-link" href="../CONTENT_DESIGN_PRINCIPLES.md">🧭 First Principles</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- Inclusive Learner Comfort & Thinking-Style Bar -->
+  <section class="comfort-bar" aria-label="Learner style and sensory settings">
+    <div class="comfort-inner">
+      <div class="comfort-group">
+        <span class="cg-label">Style:</span>
+        <button class="chip-btn" data-style="balanced" onclick="setStyle('balanced')">⚖️ Balanced</button>
+        <button class="chip-btn" data-style="sequential" onclick="setStyle('sequential')">🎯 Auditory-Sequential</button>
+        <button class="chip-btn" data-style="visual" onclick="setStyle('visual')">🗺️ Visual-Spatial Map</button>
+      </div>
+      <div class="comfort-group">
+        <span class="cg-label">Depth:</span>
+        <button class="chip-btn" data-depth="quick" onclick="setDepth('quick')">Quick</button>
+        <button class="chip-btn" data-depth="standard" onclick="setDepth('standard')">Transcript</button>
+        <button class="chip-btn" data-depth="deep" onclick="setDepth('deep')">Deep "Why?" + Analogy</button>
+      </div>
+      <div class="comfort-group">
+        <span class="cg-label">Sensory:</span>
+        <button class="chip-btn" id="btnCalm" onclick="toggleCalm()">🌿 Calm / Low-Stim</button>
+        <button class="chip-btn" id="btnSilent" onclick="toggleSilent()">🔇 Silent / Captions</button>
+        <button class="chip-btn" id="btnTextScale" onclick="cycleTextScale()">🔤 Text: 100%</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Holistic Big-Picture Map (Visual-Spatial Mode) -->
+  <section class="holistic-map" id="holisticMap" aria-label="CMP Cause and Defect Big Picture Map">
+    <div class="holistic-box">
+      <h3>Big-Picture CMP State-Space Cause → Defect Map (Click Any Node to Load Live Simulation)</h3>
+      <div class="map-grid">
+        <button class="map-node" onclick="loadPresetAndShow('golden')"><div class="mn-t">1. Mixed Window</div><div class="mn-s">H = μV/P · Optimal MRR</div></button>
+        <button class="map-node" onclick="loadPresetAndShow('dishing')"><div class="mn-t">2. Cu Dishing</div><div class="mn-s">Overpolish + Soft Pad</div></button>
+        <button class="map-node" onclick="loadPresetAndShow('erosion')"><div class="mn-t">3. Array Erosion</div><div class="mn-s">High Density + High P</div></button>
+        <button class="map-node" onclick="loadPresetAndShow('scratches')"><div class="mn-t">4. LPC Scratches</div><div class="mn-s">&gt;0.5 µm Tail + Chatter</div></button>
+        <button class="map-node" onclick="loadPresetAndShow('corrosion')"><div class="mn-t">5. Corrosion Pits</div><div class="mn-s">High H₂O₂ + Low BTA</div></button>
+        <button class="map-node" onclick="loadPresetAndShow('glazing')"><div class="mn-t">6. Pad Glazing</div><div class="mn-s">Conditioner Off -> Low MRR</div></button>
+        <button class="map-node" onclick="loadPresetAndShow('edge_rolloff')"><div class="mn-t">7. Edge Roll-Off</div><div class="mn-s">Low PEEK Ring Ratio</div></button>
+        <button class="map-node" onclick="loadPresetAndShow('aquaplane')"><div class="mn-t">8. Aquaplaning</div><div class="mn-s">Low P + High V -> 0 Cut</div></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Primary Workspace Tabs -->
+  <div class="main-tabs" role="tablist">
+    <button class="main-tab active" id="mtab-sandbox" onclick="switchMainTab('sandbox')">
+      <div class="mt-kicker">INTERACTIVE 60 FPS PHYSICS</div>
+      <div class="mt-title">🧪 Live CMP State-Space Simulator</div>
+      <div class="mt-sub">Tune 12+ process variables, add custom variables &amp; watch wafer defects evolve in real time</div>
+    </button>
+    <button class="main-tab" id="mtab-video" onclick="switchMainTab('video')">
+      <div class="mt-kicker">NARRATED 24 FPS · 8 CHAPTERS · 4:06</div>
+      <div class="mt-title">🎬 CMP Production Defects Video Lab</div>
+      <div class="mt-sub">WebVTT captions, synced transcript, Analogies vs. Physics &amp; 1-click launch into Sandbox</div>
+    </button>
+    <button class="main-tab" id="mtab-guide" onclick="switchMainTab('guide')">
+      <div class="mt-kicker">ENGINEERING HANDBOOK</div>
+      <div class="mt-title">📘 Governing Equations &amp; Defect Matrix</div>
+      <div class="mt-sub">Preston, Stribeck, Cu-BTA, WIWNU, Post-CMP Zeta-Potential &amp; link to 3D OEM Lab</div>
+    </button>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- TAB 1: LIVE INTERACTIVE CMP STATE-SPACE SANDBOX                     -->
+  <!-- =================================================================== -->
+  <section class="view-panel active" id="panel-sandbox">
+    <div class="preset-bar" aria-label="Production CMP defect fault presets">
+      <span class="cg-label">Fault Scenarios:</span>
+      <div id="presetButtons" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+    </div>
+
+    <div class="sandbox-grid">
+      <!-- LEFT: STATE-SPACE PARAMETER CONTROLS -->
+      <div class="controls-panel">
+        <div class="ctrl-top-row">
+          <select id="stackSelect" class="stack-select" onchange="onStackChange(this.value)" aria-label="Wafer stack architecture">
+            <option value="cu_damascene">BEOL Cu Damascene (M1/M2 · ULK)</option>
+            <option value="sti">FEOL Shallow Trench Isolation (STI)</option>
+            <option value="hybrid_bond">3D-IC Direct Cu/SiO₂ Hybrid Bonding</option>
+          </select>
+          <button class="chip-btn" id="btnPinA" onclick="toggleBaselineA()">📌 Pin Baseline A</button>
+          <button class="chip-btn" onclick="copyShareUrl()">🔗 Share</button>
+        </div>
+
+        <div id="slidersContainer"></div>
+
+        <!-- Intuitive Custom User Variable Injector -->
+        <div class="custom-var-box">
+          <h4>➕ Add Custom State-Space Variable (What-If Perturbation)</h4>
+          <div class="cv-inputs">
+            <input id="cvName" type="text" placeholder="e.g. Slurry Temp (°C)" value="Slurry Temp ΔT (°C)">
+            <select id="cvTarget">
+              <option value="mrr_chem">Couples to: Chemical MRR &amp; Corrosion</option>
+              <option value="scratch">Couples to: Scratch &amp; Vibration Risk</option>
+              <option value="wiwnu">Couples to: Edge Roll-Off / WIWNU%</option>
+              <option value="dishing">Couples to: Wide-Pad Dishing</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input id="cvRange" type="range" min="-50" max="100" step="5" value="0" oninput="onCustomVarChange()">
+            <span id="cvVal" class="sl-val" style="min-width:52px;text-align:right;">0%</span>
+          </div>
+          <div style="font-size:0.7rem;color:var(--muted);margin-top:3px;">Drag to inject any external fab variable (temperature drift, slurry aging, carrier wear, pad break-in) straight into the live state space.</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: MULTI-CANVAS REAL-TIME RENDERING SPACE -->
+      <div class="render-stage">
+        <div class="canvas-card">
+          <div class="cc-hdr">
+            <div>
+              <h3 id="cvMainTitle">Live Nanoscale Cross-Section — BEOL Cu Damascene (M1/M2 · ULK)</h3>
+              <div class="cc-sub" id="presetDesc">Balanced Mixed lubrication, fresh diamond conditioning, tuned BTA &amp; 1.16× retaining ring.</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="chip-btn active" id="btnPlaySim" onclick="toggleSimPlay()">⏸ Pause Polish</button>
+              <button class="chip-btn" onclick="resetPolishCycle()">↺ Restart Cycle</button>
+            </div>
+          </div>
+          <canvas id="cvCross" class="live-cv" width="760" height="330"></canvas>
+          <div class="cycle-bar">
+            <span>Polish Cycle:</span>
+            <input id="cycleScrub" type="range" min="0" max="100" step="1" value="78" oninput="onCycleScrub(this.value)">
+            <span id="cycleLabel" class="sl-val" style="min-width:130px;text-align:right;">Overpolish Phase</span>
+          </div>
+        </div>
+
+        <!-- LIVE DEFECT & PROCESS KPI TELEMETRY -->
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <!-- LIVE ROOT-CAUSE DIAGNOSTIC ADVISOR -->
+        <div class="diag-card" id="diagCard"></div>
+
+        <!-- BOTTOM 3 LIVE ANALYTICAL CANVASES -->
+        <div class="sub-canvases">
+          <div class="canvas-card">
+            <div class="cc-hdr"><h3>300mm Wafer WIWNU% Map</h3></div>
+            <canvas id="cvWafer" class="live-cv" width="300" height="240"></canvas>
+          </div>
+          <div class="canvas-card">
+            <div class="cc-hdr"><h3>Stribeck Lubrication Curve</h3></div>
+            <canvas id="cvStribeck" class="live-cv" width="300" height="240"></canvas>
+          </div>
+          <div class="canvas-card">
+            <div class="cc-hdr">
+              <h3>State-Space Sweep</h3>
+              <select id="sweepSelect" class="stack-select" style="flex:0 1 140px;padding:3px 6px;font-size:0.72rem;" onchange="setSweepVar(this.value)"></select>
+            </div>
+            <canvas id="cvSweep" class="live-cv" width="320" height="240"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- TAB 2: NARRATED CMP DEFECTS VIDEO LAB                               -->
+  <!-- =================================================================== -->
+  <section class="view-panel" id="panel-video">
+    <div class="video-grid">
+      <div class="canvas-card" style="position:sticky;top:76px;">
+        <div class="video-frame">
+          <video id="cmpVideo" controls playsinline preload="metadata" poster="posters/cmp_defects_poster.jpg">
+            <source src="videos/cmp_process_defects_v1.mp4" type="video/mp4">
+            <track id="cmpTrack" kind="captions" srclang="en" label="English Captions" src="captions/cmp_en.vtt">
+            Your browser does not support HTML5 MP4 playback.
+          </video>
+        </div>
+        <div style="margin-top:10px;padding:9px 11px;border-radius:10px;background:var(--bg2);border:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:0.7rem;font-weight:700;">
+            <span id="vStage" style="color:var(--amber);">01 / 08 · STAGE 1</span>
+            <span id="vSensory" style="color:var(--green);">Calm Physics Sim · 30 s</span>
+          </div>
+          <div id="vTitle" style="font-size:0.88rem;font-weight:700;margin-top:3px;">Why CMP Enables Multilayer Chips — 3-Platen DIDO Architecture</div>
+        </div>
+        <div style="margin-top:9px;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="chip-btn" onclick="stepVidChapter(-1)">⏮ Prev</button>
+            <button class="chip-btn" onclick="stepVidChapter(1)">Next ⏭</button>
+            <button class="chip-btn active" onclick="launchCurrentChapterInSandbox()">🧪 Open in Sandbox</button>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button class="chip-btn vspd" data-r="0.5" onclick="setVidRate(0.5)">0.5×</button>
+            <button class="chip-btn vspd" data-r="0.75" onclick="setVidRate(0.75)">0.75×</button>
+            <button class="chip-btn vspd active" data-r="1" onclick="setVidRate(1)">1×</button>
+            <button class="chip-btn vspd" data-r="1.25" onclick="setVidRate(1.25)">1.25×</button>
+            <button class="chip-btn vspd" data-r="1.5" onclick="setVidRate(1.5)">1.5×</button>
+            <button class="chip-btn vspd" data-r="2" onclick="setVidRate(2)">2×</button>
+          </div>
+          <a class="pill-link" href="videos/cmp_process_defects_v1.mp4" download>⬇ MP4</a>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="canvas-card" id="vidCompanion">
+          <div class="comp-block transcript" id="vBlkTrans">
+            <div class="comp-lbl">📝 Synced Chapter Transcript (Auditory-Sequential / Text-First)</div>
+            <p class="comp-txt" id="vNarration"></p>
+          </div>
+          <div class="comp-block analogy" id="vBlkAnalogy">
+            <div class="comp-lbl">💡 Mental Model / Analogy (Imagination Bridge — Not Literal Hardware)</div>
+            <p class="comp-txt" id="vAnalogy"></p>
+          </div>
+          <div class="comp-block physics" id="vBlkPhysics">
+            <div class="comp-lbl">🔬 Verified Physical Reality &amp; First-Principles "Why?"</div>
+            <p class="comp-txt" id="vPhysics"></p>
+          </div>
+        </div>
+
+        <div class="canvas-card">
+          <div class="cc-hdr">
+            <div>
+              <h3>CMP Production Defects — 8 Narrated Physics Chapters (4:06)</h3>
+              <div class="cc-sub">Each row shows duration, sensory preview &amp; 1-click Sandbox preset launch.</div>
+            </div>
+          </div>
+          <div class="ch-list" id="vidChapterList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- TAB 3: TECHNICAL REFERENCE & HANDBOOK                               -->
+  <!-- =================================================================== -->
+  <section class="view-panel" id="panel-guide">
+    <div class="ref-grid">
+      <div class="ref-card">
+        <h3>1. Preston &amp; Stribeck Tribology</h3>
+        <div class="eq-pill">MRR = Kp · P · V &nbsp;|&nbsp; H = (μ · V) / P</div>
+        <ul>
+          <li><strong>Boundary (Low H):</strong> Pad asperities collide directly with wafer → high COF (&gt;0.35), micro-scratching, ULK delamination.</li>
+          <li><strong>Mixed (Optimal CMP):</strong> Thin slurry film shares load; nanoscale abrasives selectively shear softened peaks.</li>
+          <li><strong>Hydrodynamic (High H):</strong> Thick fluid cushion lifts wafer (aquaplaning) → MRR drops toward zero.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>2. Chemo-Mechanical Cu-BTA Balance</h3>
+        <div class="eq-pill">Cu + H₂O₂ → CuO/Cu(OH)₂ &nbsp;+&nbsp; BTA Valley Shield</div>
+        <ul>
+          <li><strong>Oxidizer (H₂O₂):</strong> Forms a soft shearable copper oxide surface skin.</li>
+          <li><strong>Inhibitor (BTA):</strong> Adsorbs in low-pressure trenches, halting static chemical dissolution so peaks abrade selectively.</li>
+          <li><strong>Galvanic Fault:</strong> Excess H₂O₂ + zero BTA drives anodic Cu dissolution at Cu/TaN interfaces (deep corrosion pits).</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>3. Pattern-Density Defects (Dishing &amp; Erosion)</h3>
+        <div class="eq-pill">P_eff(array) = P / (1 − ρ_Cu)</div>
+        <ul>
+          <li><strong>Wide-Pad Dishing (&lt;35 nm budget):</strong> Compliant pad bows into wide Cu pads during overpolish → thins Cu → raises current density J → slashes EM lifetime.</li>
+          <li><strong>Dense-Array Erosion (&lt;25 nm):</strong> Narrow dielectric walls bear concentrated downforce after Cu clears.</li>
+          <li><strong>Controls:</strong> Eddy-Current + Optical ISRM endpointing, dummy metal fill, stiff IC1000 Platen 1, soft-land Platen 2.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>4. Pad Glazing, LPC Scratches &amp; Vibration</h3>
+        <ul>
+          <li><strong>Pad Glazing:</strong> Flattened polyurethane asperities &amp; clogged pores collapse MRR by 50–70%; cured by continuous 3M/Saesol/Kinik diamond disk conditioning.</li>
+          <li><strong>LPC Tail (&gt;0.5 µm):</strong> Agglomerated silica/ceria plows fatal ULK micro-scratches; stopped by 0.2 µm POU filtration.</li>
+          <li><strong>Stick-Slip Chatter:</strong> Unisolated 5–80 Hz floor vibration causes periodic chatter marks → inspect 4-layer isolation in <a href="../wafer-fab/cmp-lab.html">3D OEM CMP Lab</a>.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>5. 300mm Uniformity &amp; Post-CMP Cleaning</h3>
+        <ul>
+          <li><strong>WIWNU (&lt;3.0%):</strong> 5-to-7 pneumatic membrane zones + PEEK retaining ring (~1.16× ratio) counteract edge pad rebound.</li>
+          <li><strong>Post-CMP Clean:</strong> Megasonic micro-streaming + dual-sided PVA roller brush + pH-tuned negative Zeta-potential repulsion (-45 mV vs -42 mV) + IPA Marangoni SRD for zero watermarks.</li>
+          <li><strong>Full Reference Markdown:</strong> <a href="CMP_Manufacturing_Defects_Guide.md">CMP_Manufacturing_Defects_Guide.md</a> · <a href="../wafer-fab/CMP_Research_and_Architecture.md">OEM &amp; Vibration Dossier</a>.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>6. Cross-Link to Failure Analysis Verification</h3>
+        <ul>
+          <li>Verify CMP micro-scratches, residual Cu stringers, and TaN barrier integrity using <a href="../Failure/video_lab/index.html?part=part2">Part 2: DualBeam SEM &amp; FIB Video Lab</a>.</li>
+          <li>Identify nanoscale CeO₂/SiO₂/BTA post-CMP residues via <a href="../AZtec_EDS_TEM/real_time_aid/index.html">Oxford AZtec EDS (TEM) Video Aid</a> &amp; Bruker QUANTAX notes.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Calm Reset Break Modal (Psychomotor & Sensual OE) -->
+<div class="modal-backdrop" id="breakModal" role="dialog" aria-modal="true" aria-label="Calm reset break">
+  <div class="modal-box">
+    <h2>🧘 Calm Movement &amp; Sensory Reset</h2>
+    <p>Taking a short pause is a smart self-regulation choice, never a setback. Look 20 feet away, stretch, breathe slowly — no buzzer will sound.</p>
+    <div class="break-timer" id="breakClock">01:00</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button class="chip-btn active" onclick="startBreakCountdown(60)">Start Quiet 60s Timer</button>
+      <button class="chip-btn" onclick="closeBreakModal()">Resume When Ready</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PREF_KEY = "cmp_lab_inclusive_prefs_v1";
+let prefs = { style: "balanced", depth: "deep", calm: false, silent: false, textScale: 0, rate: 1.0 };
+try {
+  const s = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+  if (s && typeof s === "object") prefs = { ...prefs, ...s };
+} catch {}
+if (!localStorage.getItem(PREF_KEY) && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  prefs.calm = true;
+}
+
+const ENG = window.CMP_ENGINE;
+let state = Object.assign({}, ENG.PRESETS.golden.params);
+let activePresetKey = "golden";
+let baselineA = null;
+let sweepVar = "pressure";
+let customVarDelta = 0;
+let simPlaying = true;
+let cycleP = 0.78;
+let animT = 0;
+
+// Narrated video metadata (synced with stitch_cmp.py chapters.json)
+const VID_CHAPTERS = [
+  { num: 1, id: "cmp_01_overview", start: 0.0, dur: 29.67, preset: "golden", stage: "STAGE 1 · GLOBAL PLANARIZATION", title: "Why CMP Enables Multilayer Chips — 3-Platen DIDO Architecture",
+    narration: "Modern logic and memory chips stack over fifteen microscopic copper interconnect layers. Extreme ultraviolet lithography has a depth of focus measured in tens of nanometers, so any surface step height immediately blurs printed transistors. Chemical Mechanical Planarization solves this inside a three-platen dry-in, dry-out tool: Platen One clears bulk overburden, Platen Two lands selectively on the barrier, Platen Three buffs away micro-scratches, and an integrated cleaner removes nanoscale residue.",
+    analogy: "Like leveling each concrete floor of a 15-story skyscraper to sub-millimeter flatness before framing the next floor—otherwise tiny tilts compound until the upper stories collapse out of alignment.",
+    why: "13.5 nm EUV lithography depth of focus is <50 nm. Cumulative conformal CVD/ECD topography rapidly exceeds DOF without global 300mm CMP planarization across each BEOL layer." },
+  { num: 2, id: "cmp_02_preston_stribeck", start: 29.67, dur: 31.04, preset: "aquaplane", stage: "STAGE 2 · PRESTON & STRIBECK", title: "Preston MRR = Kp·P·V & Stribeck Lubrication Regimes",
+    narration: "Material removal rate follows Preston's equation: proportional to downforce pressure times relative velocity. Yet cranking pressure or speed blindly drives the wafer off the optimal Stribeck curve. At high pressure and slow speed, the pad collapses into boundary contact—triggering friction spikes, micro-scratches, and low-k dielectric delamination. At low pressure and excessive speed, the wafer hydroplanes on a thick slurry cushion and removal collapses. Stable CMP lives right inside the mixed-lubrication window.",
+    analogy: "Just like car tires on a wet highway: too much load and slow drag grinds the tread (Boundary), too fast over deep puddles hydroplanes with zero grip (Hydrodynamic), and balanced contact gives smooth control (Mixed).",
+    why: "Hersey number H = μV/P governs fluid film thickness vs. pad asperity roughness. Mixed lubrication balances shear transfer with hydrodynamic cushioning to maximize MRR without scratching." },
+  { num: 3, id: "cmp_03_chemistry_bta", start: 60.71, dur: 31.04, preset: "corrosion", stage: "STAGE 3 · CHEMO-MECHANICAL SYNERGY", title: "H₂O₂ Oxidation, BTA Passivation & Galvanic Corrosion Pitting",
+    narration: "Pure mechanical abrasion tears copper; pure chemical etching dissolves valleys as fast as peaks, destroying planarity. Copper CMP balances two chemicals: hydrogen peroxide oxidizes copper into a soft oxide skin, while benzotriazole—BTA—forms a protective monolayer inside recessed valleys. Pad asperities shear only the high peaks flat while BTA shields the trenches. Starve BTA or overdose peroxide, and galvanic coupling at the copper-barrier interface carves deep corrosion pits.",
+    analogy: "Like frosting a bumpy cake and sealing the low grooves with wax paper—your spatula wipes only the high bumps flat while the sealed valleys stay untouched.",
+    why: "Kaufman CMP mechanism: H₂O₂ oxidizes Cu to soft CuO/Cu(OH)₂ while BTA chemisorbs on low-stress valleys to suppress static dissolution. Without BTA, electrochemical potential difference between Cu and Ta/TaN drives localized galvanic pitting." },
+  { num: 4, id: "cmp_04_dishing_erosion", start: 91.75, dur: 32.21, preset: "dishing", stage: "STAGE 4 · PATTERN-DENSITY DEFECTS", title: "Wide-Pad Copper Dishing vs. Dense-Array Oxide Erosion",
+    narration: "Once bulk copper clears and hits the hard tantalum nitride barrier, overpolishing exposes two classic layout defects. Over wide isolated copper bond pads, compliant polyurethane pad asperities bow downward and scoop out a concave trough called dishing—thinning metal lines and slashing electromigration lifetime. Meanwhile, over dense fine arrays with high copper density, excess downforce concentrates onto narrow dielectric walls, causing oxide erosion. Eddy-current and optical endpointing stop overpolish before either defect ruins yield.",
+    analogy: "Sanding a wooden tabletop inlaid with soft wax strips: press too long with a soft sponge and the wide wax areas dish inward, while thin wooden slats between tightly packed strips wear down faster.",
+    why: "During overpolish, compliant pad deflection scales with feature width (dishing), while local dielectric pressure scales as P/(1 - ρ_Cu) over dense arrays (erosion). Both are minimized via Eddy-Current/ISRM endpointing, dummy fill, and soft-land Platen 2." },
+  { num: 5, id: "cmp_05_pad_glazing", start: 123.96, dur: 29.75, preset: "glazing", stage: "STAGE 5 · PAD CONDITIONING", title: "Polyurethane Pad Glazing vs. In-Situ Diamond Conditioning",
+    narration: "Like silicon carbide sandpaper in metallography, a polyurethane polishing pad degrades rapidly if left unconditioned. Heat, shear pressure, and dried slurry flatten the microscopic foam asperities into a smooth glazed crust. Once glazed, slurry transport collapses, removal rate plummets, and trapped agglomerates scratch the wafer. An oscillating diamond-grit conditioner disk continuously micro-cuts fresh asperities in situ—stabilizing removal rate across hundreds of production wafers.",
+    analogy: "Like a stiff kitchen scouring pad clogging with dried batter until it slides smoothly without cleaning—raking it with a fine comb restores fresh grip every pass.",
+    why: "Viscoelastic creep and slurry-byproduct buildup collapse pad asperity height & open-cell slurry retention, cutting Preston Kp by 50–70%. Continuous 3M/Saesol/Kinik diamond conditioning maintains constant steady-state surface roughness." },
+  { num: 6, id: "cmp_06_scratches_lpc", start: 153.71, dur: 30.0, preset: "scratches", stage: "STAGE 6 · MICRO-SCRATCHES & CHATTER", title: "Large Particle Count (LPC) Agglomerates & Vibration Chatter",
+    narration: "One single oversized abrasive agglomerate can kill an entire die. While primary silica or ceria particles measure thirty to one hundred nanometers, pH drift, shear drying, or poor filtration creates a large-particle-count tail above half a micron. Pressed beneath a stiff pad—or bounced by unisolated stick-slip vibration—these agglomerates plow micro-scratches and chatter marks across fragile ultra-low-k dielectrics. Point-of-use filtration and active pneumatic isolation keep defect density near zero.",
+    analogy: "Polishing a watch crystal with smooth toothpaste is safe—until one single grain of sand sneaks in and carves a deep scratch across the glass.",
+    why: "Indentation depth scales sharply with particle diameter and pad modulus. Eliminating >0.5 µm LPC tails via 0.2 µm POU filters and damping 5–80 Hz stick-slip chatter via active pneumatic isolation prevents ULK micro-cracking." },
+  { num: 7, id: "cmp_07_wiwnu_ring", start: 183.71, dur: 28.83, preset: "edge_rolloff", stage: "STAGE 7 · 300mm UNIFORMITY", title: "Multi-Zone Carrier Membrane & Retaining-Ring Edge Control",
+    narration: "Even perfect nanoscale chemistry fails if the three-hundred-millimeter wafer edge polishes faster than the center. A flexible multi-zone pneumatic carrier applies independent pressures across five concentric zones, while a rigid PEEK retaining ring pre-compresses the incoming pad just ahead of the wafer perimeter. Set retaining-ring pressure too low, and edge roll-off ruins outer dies; set it too high, and the edge under-polishes. Balancing ring ratio locks within-wafer non-uniformity below three percent.",
+    analogy: "Like pressing a spring mattress with a dinner plate: the mattress bulges up hard right at the plate's rim unless a matching outer guard ring pushes the springs down just ahead of the edge.",
+    why: "Pad elastic rebound produces a stress singularity at the wafer perimeter. Setting PEEK retaining-ring ratio ~1.12–1.22× pre-compresses the pad and balances 5-zone membrane pressures to hold 300mm WIWNU < 3%." },
+  { num: 8, id: "cmp_08_post_cmp_clean", start: 212.54, dur: 33.79, preset: "golden", stage: "STAGE 8 · POST-CMP CLEANING", title: "PVA Brush, Megasonics, Zeta Potential & Marangoni Dry",
+    narration: "A wafer leaves Platen Three coated in billions of abrasive nanoparticles and organic inhibitors. If dried directly, capillary forces weld particles permanently onto the surface and leave silica watermarks. Integrated post-CMP cleaning combines megasonic micro-streaming, soft double-sided PVA roller brushes, and pH-tuned chemistry that drives wafer and particle zeta potentials equally negative—so loosened particles electrostatically repel and flush away. Finally, an IPA Marangoni spin-rinse-dry leaves a spotless, watermark-free wafer.",
+    analogy: "Like lifting dust off a record with a velvet brush in soapy water where every dust speck acts like the same magnet pole as the record—pushing itself away until a vapor squeegee pulls the last water film cleanly off.",
+    why: "When clean-bath pH sets both wafer and silica zeta potentials strongly negative (ζ < -35 mV), DLVO electrostatic repulsion exceeds van der Waals attraction, preventing re-adsorption; IPA vapor lowers local surface tension to pull liquid off without drying watermarks." }
+];
+
+let currentVidIdx = 0;
+let pendingVidSeek = null;
+let breakInterval = null;
+const cmpVideo = document.getElementById("cmpVideo");
+
+function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch {} }
+function applyPrefs() {
+  document.body.classList.toggle("calm-mode", !!prefs.calm);
+  document.body.classList.toggle("style-sequential", prefs.style === "sequential");
+  document.body.classList.toggle("style-visual", prefs.style === "visual");
+  document.body.classList.toggle("text-lg", prefs.textScale === 1);
+  document.body.classList.toggle("text-xl", prefs.textScale === 2);
+
+  document.querySelectorAll("[data-style]").forEach(b => b.classList.toggle("active", b.dataset.style === prefs.style));
+  document.querySelectorAll("[data-depth]").forEach(b => b.classList.toggle("active", b.dataset.depth === prefs.depth));
+  document.getElementById("btnCalm").classList.toggle("calm-act", !!prefs.calm);
+  document.getElementById("btnSilent").classList.toggle("active", !!prefs.silent);
+  document.getElementById("btnTextScale").textContent = "🔤 Text: " + ["100%", "114%", "126%"][prefs.textScale || 0];
+
+  cmpVideo.muted = !!prefs.silent;
+  if (cmpVideo.textTracks && cmpVideo.textTracks.length > 0) {
+    cmpVideo.textTracks[0].mode = prefs.silent ? "showing" : "hidden";
+  }
+  cmpVideo.playbackRate = prefs.rate || 1.0;
+  document.querySelectorAll(".vspd").forEach(b => b.classList.toggle("active", Number(b.dataset.r) === prefs.rate));
+
+  const showT = prefs.silent || prefs.style === "sequential" || prefs.depth !== "quick";
+  const showD = prefs.depth === "deep";
+  document.getElementById("vBlkTrans").style.display = showT ? "block" : "none";
+  document.getElementById("vBlkAnalogy").style.display = showD ? "block" : "none";
+  document.getElementById("vBlkPhysics").style.display = showD ? "block" : "none";
+  document.getElementById("vidCompanion").style.display = (showT || showD) ? "block" : "none";
+}
+
+function setStyle(s) { prefs.style = s; savePrefs(); applyPrefs(); }
+function setDepth(d) { prefs.depth = d; savePrefs(); applyPrefs(); }
+function toggleCalm() { prefs.calm = !prefs.calm; savePrefs(); applyPrefs(); }
+function toggleSilent() { prefs.silent = !prefs.silent; savePrefs(); applyPrefs(); }
+function cycleTextScale() { prefs.textScale = ((prefs.textScale || 0) + 1) % 3; savePrefs(); applyPrefs(); }
+
+function switchMainTab(tab) {
+  ["sandbox", "video", "guide"].forEach(k => {
+    document.getElementById("mtab-" + k).classList.toggle("active", k === tab);
+    document.getElementById("panel-" + k).classList.toggle("active", k === tab);
+  });
+  if (tab !== "video") cmpVideo.pause();
+}
+
+function loadPresetAndShow(key) {
+  applyPreset(key);
+  switchMainTab("sandbox");
+}
+
+function getEffectiveState() {
+  const eff = Object.assign({}, state);
+  const tgt = document.getElementById("cvTarget").value;
+  const f = customVarDelta / 100;
+  if (f !== 0) {
+    if (tgt === "mrr_chem") eff.h2o2 = Math.max(0, Math.min(8, eff.h2o2 * (1 + f)));
+    else if (tgt === "scratch") eff.lpc = Math.max(0, Math.min(100, eff.lpc + customVarDelta * 0.6));
+    else if (tgt === "wiwnu") eff.ringRatio = Math.max(0.8, Math.min(1.5, eff.ringRatio - f * 0.25));
+    else if (tgt === "dishing") eff.overpolish = Math.max(0, Math.min(60, eff.overpolish + customVarDelta * 0.35));
+  }
+  return eff;
+}
+
+function buildControlsUI() {
+  // Preset buttons
+  const pb = document.getElementById("presetButtons");
+  pb.innerHTML = "";
+  Object.entries(ENG.PRESETS).forEach(([k, info]) => {
+    const b = document.createElement("button");
+    b.className = "preset-btn" + (k === activePresetKey ? " active" : "");
+    b.dataset.pk = k;
+    b.textContent = info.label;
+    b.onclick = () => applyPreset(k);
+    pb.appendChild(b);
+  });
+
+  // Sliders grouped cleanly + sweep dropdown
+  const sc = document.getElementById("slidersContainer");
+  const swSel = document.getElementById("sweepSelect");
+  sc.innerHTML = "";
+  swSel.innerHTML = "";
+  let curGrp = "";
+  ENG.VAR_META.forEach(m => {
+    if (m.group !== curGrp) {
+      curGrp = m.group;
+      const gh = document.createElement("div");
+      gh.className = "group-hdr";
+      gh.textContent = curGrp;
+      sc.appendChild(gh);
+    }
+    const row = document.createElement("div");
+    row.className = "slider-row" + (m.key === sweepVar ? " swept" : "");
+    row.id = "srow-" + m.key;
+    row.innerHTML = `
+      <div class="sl-head">
+        <span class="sl-name">${m.label}</span>
+        <span class="sl-right">
+          <span class="sl-val" id="sval-${m.key}">${state[m.key]} ${m.unit}</span>
+          <button class="sweep-mini ${m.key === sweepVar ? "active" : ""}" id="swb-${m.key}" onclick="setSweepVar('${m.key}')" title="Plot sensitivity sweep for ${m.label}">📈</button>
+        </span>
+      </div>
+      <input type="range" id="sinp-${m.key}" min="${m.min}" max="${m.max}" step="${m.step}" value="${state[m.key]}" oninput="onSlider('${m.key}', this.value)">
+    `;
+    sc.appendChild(row);
+
+    const opt = document.createElement("option");
+    opt.value = m.key;
+    opt.textContent = m.label;
+    if (m.key === sweepVar) opt.selected = true;
+    swSel.appendChild(opt);
+  });
+}
+
+function syncSlidersFromState() {
+  document.getElementById("stackSelect").value = state.stack;
+  ENG.VAR_META.forEach(m => {
+    const inp = document.getElementById("sinp-" + m.key);
+    const val = document.getElementById("sval-" + m.key);
+    if (inp) inp.value = state[m.key];
+    if (val) val.textContent = `${Number(state[m.key]).toFixed(m.step < 0.1 ? 2 : (m.step < 1 ? 1 : 0))} ${m.unit}`;
+  });
+  document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.pk === activePresetKey));
+  document.getElementById("cvMainTitle").textContent = "Live Nanoscale Cross-Section — " + (ENG.STACKS[state.stack]?.name || "");
+  if (activePresetKey && ENG.PRESETS[activePresetKey]) {
+    document.getElementById("presetDesc").textContent = ENG.PRESETS[activePresetKey].desc;
+  }
+}
+
+function applyPreset(key) {
+  const info = ENG.PRESETS[key];
+  if (!info) return;
+  activePresetKey = key;
+  state = Object.assign({}, info.params);
+  customVarDelta = 0;
+  document.getElementById("cvRange").value = 0;
+  document.getElementById("cvVal").textContent = "0%";
+  document.getElementById("presetDesc").textContent = info.desc;
+  syncSlidersFromState();
+  updateTelemetryUI();
+}
+
+function onStackChange(val) {
+  state.stack = val;
+  activePresetKey = "";
+  syncSlidersFromState();
+  updateTelemetryUI();
+}
+
+function onSlider(key, raw) {
+  state[key] = parseFloat(raw);
+  activePresetKey = "";
+  document.getElementById("presetDesc").textContent = "Custom live state-space point — drag any slider or sweep to inspect sensitivity.";
+  syncSlidersFromState();
+  updateTelemetryUI();
+}
+
+function onCustomVarChange() {
+  customVarDelta = parseFloat(document.getElementById("cvRange").value) || 0;
+  document.getElementById("cvVal").textContent = (customVarDelta >= 0 ? "+" : "") + customVarDelta + "%";
+  updateTelemetryUI();
+}
+
+function setSweepVar(key) {
+  sweepVar = key;
+  document.getElementById("sweepSelect").value = key;
+  document.querySelectorAll(".slider-row").forEach(el => el.classList.toggle("swept", el.id === "srow-" + key));
+  document.querySelectorAll(".sweep-mini").forEach(el => el.classList.toggle("active", el.id === "swb-" + key));
+}
+
+function toggleBaselineA() {
+  const btn = document.getElementById("btnPinA");
+  if (baselineA) {
+    baselineA = null;
+    btn.classList.remove("active");
+    btn.textContent = "📌 Pin Baseline A";
+  } else {
+    baselineA = ENG.evaluateState(getEffectiveState());
+    btn.classList.add("active");
+    btn.textContent = "📌 Clear Baseline A";
+  }
+  updateTelemetryUI();
+}
+
+function copyShareUrl() {
+  const u = new URL(window.location.href);
+  u.searchParams.set("stack", state.stack);
+  ENG.VAR_META.forEach(m => u.searchParams.set(m.key, state[m.key]));
+  navigator.clipboard?.writeText(u.toString()).catch(() => {});
+  const desc = document.getElementById("presetDesc");
+  const prev = desc.textContent;
+  desc.textContent = "✓ Copied live recipe URL to clipboard — anyone opening it loads your exact state-space parameters!";
+  setTimeout(() => { desc.textContent = prev; }, 3200);
+}
+
+function toggleSimPlay() {
+  simPlaying = !simPlaying;
+  const b = document.getElementById("btnPlaySim");
+  b.textContent = simPlaying ? "⏸ Pause Polish" : "▶ Play Polish";
+  b.classList.toggle("active", simPlaying);
+}
+function resetPolishCycle() { cycleP = 0.0; document.getElementById("cycleScrub").value = 0; }
+function onCycleScrub(v) { cycleP = parseFloat(v) / 100; }
+
+function updateTelemetryUI() {
+  const eff = getEffectiveState();
+  const out = ENG.evaluateState(eff);
+  const st = out.stackMeta;
+
+  function deltaBadge(cur, base, lowerBetter, unit) {
+    if (!baselineA) return "";
+    const diff = cur - base;
+    if (Math.abs(diff) < 0.05) return `<span style="color:var(--muted);">Δ 0</span>`;
+    const good = lowerBetter ? diff < 0 : diff > 0;
+    const sign = diff > 0 ? "+" : "";
+    return `<span class="${good ? "delta-good" : "delta-bad"}">Δ ${sign}${diff.toFixed(1)} ${unit}</span>`;
+  }
+
+  const kpis = [
+    { lbl: "Pred. Die Yield", val: `${out.yieldPct.toFixed(0)}%`, cls: out.yieldPct >= 85 ? "ok" : (out.yieldPct >= 62 ? "warn" : "bad"), d: deltaBadge(out.yieldPct, baselineA?.yieldPct, false, "%") },
+    { lbl: "Preston MRR", val: `${out.mrr.toFixed(0)} nm/m`, cls: out.mrr >= 180 ? "ok" : (out.mrr >= 110 ? "warn" : "bad"), d: deltaBadge(out.mrr, baselineA?.mrr, false, "") },
+    { lbl: "Wide-Pad Dish", val: `${out.dishingNm.toFixed(1)} nm`, cls: out.dishingNm <= st.dishLimit ? "ok" : (out.dishingNm <= st.dishLimit * 1.45 ? "warn" : "bad"), d: deltaBadge(out.dishingNm, baselineA?.dishingNm, true, "nm") },
+    { lbl: "Array Erosion", val: `${out.erosionNm.toFixed(1)} nm`, cls: out.erosionNm <= st.erosLimit ? "ok" : (out.erosionNm <= st.erosLimit * 1.45 ? "warn" : "bad"), d: deltaBadge(out.erosionNm, baselineA?.erosionNm, true, "nm") },
+    { lbl: "Scratch Risk", val: `${Math.round(out.scratchIndex)} / 100`, cls: out.scratchIndex <= 18 ? "ok" : (out.scratchIndex <= 38 ? "warn" : "bad"), d: deltaBadge(out.scratchIndex, baselineA?.scratchIndex, true, "") },
+    { lbl: "Corrosion Pit", val: `${Math.round(out.corrosionIndex)} / 100`, cls: out.corrosionIndex <= 18 ? "ok" : (out.corrosionIndex <= 38 ? "warn" : "bad"), d: deltaBadge(out.corrosionIndex, baselineA?.corrosionIndex, true, "") },
+    { lbl: "300mm WIWNU", val: `${out.wiwnuPct.toFixed(1)}%`, cls: out.wiwnuPct <= 3.0 ? "ok" : (out.wiwnuPct <= 5.5 ? "warn" : "bad"), d: deltaBadge(out.wiwnuPct, baselineA?.wiwnuPct, true, "%") },
+    { lbl: "Roughness Ra", val: `${out.raNm.toFixed(2)} nm`, cls: out.raNm <= 0.7 ? "ok" : (out.raNm <= 1.4 ? "warn" : "bad"), d: deltaBadge(out.raNm, baselineA?.raNm, true, "nm") }
+  ];
+
+  const kg = document.getElementById("kpiGrid");
+  kg.innerHTML = kpis.map(k => `
+    <div class="kpi ${k.cls}">
+      <div class="kpi-lbl">${k.lbl}</div>
+      <div class="kpi-val">${k.val}</div>
+      <div class="kpi-delta">${k.d}</div>
+    </div>
+  `).join("");
+
+  const dc = document.getElementById("diagCard");
+  dc.innerHTML = out.alerts.map(a => `<div class="diag-item ${a.sev}">${a.msg}</div>`).join("");
+}
+
+// ===== LIVE 60 FPS RENDER LOOP =====
+const ctxCross = document.getElementById("cvCross").getContext("2d");
+const ctxWafer = document.getElementById("cvWafer").getContext("2d");
+const ctxStrib = document.getElementById("cvStribeck").getContext("2d");
+const ctxSweep = document.getElementById("cvSweep").getContext("2d");
+
+let lastTs = 0;
+function tick(ts) {
+  const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+  lastTs = ts;
+  if (simPlaying && document.getElementById("panel-sandbox").classList.contains("active")) {
+    animT += dt;
+    cycleP = (cycleP + dt * (prefs.calm ? 0.045 : 0.085)) % 1.0;
+    document.getElementById("cycleScrub").value = Math.round(cycleP * 100);
+  }
+  document.getElementById("cycleLabel").textContent = cycleP < 0.48
+    ? `Bulk Clear (${Math.round((cycleP / 0.48) * 100)}%)`
+    : `Overpolish (${Math.round(((cycleP - 0.48) / 0.52) * state.overpolish)}%)`;
+
+  const eff = getEffectiveState();
+  const out = ENG.evaluateState(eff);
+  ENG.drawCrossSection(ctxCross, 760, 330, eff, out, animT, cycleP, prefs.calm);
+  ENG.drawWaferMap(ctxWafer, 300, 240, eff, out, prefs.calm);
+  ENG.drawStribeck(ctxStrib, 300, 240, eff, out, prefs.calm);
+  ENG.drawSensitivitySweep(ctxSweep, 320, 240, eff, sweepVar, prefs.calm);
+  requestAnimationFrame(tick);
+}
+
+// ===== VIDEO LAB CHAPTERS =====
+function fmtTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function renderVidChapters() {
+  const el = document.getElementById("vidChapterList");
+  el.innerHTML = "";
+  VID_CHAPTERS.forEach((ch, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "ch-btn" + (idx === currentVidIdx ? " active" : "");
+    btn.dataset.idx = idx;
+    btn.onclick = () => jumpVid(ch.start, idx);
+    btn.innerHTML = `
+      <span class="ch-time">${fmtTime(ch.start)}</span>
+      <span>
+        <div style="font-size:0.7rem;color:var(--muted);font-weight:600;">${String(ch.num).padStart(2, "0")} · ${ch.stage} · ${Math.round(ch.dur)} s</div>
+        <div style="font-size:0.84rem;font-weight:700;margin-top:2px;">${ch.title}</div>
+      </span>
+      <span class="chip-btn" onclick="event.stopPropagation(); loadPresetAndShow('${ch.preset}')" title="Simulate this defect live">🧪 Sim</span>
+    `;
+    el.appendChild(btn);
+  });
+}
+
+function updateVidUI(t) {
+  let found = 0;
+  for (let i = 0; i < VID_CHAPTERS.length; i++) if (t + 0.25 >= VID_CHAPTERS[i].start) found = i;
+  currentVidIdx = found;
+  const ch = VID_CHAPTERS[found];
+  document.getElementById("vStage").textContent = `${String(ch.num).padStart(2, "0")} / ${VID_CHAPTERS.length} · ${ch.stage}`;
+  document.getElementById("vSensory").textContent = `Calm Physics Sim · ${Math.round(ch.dur)} s`;
+  document.getElementById("vTitle").textContent = ch.title;
+  document.getElementById("vNarration").textContent = ch.narration;
+  document.getElementById("vAnalogy").textContent = ch.analogy;
+  document.getElementById("vPhysics").textContent = ch.why;
+  document.querySelectorAll("#vidChapterList .ch-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.idx) === found));
+}
+
+function jumpVid(sec, idx) {
+  pendingVidSeek = null;
+  if (cmpVideo.readyState >= 1) { cmpVideo.currentTime = sec; cmpVideo.play().catch(() => {}); }
+  else {
+    pendingVidSeek = sec;
+    cmpVideo.addEventListener("loadedmetadata", () => {
+      const target = pendingVidSeek !== null ? pendingVidSeek : sec;
+      pendingVidSeek = null;
+      cmpVideo.currentTime = target;
+      cmpVideo.play().catch(() => {});
+    }, { once: true });
+  }
+  updateVidUI(sec);
+}
+function stepVidChapter(d) {
+  const n = Math.max(0, Math.min(VID_CHAPTERS.length - 1, currentVidIdx + d));
+  jumpVid(VID_CHAPTERS[n].start, n);
+}
+function setVidRate(r) { prefs.rate = r; savePrefs(); applyPrefs(); }
+function launchCurrentChapterInSandbox() {
+  loadPresetAndShow(VID_CHAPTERS[currentVidIdx].preset);
+}
+cmpVideo.addEventListener("timeupdate", () => {
+  if (pendingVidSeek !== null) return;
+  if (cmpVideo.paused && cmpVideo.currentTime < 0.05) return;
+  updateVidUI(cmpVideo.currentTime);
+});
+
+// Calm Reset Break Modal
+function openBreakModal() { cmpVideo.pause(); document.getElementById("breakClock").textContent = "01:00"; document.getElementById("breakModal").classList.add("open"); }
+function closeBreakModal() { if (breakInterval) { clearInterval(breakInterval); breakInterval = null; } document.getElementById("breakModal").classList.remove("open"); }
+function startBreakCountdown(sec) {
+  if (breakInterval) clearInterval(breakInterval);
+  let left = sec;
+  const el = document.getElementById("breakClock");
+  el.textContent = fmtTime(left);
+  breakInterval = setInterval(() => {
+    left -= 1;
+    if (left <= 0) { clearInterval(breakInterval); breakInterval = null; el.textContent = "Ready ✓"; }
+    else el.textContent = fmtTime(left);
+  }, 1000);
+}
+
+// Init from query params (?tab=video|sandbox|guide&preset=dishing&style=visual&calm=1&pressure=3.2...)
+(function init() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("preset") && ENG.PRESETS[params.get("preset")]) {
+    activePresetKey = params.get("preset");
+    state = Object.assign({}, ENG.PRESETS[activePresetKey].params);
+  }
+  if (params.get("stack") && ENG.STACKS[params.get("stack")]) state.stack = params.get("stack");
+  ENG.VAR_META.forEach(m => {
+    if (params.has(m.key)) {
+      const v = parseFloat(params.get(m.key));
+      if (!Number.isNaN(v)) state[m.key] = Math.max(m.min, Math.min(m.max, v));
+    }
+  });
+  if (params.get("style")) prefs.style = params.get("style");
+  if (params.get("calm") === "1") prefs.calm = true;
+  if (params.get("silent") === "1") prefs.silent = true;
+
+  buildControlsUI();
+  syncSlidersFromState();
+  updateTelemetryUI();
+  renderVidChapters();
+  updateVidUI(0);
+  applyPrefs();
+
+  const tab = params.get("tab");
+  if (tab === "video" || tab === "guide") switchMainTab(tab);
+
+  // Also sync exact chapter timestamps from chapters.json if served over HTTP
+  fetch("chapters.json").then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || !d.chapters) return;
+    d.chapters.forEach((c, i) => {
+      if (VID_CHAPTERS[i]) { VID_CHAPTERS[i].start = c.start; VID_CHAPTERS[i].dur = c.dur; }
+    });
+    renderVidChapters();
+    updateVidUI(cmpVideo.currentTime || 0);
+  }).catch(() => {});
+
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

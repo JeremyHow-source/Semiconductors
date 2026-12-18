@@ -1,0 +1,77 @@
+{
+  "total": 246.33,
+  "chapters": [
+    {
+      "num": 1,
+      "id": "cmp_01_overview",
+      "stage": "STAGE 1 · GLOBAL PLANARIZATION",
+      "title": "WHY CMP ENABLES MULTILAYER CHIPS — 3-PLATEN DIDO ARCHITECTURE",
+      "start": 0.0,
+      "dur": 29.67,
+      "narration": "Modern logic and memory chips stack over fifteen microscopic copper interconnect layers. Extreme ultraviolet lithography has a depth of focus measured in tens of nanometers, so any surface step height immediately blurs printed transistors. Chemical Mechanical Planarization solves this inside a three-platen dry-in, dry-out tool: Platen One clears bulk overburden, Platen Two lands selectively on the barrier, Platen Three buffs away micro-scratches, and an integrated cleaner removes nanoscale residue."
+    },
+    {
+      "num": 2,
+      "id": "cmp_02_preston_stribeck",
+      "stage": "STAGE 2 · PRESTON & STRIBECK TRIBOLOGY",
+      "title": "PRESTON MRR = Kp·P·V & STRIBECK LUBRICATION REGIMES",
+      "start": 29.67,
+      "dur": 31.04,
+      "narration": "Material removal rate follows Preston's equation: proportional to downforce pressure times relative velocity. Yet cranking pressure or speed blindly drives the wafer off the optimal Stribeck curve. At high pressure and slow speed, the pad collapses into boundary contact—triggering friction spikes, micro-scratches, and low-k dielectric delamination. At low pressure and excessive speed, the wafer hydroplanes on a thick slurry cushion and removal collapses. Stable CMP lives right inside the mixed-lubrication window."
+    },
+    {
+      "num": 3,
+      "id": "cmp_03_chemistry_bta",
+      "stage": "STAGE 3 · CHEMO-MECHANICAL SYNERGY",
+      "title": "H₂O₂ OXIDATION, BTA PASSIVATION & GALVANIC CORROSION PITTING",
+      "start": 60.71,
+      "dur": 31.04,
+      "narration": "Pure mechanical abrasion tears copper; pure chemical etching dissolves valleys as fast as peaks, destroying planarity. Copper CMP balances two chemicals: hydrogen peroxide oxidizes copper into a soft oxide skin, while benzotriazole—BTA—forms a protective monolayer inside recessed valleys. Pad asperities shear only the high peaks flat while BTA shields the trenches. Starve BTA or overdose peroxide, and galvanic coupling at the copper-barrier interface carves deep corrosion pits."
+    },
+    {
+      "num": 4,
+      "id": "cmp_04_dishing_erosion",
+      "stage": "STAGE 4 · PATTERN-DENSITY DEFECTS",
+      "title": "WIDE-PAD COPPER DISHING vs. DENSE-ARRAY OXIDE EROSION",
+      "start": 91.75,
+      "dur": 32.21,
+      "narration": "Once bulk copper clears and hits the hard tantalum nitride barrier, overpolishing exposes two classic layout defects. Over wide isolated copper bond pads, compliant polyurethane pad asperities bow downward and scoop out a concave trough called dishing—thinning metal lines and slashing electromigration lifetime. Meanwhile, over dense fine arrays with high copper density, excess downforce concentrates onto narrow dielectric walls, causing oxide erosion. Eddy-current and optical endpointing stop overpolish before either defect ruins yield."
+    },
+    {
+      "num": 5,
+      "id": "cmp_05_pad_glazing",
+      "stage": "STAGE 5 · PAD CONDITIONING PHYSICS",
+      "title": "POLYURETHANE PAD GLAZING vs. IN-SITU DIAMOND CONDITIONING",
+      "start": 123.96,
+      "dur": 29.75,
+      "narration": "Like silicon carbide sandpaper in metallography, a polyurethane polishing pad degrades rapidly if left unconditioned. Heat, shear pressure, and dried slurry flatten the microscopic foam asperities into a smooth glazed crust. Once glazed, slurry transport collapses, removal rate plummets, and trapped agglomerates scratch the wafer. An oscillating diamond-grit conditioner disk continuously micro-cuts fresh asperities in situ—stabilizing removal rate across hundreds of production wafers."
+    },
+    {
+      "num": 6,
+      "id": "cmp_06_scratches_lpc",
+      "stage": "STAGE 6 · MICRO-SCRATCHING & CHATTER",
+      "title": "LARGE PARTICLE COUNT (LPC) AGGLOMERATES & VIBRATION CHATTER",
+      "start": 153.71,
+      "dur": 30.0,
+      "narration": "One single oversized abrasive agglomerate can kill an entire die. While primary silica or ceria particles measure thirty to one hundred nanometers, pH drift, shear drying, or poor filtration creates a large-particle-count tail above half a micron. Pressed beneath a stiff pad—or bounced by unisolated stick-slip vibration—these agglomerates plow micro-scratches and chatter marks across fragile ultra-low-k dielectrics. Point-of-use filtration and active pneumatic isolation keep defect density near zero."
+    },
+    {
+      "num": 7,
+      "id": "cmp_07_wiwnu_ring",
+      "stage": "STAGE 7 · 300mm WAFER UNIFORMITY",
+      "title": "MULTI-ZONE CARRIER MEMBRANE & RETAINING-RING EDGE CONTROL",
+      "start": 183.71,
+      "dur": 28.83,
+      "narration": "Even perfect nanoscale chemistry fails if the three-hundred-millimeter wafer edge polishes faster than the center. A flexible multi-zone pneumatic carrier applies independent pressures across five concentric zones, while a rigid PEEK retaining ring pre-compresses the incoming pad just ahead of the wafer perimeter. Set retaining-ring pressure too low, and edge roll-off ruins outer dies; set it too high, and the edge under-polishes. Balancing ring ratio locks within-wafer non-uniformity below three percent."
+    },
+    {
+      "num": 8,
+      "id": "cmp_08_post_cmp_clean",
+      "stage": "STAGE 8 · POST-CMP CLEANING",
+      "title": "PVA BRUSH, MEGASONICS, ZETA POTENTIAL & MARANGONI DRY",
+      "start": 212.54,
+      "dur": 33.79,
+      "narration": "A wafer leaves Platen Three coated in billions of abrasive nanoparticles and organic inhibitors. If dried directly, capillary forces weld particles permanently onto the surface and leave silica watermarks. Integrated post-CMP cleaning combines megasonic micro-streaming, soft double-sided PVA roller brushes, and pH-tuned chemistry that drives wafer and particle zeta potentials equally negative—so loosened particles electrostatically repel and flush away. Finally, an IPA Marangoni spin-rinse-dry leaves a spotless, watermark-free wafer."
+    }
+  ]
+}

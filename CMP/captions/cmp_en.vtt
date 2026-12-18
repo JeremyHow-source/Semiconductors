@@ -1,0 +1,201 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:05.327
+Modern logic and memory chips stack over fifteen microscopic copper interconnect layers.
+
+2
+00:00:05.377 --> 00:00:10.220
+Extreme ultraviolet lithography has a depth of focus measured in tens of nanometers,
+
+3
+00:00:10.270 --> 00:00:14.007
+so any surface step height immediately blurs printed transistors.
+
+4
+00:00:14.057 --> 00:00:21.231
+Chemical Mechanical Planarization solves this inside a three-platen dry-in, dry-out tool: Platen One clears bulk overburden,
+
+5
+00:00:21.281 --> 00:00:29.270
+Platen Two lands selectively on the barrier, Platen Three buffs away micro-scratches, and an integrated cleaner removes nanoscale residue.
+
+6
+00:00:29.920 --> 00:00:36.338
+Material removal rate follows Preston's equation: proportional to downforce pressure times relative velocity.
+
+7
+00:00:36.388 --> 00:00:41.500
+Yet cranking pressure or speed blindly drives the wafer off the optimal Stribeck curve.
+
+8
+00:00:41.550 --> 00:00:45.832
+At high pressure and slow speed, the pad collapses into boundary contact—
+
+9
+00:00:45.882 --> 00:00:50.519
+triggering friction spikes, micro-scratches, and low-k dielectric delamination.
+
+10
+00:00:50.569 --> 00:00:52.655
+At low pressure and excessive speed,
+
+11
+00:00:52.705 --> 00:00:56.809
+the wafer hydroplanes on a thick slurry cushion and removal collapses.
+
+12
+00:00:56.859 --> 00:01:00.310
+Stable CMP lives right inside the mixed-lubrication window.
+
+13
+00:01:00.960 --> 00:01:03.335
+Pure mechanical abrasion tears copper;
+
+14
+00:01:03.385 --> 00:01:08.376
+pure chemical etching dissolves valleys as fast as peaks, destroying planarity.
+
+15
+00:01:08.426 --> 00:01:15.588
+Copper CMP balances two chemicals: hydrogen peroxide oxidizes copper into a soft oxide skin, while benzotriazole—
+
+16
+00:01:15.638 --> 00:01:19.225
+BTA—forms a protective monolayer inside recessed valleys.
+
+17
+00:01:19.275 --> 00:01:24.139
+Pad asperities shear only the high peaks flat while BTA shields the trenches.
+
+18
+00:01:24.189 --> 00:01:26.181
+Starve BTA or overdose peroxide,
+
+19
+00:01:26.231 --> 00:01:31.350
+and galvanic coupling at the copper-barrier interface carves deep corrosion pits.
+
+20
+00:01:32.000 --> 00:01:35.894
+Once bulk copper clears and hits the hard tantalum nitride barrier,
+
+21
+00:01:35.944 --> 00:01:38.778
+overpolishing exposes two classic layout defects.
+
+22
+00:01:38.828 --> 00:01:46.666
+Over wide isolated copper bond pads, compliant polyurethane pad asperities bow downward and scoop out a concave trough called dishing—
+
+23
+00:01:46.716 --> 00:01:50.198
+thinning metal lines and slashing electromigration lifetime.
+
+24
+00:01:50.248 --> 00:01:53.671
+Meanwhile, over dense fine arrays with high copper density,
+
+25
+00:01:53.721 --> 00:01:58.498
+excess downforce concentrates onto narrow dielectric walls, causing oxide erosion.
+
+26
+00:01:58.548 --> 00:02:03.560
+Eddy-current and optical endpointing stop overpolish before either defect ruins yield.
+
+27
+00:02:04.210 --> 00:02:07.051
+Like silicon carbide sandpaper in metallography,
+
+28
+00:02:07.101 --> 00:02:11.146
+a polyurethane polishing pad degrades rapidly if left unconditioned.
+
+29
+00:02:11.196 --> 00:02:17.530
+Heat, shear pressure, and dried slurry flatten the microscopic foam asperities into a smooth glazed crust.
+
+30
+00:02:17.580 --> 00:02:21.325
+Once glazed, slurry transport collapses, removal rate plummets,
+
+31
+00:02:21.375 --> 00:02:23.915
+and trapped agglomerates scratch the wafer.
+
+32
+00:02:23.965 --> 00:02:29.576
+An oscillating diamond-grit conditioner disk continuously micro-cuts fresh asperities in situ—
+
+33
+00:02:29.626 --> 00:02:33.310
+stabilizing removal rate across hundreds of production wafers.
+
+34
+00:02:33.960 --> 00:02:37.724
+One single oversized abrasive agglomerate can kill an entire die.
+
+35
+00:02:37.774 --> 00:02:43.064
+While primary silica or ceria particles measure thirty to one hundred nanometers, pH drift,
+
+36
+00:02:43.114 --> 00:02:48.287
+shear drying, or poor filtration creates a large-particle-count tail above half a micron.
+
+37
+00:02:48.337 --> 00:02:52.630
+Pressed beneath a stiff pad—or bounced by unisolated stick-slip vibration—
+
+38
+00:02:52.680 --> 00:02:58.322
+these agglomerates plow micro-scratches and chatter marks across fragile ultra-low-k dielectrics.
+
+39
+00:02:58.372 --> 00:03:03.310
+Point-of-use filtration and active pneumatic isolation keep defect density near zero.
+
+40
+00:03:03.960 --> 00:03:10.283
+Even perfect nanoscale chemistry fails if the three-hundred-millimeter wafer edge polishes faster than the center.
+
+41
+00:03:10.333 --> 00:03:15.817
+A flexible multi-zone pneumatic carrier applies independent pressures across five concentric zones,
+
+42
+00:03:15.867 --> 00:03:21.407
+while a rigid PEEK retaining ring pre-compresses the incoming pad just ahead of the wafer perimeter.
+
+43
+00:03:21.457 --> 00:03:25.432
+Set retaining-ring pressure too low, and edge roll-off ruins outer dies;
+
+44
+00:03:25.482 --> 00:03:27.947
+set it too high, and the edge under-polishes.
+
+45
+00:03:27.997 --> 00:03:32.140
+Balancing ring ratio locks within-wafer non-uniformity below three percent.
+
+46
+00:03:32.790 --> 00:03:38.684
+A wafer leaves Platen Three coated in billions of abrasive nanoparticles and organic inhibitors.
+
+47
+00:03:38.734 --> 00:03:45.372
+If dried directly, capillary forces weld particles permanently onto the surface and leave silica watermarks.
+
+48
+00:03:45.422 --> 00:03:57.137
+Integrated post-CMP cleaning combines megasonic micro-streaming, soft double-sided PVA roller brushes, and pH-tuned chemistry that drives wafer and particle zeta potentials equally negative—
+
+49
+00:03:57.187 --> 00:04:00.914
+so loosened particles electrostatically repel and flush away.
+
+50
+00:04:00.964 --> 00:04:05.930
+Finally, an IPA Marangoni spin-rinse-dry leaves a spotless, watermark-free wafer.
