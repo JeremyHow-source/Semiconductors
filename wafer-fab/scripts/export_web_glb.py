@@ -93,6 +93,8 @@ def materialize_point_instancers():
 
             if pi_name == "Vehicles":
                 item_name = f"OHT_{idx + 1:02d}"
+            elif pi_name == "ExpressVehicles":
+                item_name = f"OHTExp_{idx + 1:02d}"
             elif pi_name == "CeilingFFUGrid":
                 item_name = f"FFU_{idx + 1:03d}"
             elif pi_name == "StructuralColumns":
@@ -149,12 +151,21 @@ def main():
             mesh.update()
 
     for mat in bpy.data.materials:
-        if "YellowRoomGlass" in mat.name and mat.node_tree:
-            mat.blend_method = "BLEND" if hasattr(mat, "blend_method") else None
-            for node in mat.node_tree.nodes:
-                if node.type == "BSDF_PRINCIPLED":
-                    node.inputs["Alpha"].default_value = 0.28
-                    node.inputs["Roughness"].default_value = 0.12
+        if not mat.node_tree:
+            continue
+        bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf is None:
+            continue
+        if "YellowRoomGlass" in mat.name or "TSMC3DFabricGlass" in mat.name:
+            if hasattr(mat, "blend_method"):
+                mat.blend_method = "BLEND"
+            bsdf.inputs["Alpha"].default_value = 0.28
+            bsdf.inputs["Roughness"].default_value = 0.12
+        elif "ProcessGlassMat" in mat.name or "SafetyGlassMat" in mat.name:
+            if hasattr(mat, "blend_method"):
+                mat.blend_method = "BLEND"
+            bsdf.inputs["Alpha"].default_value = 0.22
+            bsdf.inputs["Roughness"].default_value = 0.10
 
     bpy.ops.export_scene.gltf(
         filepath=str(OUT_GLB),

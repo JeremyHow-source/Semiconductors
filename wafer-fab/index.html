@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>300mm Wafer Fab — Interactive 3D Walkthrough &amp; Collaborative Build</title>
+<title>300mm Wafer Fab — TSMC GigaFab Benchmark, 3D Walkthrough &amp; Collaborative Build</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23061325' stroke='%2334d399' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%2338bdf8' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23f59e0b'/%3E%3C/svg%3E">
+<script src="../vendor/marked/marked.min.js"></script>
 <script type="importmap">
 {
   "imports": {
@@ -64,15 +66,15 @@
   /* ===== TOP HUD BAR ===== */
   .topbar {
     position: fixed;
-    top: 12px;
+    top: 10px;
     left: 12px;
     right: 12px;
     z-index: 30;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 8px 12px;
+    gap: 8px;
+    padding: 6px 10px;
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -84,21 +86,21 @@
   .brand-group {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
   }
   .back-link {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    border-radius: 8px;
+    gap: 5px;
+    padding: 5px 8px;
+    border-radius: 7px;
     background: rgba(56, 189, 248, 0.10);
     border: 1px solid var(--border);
     color: var(--accent);
     text-decoration: none;
     font-weight: 600;
-    font-size: 12.5px;
+    font-size: 11.5px;
     white-space: nowrap;
     transition: background 0.18s, border-color 0.18s;
   }
@@ -107,37 +109,37 @@
   .brand-title {
     display: flex;
     flex-direction: column;
-    line-height: 1.2;
+    line-height: 1.15;
   }
   .brand-title strong {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
     color: #f1f5f9;
     letter-spacing: 0.01em;
   }
   .brand-title span {
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--muted);
   }
 
   .mode-group, .action-group {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     flex-wrap: wrap;
   }
 
   .hud-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 7px 12px;
-    min-height: 36px;
-    border-radius: 8px;
+    gap: 5px;
+    padding: 5px 9px;
+    min-height: 32px;
+    border-radius: 7px;
     border: 1px solid var(--border);
     background: rgba(18, 38, 69, 0.72);
     color: var(--text);
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
@@ -246,7 +248,7 @@
     top: 72px;
     right: 12px;
     bottom: 76px;
-    width: 348px;
+    width: 392px;
     max-width: calc(100vw - 24px);
     z-index: 25;
     display: flex;
@@ -266,23 +268,24 @@
   }
   .drawer-tabs {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.25fr 0.95fr 0.9fr;
     border-bottom: 1px solid var(--border);
     background: rgba(6, 19, 37, 0.65);
   }
   .drawer-tab {
-    padding: 11px 10px;
+    padding: 11px 6px;
     background: transparent;
     border: none;
     border-bottom: 2px solid transparent;
     color: var(--muted);
-    font-size: 12.5px;
+    font-size: 11.8px;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
+    white-space: nowrap;
     transition: color 0.15s, border-color 0.15s;
   }
   .drawer-tab:hover { color: var(--text); }
@@ -444,6 +447,86 @@
   .insp-stat strong { font-size: 12px; color: #f1f5f9; }
   .insp-desc { font-size: 12.5px; color: #cbd5e1; line-height: 1.55; }
   .insp-cta-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* TSMC Benchmark Cards & Ownership Badges */
+  .tsmc-card {
+    padding: 11px 12px; border-radius: 10px; background: rgba(14, 34, 62, 0.78);
+    border: 1px solid rgba(52, 211, 153, 0.35); display: flex; flex-direction: column; gap: 8px;
+  }
+  .tsmc-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .tsmc-card-head strong { font-size: 12.2px; color: #f8fafc; text-transform: uppercase; letter-spacing: 0.04em; }
+  .own-badge {
+    font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+  }
+  .own-badge.inhouse { background: rgba(52, 211, 153, 0.22); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.55); }
+  .own-badge.codev   { background: rgba(245, 158, 11, 0.22); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.55); }
+  .own-badge.vendor  { background: rgba(56, 189, 248, 0.20); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+  .node-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .node-btn {
+    padding: 6px 5px; border-radius: 7px; border: 1px solid var(--border);
+    background: rgba(6, 19, 37, 0.72); color: #cbd5e1; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .node-btn.active { background: var(--emerald); color: #042117; border-color: var(--emerald); }
+  .bench-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .bench-kpi { padding: 7px 8px; border-radius: 7px; background: rgba(6, 19, 37, 0.65); border: 1px solid rgba(148, 170, 198, 0.16); }
+  .bench-kpi label { display: block; font-size: 9.8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .bench-kpi strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #f8fafc; }
+  .bench-vs {
+    font-size: 11.4px; color: #cbd5e1; line-height: 1.48; padding: 7px 9px;
+    border-radius: 7px; background: rgba(6, 19, 37, 0.62); border-left: 3px solid var(--emerald);
+  }
+  .equip-item {
+    padding: 9px 10px; border-radius: 9px; background: rgba(18, 38, 69, 0.64);
+    border: 1px solid rgba(56, 189, 248, 0.16); cursor: pointer; transition: all 0.14s;
+  }
+  .equip-item:hover { border-color: var(--border-strong); background: rgba(26, 52, 92, 0.86); }
+  .equip-item.selected { border-color: var(--emerald); box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.4); }
+  .equip-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 3px; }
+  .equip-head strong { font-size: 12.2px; color: #f8fafc; line-height: 1.28; }
+  .equip-vendor { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.6px; color: var(--accent); margin-bottom: 3px; }
+  .equip-role { font-size: 11.3px; color: #cbd5e1; line-height: 1.4; }
+
+  /* Floating 3D TSMC Benchmark Callout Pills */
+  #bench-labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
+  .bench-hotspot {
+    position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px;
+    border-radius: 999px; background: rgba(5, 22, 36, 0.92);
+    border: 1px solid rgba(52, 211, 153, 0.78); color: #d1fae5;
+    font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); transition: transform 0.15s, background 0.15s;
+  }
+  .bench-hotspot:hover { transform: translate(-50%, -55%) scale(1.04); background: rgba(10, 42, 62, 0.98); border-color: #6ee7b7; z-index: 20; }
+  .bench-hotspot.compact { padding: 3px; gap: 0; opacity: 0.84; }
+  .bench-hotspot.compact span:last-child { display: none; }
+  .bench-hotspot.compact:hover { padding: 3px 10px 3px 4px; gap: 6px; opacity: 1; }
+  .bench-hotspot.compact:hover span:last-child { display: inline; }
+  .bench-orb {
+    display: inline-flex; align-items: center; justify-content: center; width: 21px; height: 21px;
+    border-radius: 50%; background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+    color: #041d15; font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 900;
+  }
+
+  /* TSMC Dossier Reader Modal */
+  .dossier-card {
+    width: 100%; max-width: 900px; height: 86vh; display: flex; flex-direction: column;
+    background: #081529; border: 1px solid var(--border-strong); border-radius: 14px;
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.78); overflow: hidden;
+  }
+  .dossier-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 13px 18px; background: #0c213f; border-bottom: 1px solid var(--border);
+  }
+  .dossier-body { flex: 1; overflow-y: auto; padding: 18px 24px 30px; color: #dbe7f5; line-height: 1.65; font-size: 13.5px; }
+  .dossier-body h1 { font-size: 19px; color: #f8fafc; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .dossier-body h2 { font-size: 16px; color: #6ee7b7; margin: 20px 0 9px; padding-top: 8px; border-top: 1px solid rgba(56, 189, 248, 0.16); }
+  .dossier-body p { margin-bottom: 9px; }
+  .dossier-body ul, .dossier-body ol { margin: 0 0 11px 20px; }
+  .dossier-body li { margin-bottom: 5px; }
+  .dossier-body a { color: #38bdf8; text-decoration: underline; }
+  .dossier-body table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 12px; display: block; overflow-x: auto; }
+  .dossier-body th, .dossier-body td { border: 1px solid rgba(56, 189, 248, 0.22); padding: 7px 9px; text-align: left; }
+  .dossier-body th { background: rgba(17, 37, 69, 0.92); color: #7dd3fc; }
   .btn-primary {
     flex: 1;
     padding: 8px 12px;
@@ -811,12 +894,13 @@
 
 <div id="canvas-wrap" aria-label="Interactive 300mm Semiconductor Wafer Fab 3D Viewport"></div>
 <div id="pin-labels-layer" aria-hidden="false"></div>
+<div id="bench-labels-layer" aria-label="TSMC GigaFab 3D Benchmark Callouts"></div>
 
 <!-- LOADING OVERLAY -->
 <div class="loader-overlay" id="loader">
   <div class="spinner" aria-hidden="true"></div>
-  <strong style="font-size:15px;color:#e0f2fe;">Loading 300mm Semiconductor Wafer Fab…</strong>
-  <span style="font-size:12px;color:#94aac6;">OpenUSD → WebGL · 4 Cleanroom Zones · 17 Tools · Dual-Lane OHT</span>
+  <strong style="font-size:15px;color:#e0f2fe;">Loading TSMC-Benchmarked 300mm GigaFab…</strong>
+  <span style="font-size:12px;color:#94aac6;">OpenUSD → WebGL · 5 Zones (N2/A16 + 3DFabric) · 20 Vendor &amp; In-House Tools · Multi-Level OHT</span>
 </div>
 
 <!-- TOP HUD BAR -->
@@ -830,8 +914,8 @@
       CMP 3D Lab →
     </a>
     <div class="brand-title">
-      <strong>300mm Semiconductor Wafer Fab · 3D Lab</strong>
-      <span>Interactive Walkthrough &amp; Collaborative Community Build</span>
+      <strong>300mm GigaFab · TSMC N2/A16/3DFabric</strong>
+      <span>In-House vs Tier-1 Vendor Equipment · Multi-Level OHT</span>
     </div>
   </div>
 
@@ -859,9 +943,11 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8V5h10v3"/><circle cx="8" cy="18" r="1"/><circle cx="16" cy="18" r="1"/></svg>
       OHT Live
     </button>
-    <button class="hud-btn" id="btn-drawer" title="Toggle Community Suggestions & Tool Inspector drawer">
+    <button class="hud-btn active" id="btn-bench-hotspots" title="Toggle floating 3D TSMC benchmark zone callouts">TSMC Labels <span class="kbd">I</span></button>
+    <button class="hud-btn" id="btn-open-dossier" style="border-color:rgba(52,211,153,0.55);color:#6ee7b7;" title="Read complete TSMC GigaFab Benchmark Dossier & Equipment Roster">TSMC Dossier <span class="kbd">D</span></button>
+    <button class="hud-btn" id="btn-drawer" title="Toggle TSMC Benchmark, Equipment Inspector & Community Pins drawer">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      Pins <span class="count-pill" id="pin-count-badge">0</span>
+      Studio <span class="count-pill" id="pin-count-badge">0</span>
     </button>
   </div>
 </header>
@@ -908,14 +994,51 @@
 </div>
 
 <!-- RIGHT COLLAPSIBLE DRAWER -->
-<aside class="drawer" id="drawer" aria-label="Community suggestions and equipment inspector">
+<aside class="drawer" id="drawer" aria-label="TSMC GigaFab benchmark, equipment inspector, and community suggestions">
   <div class="drawer-tabs" role="tablist">
-    <button class="drawer-tab active" id="tab-pins" role="tab" aria-selected="true">Community Pins (<span id="tab-pin-count">0</span>)</button>
-    <button class="drawer-tab" id="tab-inspector" role="tab" aria-selected="false">Tool Inspector</button>
+    <button class="drawer-tab active" id="tab-tsmc" role="tab" aria-selected="true">TSMC Benchmark</button>
+    <button class="drawer-tab" id="tab-inspector" role="tab" aria-selected="false">Inspector</button>
+    <button class="drawer-tab" id="tab-pins" role="tab" aria-selected="false">Pins (<span id="tab-pin-count">0</span>)</button>
   </div>
 
-  <!-- TAB 1: COMMUNITY SUGGESTIONS -->
-  <div class="drawer-body" id="panel-pins">
+  <!-- TAB 1: TSMC GIGAFAB BENCHMARK + PROPRIETARY IN-HOUSE VS VENDOR ROSTER -->
+  <div class="drawer-body" id="panel-tsmc">
+    <div class="tsmc-card">
+      <div class="tsmc-card-head">
+        <strong>TSMC Foundry Node Benchmark</strong>
+        <span class="own-badge inhouse" id="node-hvm-badge">Fab 20 / 22 · HVM</span>
+      </div>
+      <div class="node-seg" role="group" aria-label="Select TSMC node benchmark">
+        <button class="node-btn active" data-node="n2">N2 Nanosheet</button>
+        <button class="node-btn" data-node="a16">A16 Super Power</button>
+        <button class="node-btn" data-node="a14">A14 NanoFlex Pro</button>
+      </div>
+      <div class="bench-grid">
+        <div class="bench-kpi"><label>Logic Density</label><strong id="bk-density">~313 MTr/mm²</strong></div>
+        <div class="bench-kpi"><label>Power Delivery</label><strong id="bk-power">Frontside (N2)</strong></div>
+        <div class="bench-kpi"><label>GigaFab Target</label><strong id="bk-wspm">100k+ WSPM</strong></div>
+        <div class="bench-kpi"><label>3DFabric Pairing</label><strong id="bk-pkg">CoWoS-L + SoIC-X</strong></div>
+      </div>
+      <div class="bench-vs" id="bk-vs-note"></div>
+    </div>
+
+    <div class="tsmc-card" style="border-color:rgba(56,189,248,0.32);">
+      <div class="tsmc-card-head">
+        <strong>3D Equipment Ownership Filter</strong>
+        <span style="font-size:10.5px;color:var(--muted);" id="equip-count-lbl">22 Systems</span>
+      </div>
+      <div class="filter-pills" id="owner-filters">
+        <button class="pill-btn active" data-owner="all">All (22)</button>
+        <button class="pill-btn" data-owner="inhouse" style="border-color:rgba(52,211,153,0.45);color:#6ee7b7;">TSMC In-House (5)</button>
+        <button class="pill-btn" data-owner="codev" style="border-color:rgba(245,158,11,0.45);color:#fde68a;">Taiwan Co-Dev (3)</button>
+        <button class="pill-btn" data-owner="vendor">Tier-1 Vendors (14)</button>
+      </div>
+      <div id="equip-roster-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: COMMUNITY SUGGESTIONS -->
+  <div class="drawer-body" id="panel-pins" style="display:none;">
     <div class="filter-row">
       <div class="filter-pills" id="pin-filters">
         <button class="pill-btn active" data-filter="all">All</button>
@@ -945,16 +1068,34 @@
 <div class="bottom-dock">
   <nav class="zone-strip" aria-label="Jump to wafer fab zone">
     <button class="zone-btn active" data-zone="main_aisle">Main Aisle</button>
-    <button class="zone-btn" data-zone="litho">1 · Litho</button>
-    <button class="zone-btn" data-zone="etch_dep">2 · Etch &amp; Dep</button>
+    <button class="zone-btn" data-zone="litho">1 · EUV Litho</button>
+    <button class="zone-btn" data-zone="etch_dep">2 · GAA Etch/Dep</button>
     <button class="zone-btn" data-zone="cmp_clean">3 · CMP &amp; Clean</button>
     <button class="zone-btn" data-zone="metrology">4 · Metrology</button>
-    <button class="zone-btn" data-zone="oht_rail">OHT Rail</button>
+    <button class="zone-btn" data-zone="packaging" style="border-color:rgba(52,211,153,0.45);color:#6ee7b7;">5 · 3DFabric &amp; SMP</button>
+    <button class="zone-btn" data-zone="oht_rail">Multi-OHT</button>
     <button class="zone-btn" data-zone="overview">Overview</button>
   </nav>
   <div class="telemetry-pill" aria-live="polite">
     <span id="telem-zone">Zone 1 · Litho</span>
     <span>USD <strong id="telem-coords">(0.0, -19.2, 1.7)</strong></span>
+  </div>
+</div>
+
+<!-- IN-APP TSMC GIGAFAB BENCHMARK DOSSIER MODAL -->
+<div class="modal-backdrop" id="dossier-modal" role="dialog" aria-modal="true" aria-labelledby="dossier-title">
+  <div class="dossier-card">
+    <div class="dossier-head">
+      <div>
+        <h2 id="dossier-title" style="font-size:15.5px;color:#f8fafc;">TSMC GigaFab Benchmark &amp; Equipment Roster</h2>
+        <span style="font-size:11.5px;color:var(--muted);">N2 / A16 SPR / A14 · Proprietary In-House vs. Taiwan Co-Developed vs. Tier-1 Vendors</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <a class="back-link" href="./TSMC_GigaFab_Benchmark.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a>
+        <button class="modal-close" id="btn-dossier-close" aria-label="Close TSMC dossier">×</button>
+      </div>
+    </div>
+    <div class="dossier-body" id="dossier-body">Loading TSMC GigaFab benchmark dossier…</div>
   </div>
 </div>
 
@@ -1051,75 +1192,306 @@ const BLOCK_PRESETS = {
   pin:     { label: 'Note Pin Only',   color: 0xf87171, size: [0.35, 0.35, 0.35] },
 };
 
-const TOOL_CATALOG = {
-  Litho_EUV: {
-    name: 'EUV / DUV Lithography Scanner',
-    zone: 'Zone 1: Photolithography (Yellow Room)',
-    footprint: '5.4m × 4.2m × 3.2m',
-    role: '13.5nm EUV wafer exposure scanner with dual-stage reticle/wafer chucks, EFEM 3-load-port FOUP interface, and amber UV-filtered cleanroom isolation.',
+const TSMC_NODE_BENCHMARKS = {
+  n2: {
+    badge: 'Fab 20 / 22 · HVM',
+    density: '~313 MTr/mm² (HD)',
+    power: 'Frontside + NanoFlex',
+    wspm: '100k+ WSPM GigaFab',
+    pkg: 'CoWoS-L + SoIC-X',
+    vs: '<strong>vs. Intel 18A (~238 MTr/mm²) &amp; Samsung SF2 (~231 MTr/mm²):</strong> Highest high-density cell scaling (+31% over 18A), 10–15% faster or 25–30% lower power vs N3E, backed by 65–70%+ HVM yield &amp; Super Manufacturing Platform (SMP) fleet matching.',
   },
-  Etch_Cluster: {
-    name: 'Plasma Etch Cluster Tool',
-    zone: 'Zone 2: Etch & Deposition',
-    footprint: '4.4m × 3.4m × 2.4m',
-    role: 'Multi-chamber radial vacuum transfer cluster (ICP/CCP plasma etch) for high-aspect-ratio HAR contact/TSV/fin patterning with centralized wafer handler.',
+  a16: {
+    badge: 'Late 2026–27 · AI/HPC',
+    density: '~335+ MTr/mm² (Eff.)',
+    power: 'Super Power Rail (SPR)',
+    wspm: '70% CAGR N2/A16 Ramp',
+    pkg: 'CoWoS-L 5.5× + HBM4',
+    vs: '<strong>vs. Intel 18A PowerVia &amp; Samsung SF2P:</strong> Direct backside source/drain contacts (SPR) slash IR drop and free frontside routing, delivering 15–20% lower power and 8–10% higher speed vs N2P specifically for mega-reticle AI accelerators.',
   },
-  Dep_CVD: {
-    name: 'CVD / ALD Deposition Cluster',
-    zone: 'Zone 2: Etch & Deposition',
-    footprint: '4.6m × 3.4m × 2.5m',
-    role: 'Thin-film PECVD / Atomic Layer Deposition cluster tool depositing high-k dielectrics, barrier liners (TaN/TiN), and inter-metal dielectric stacks.',
-  },
-  CMP_Polisher: {
-    name: 'Chemical Mechanical Planarization (CMP)',
-    zone: 'Zone 3: CMP & Wet Clean',
-    footprint: '5.2m × 3.2m × 2.2m',
-    role: 'Multi-platen slurry polishing + post-CMP megasonic brush cleaner for Cu damascene overburden removal and global wafer planarization.',
-  },
-  WetClean: {
-    name: 'Single-Wafer Wet Clean Bench',
-    zone: 'Zone 3: CMP & Wet Clean',
-    footprint: '4.2m × 3.2m × 2.3m',
-    role: 'Spin-rinse-dry chemical cleaning tool (SC1/SC2, DHF, SPM) removing nanoscale particles, native oxides, and post-etch polymers.',
-  },
-  Metrology_SEM: {
-    name: 'Inline CD-SEM / Defect Metrology',
-    zone: 'Zone 4: Metrology & FOUP Stocker',
-    footprint: '2.8m × 2.4m × 2.1m',
-    role: 'Automated Critical Dimension Scanning Electron Microscope measuring sub-10nm gate/pitch uniformity, overlay error, and killer defect maps.',
-  },
-  FOUP_Stocker: {
-    name: 'Automated FOUP Stocker (AMHS)',
-    zone: 'Zone 4: Metrology & FOUP Stocker',
-    footprint: '3.4m × 4.8m × 4.0m',
-    role: 'High-density N2-purged automated carousel storing 25-wafer 300mm FOUP pods, interfaced directly to the overhead OHT transport loop.',
-  },
-  OHT_: {
-    name: 'Overhead Hoist Transport (OHT) Shuttle',
-    zone: 'Spine Overhead Monorail (Z = 3.65m)',
-    footprint: '0.82m × 0.56m × 0.85m',
-    role: 'Ceiling-suspended linear-motor carrier delivering 300mm FOUP pods directly onto tool EFEM load ports at >3 m/s without floor congestion.',
+  a14: {
+    badge: '2028 · 2nd-Gen GAA',
+    density: '~375+ MTr/mm² (1.2×)',
+    power: 'NanoFlex Pro + SPR',
+    wspm: '9 Fab Phases / Yr',
+    pkg: 'SoIC-X + Multi-Reticle',
+    vs: '<strong>Next-Gen Leap:</strong> Second-generation nanosheet architecture yields 10–15% higher speed or 30% lower power than N2 with ~1.2× density jump, pathfinding ASML High-NA EUV (EXE:5000) alongside TSMC in-house CNT EUV pellicles.',
   },
 };
 
+const EQUIPMENT_ROSTER = {
+  Litho_EUV_L1: {
+    name: 'ASML Twinscan NXE:3800E + TEL LITHIUS Pro Z',
+    vendor: 'ASML (NL) + Tokyo Electron (JP)',
+    owner: 'vendor', ownerLabel: 'Tier-1 Vendor',
+    zone: 'Zone 1: Photolithography (Yellow Room)',
+    footprint: '5.8m × 4.2m × 3.2m',
+    nodeRole: 'N3P / N2 / A16 0.33 NA High-Volume EUV Patterning',
+    role: '220+ WPH 13.5 nm EUV scanner physically bridged inline to Tokyo Electron CLEAN TRACK LITHIUS Pro Z resist coater/developer with Gudeng EUV Dual-Pod reticle port.',
+    moat: 'TSMC pairs ASML hardware with proprietary optical proximity correction (OPC), TSMC-built CNT pellicles, and SMP fleet overlay matching across GigaFabs.',
+    repoLink: '../index.html?book=fa-ic', repoLabel: 'FA of ICs Notes →',
+  },
+  Litho_EUV_L2: {
+    name: 'ASML Twinscan EXE:5000 (0.55 NA High-NA EUV)',
+    vendor: 'ASML (NL) + Carl Zeiss + TEL Track',
+    owner: 'vendor', ownerLabel: 'Tier-1 Vendor',
+    zone: 'Zone 1: Photolithography (Yellow Room)',
+    footprint: '6.2m × 4.4m × 3.9m',
+    nodeRole: 'A14 / Sub-2nm Single-Exposure Anamorphic Patterning',
+    role: 'Next-generation 0.55 NA High-NA EUV system featuring anamorphic 4×/8× Zeiss optics tower and oversized wafer stage to eliminate costly EUV multi-patterning.',
+    moat: 'TSMC benchmarks High-NA CoO directly against optimized 0.33 NA multi-patterning so customers only pay for High-NA when defectivity & throughput win.',
+    repoLink: '../index.html?book=3d', repoLabel: '3D Packaging Notes →',
+  },
+  Litho_EUV_R1: {
+    name: 'ASML Twinscan NXE:3800E + TEL LITHIUS Pro Z (#2)',
+    vendor: 'ASML (NL) + Tokyo Electron (JP)',
+    owner: 'vendor', ownerLabel: 'Tier-1 Vendor',
+    zone: 'Zone 1: Photolithography (Yellow Room)',
+    footprint: '5.8m × 4.2m × 3.2m',
+    nodeRole: 'N2 / A16 Fleet-Matched EUV Production Bay',
+    role: 'Twin 0.33 NA EUV scanner + inline TEL coater/developer track running mirrored SMP recipes for 24/7 GigaFab lithography throughput.',
+    moat: 'Exact scanner-to-scanner matching via TSMC Super Manufacturing Platform lets any wafer lot dynamically re-route across bays with zero overlay drift.',
+    repoLink: '../index.html?book=fa-ic', repoLabel: 'FA of ICs Notes →',
+  },
+  Litho_EUV_R2: {
+    name: 'TSMC In-House CNT EUV Pellicle & Lasertec ACTIS A150 Cell',
+    vendor: 'TSMC Proprietary (Fab 3) + Lasertec (JP) + Gudeng (TW)',
+    owner: 'inhouse', ownerLabel: 'TSMC In-House',
+    zone: 'Zone 1: Photolithography (Yellow Room)',
+    footprint: '4.8m × 4.0m × 2.9m',
+    nodeRole: 'Proprietary High-Power EUV Mask Protection & Actinic Inspection',
+    role: 'TSMC retrofitted legacy 8-inch Fab 3 to manufacture proprietary Carbon Nanotube (CNT) EUV pellicles withstanding ~1,000 °C mask heating—paired inline with Lasertec ACTIS A150 actinic defect inspection and Gudeng EUV Dual-Pods.',
+    moat: 'Internalizing EUV pellicles slashes ~$10k/unit replacement costs, eliminates external supply bottlenecks, and directly protects N2/A16 yield.',
+    repoLink: '../index.html?book=hitachi', repoLabel: 'Hitachi SEM Notes →',
+  },
+  Etch_Cluster_L1: {
+    name: 'Lam Research Kiyo / Vantex Plasma Etch (6-Chamber)',
+    vendor: 'Lam Research (USA)',
+    owner: 'vendor', ownerLabel: 'Tier-1 Vendor',
+    zone: 'Zone 2: GAA Etch & Deposition',
+    footprint: '4.4m × 3.4m × 2.5m',
+    nodeRole: 'N2 GAA Nanosheet SiGe Channel Release & Conductor Etch',
+    role: '6-chamber radial ICP plasma etch cluster executing selective isotropic SiGe release to suspend atomic-thin silicon nanosheets without collapsing adjacent fins.',
+    moat: 'Closed-loop TSMC APC optical emission endpoint holds nanosheet channel width uniformity to sub-angstrom tolerance across 300 mm wafers.',
+    repoLink: '../index.html?book=fa-ic', repoLabel: 'FA of ICs Notes →',
+  },
+  Etch_Cluster_L2: {
+    name: 'Tokyo Electron (TEL) Tactras / Certas Cryogenic HAR Etch',
+    vendor: 'Tokyo Electron (JP)',
+    owner: 'vendor', ownerLabel: 'Tier-1 Vendor',
+    zone: 'Zone 2: GAA Etch & Deposition',
+    footprint: '4.6m × 3.4m × 2.7m',
+    nodeRole: 'A16 Super Power Rail (SPR) Deep Backside Via & HAR Etch',
+    role: 'Cryogenic plasma etch cluster with rear sub-zero chiller tower carving ultra-high-aspect-ratio vertical contacts and backside power-delivery trenches.',
+    moat: 'Cryogenic sidewall passivation prevents bowing/twisting on deep A16 backside vias connecting directly to transistor source/drain.',
+    repoLink: '../index.html?book=3d', repoLabel: 'TSV & 3D Notes →',
+  },
+  Etch_Cluster_L3: {
+    name: 'Applied Materials Sym3 Y Magnum Etch Cluster',
+    vendor: 'Applied Materials (USA)',
+    owner: 'vendor', ownerLabel: 'Tier-1 Vendor',
+    zone: 'Zone 2: GAA Etch & Deposition',
+    footprint: '4.4m × 3.4m × 2.5m',
+    nodeRole: 'BEOL Cu Damascene Dual-RF Pulsed Patterning Etch',
+    role: 'High-precision conductor/dielectric etch cluster with dual-RF pulsing and independent symmetric vacuum exhaust for ultra-low-k (ULK) BEOL trenches.',
+    moat: 'Minimizes plasma-induced damage on porous ULK dielectrics prior to barrier ALD and low-downforce CMP.',
+    repoLink: '../index.html?book=fa-ic', repoLabel: 'BEOL FA Notes →',
+  },
+  Dep_CVD_R1: {
+    name: 'Applied Materials Endura / Centura PVD + Selective Epi',
+    vendor: 'Applied Materials (USA)',
+    owner: 'vendor', ownerLabel: 'Tier-1 Vendor',
+    zone: 'Zone 2: GAA Etch & Deposition',
+    footprint: '4.6m × 3.4m × 2.6m',
+    nodeRole: 'N2 SiGe/Si Nanosheet Superlattice Epi & Ru/Mo/Cu Liners',
+    role: '5-chamber ultra-high-vacuum PVD and selective epitaxial cluster growing alternating Si/SiGe nanosheet stacks and ultra-thin Ru/TaN interconnect liners.',
+    moat: 'Vacuum-integrated multi-step chamber sequencing prevents native oxide formation between epitaxial growth and barrier metallization.',
+    repoLink: '../index.html?book=bruker-eds', repoLabel: 'Bruker EDS Notes →',
+  },
+  Dep_CVD_R2: {
+    name: 'ASM International XP8 QCM Atomic Layer Deposition (ALD)',
+    vendor: 'ASM International (NL)',
+    owner: 'vendor', ownerLabel: 'Tier-1 Vendor',
+    zone: 'Zone 2: GAA Etch & Deposition',
+    footprint: '4.6m × 3.4m × 2.5m',
+    nodeRole: 'GAA High-k HfO₂ & Atomic Work-Function Metal Gate Wrap',
+    role: 'Quad-module single-wafer ALD platform conformally wrapping 360° high-k gate dielectrics and threshold-voltage work-function metals around suspended N2 nanosheets.',
+    moat: 'Sub-monolayer conformality inside sub-10 nm nanosheet gaps directly enables TSMC NanoFlex flexible multi-Vt cell libraries.',
+    repoLink: '../index.html?book=aztec-eds-tem', repoLabel: 'AZtec TEM Guide →',
+  },
+  Dep_CVD_R3: {
+    name: 'Lam Research Striker ALD & SABRE 3D Electroplating',
+    vendor: 'Lam Research (USA)',
+    owner: 'vendor', ownerLabel: 'Tier-1 Vendor',
+    zone: 'Zone 2: GAA Etch & Deposition',
+    footprint: '4.6m × 3.4m × 2.5m',
+    nodeRole: 'Void-Free BEOL Cu Fill, A16 Backside Power Rail & TSV Fill',
+    role: 'Combines conformal dielectric ALD with high-speed SABRE 3D copper electroplating for bottom-up superfill of damascene trenches and TSVs.',
+    moat: 'Void-free copper microstructure eliminates electromigration (EM) early failures and feeds directly into Zone 3 CMP planarization.',
+    repoLink: '../index.html?book=bazu', repoLabel: 'Bâzu EM Reliability →',
+  },
+  CMP_Polisher_L1: {
+    name: 'Applied Materials Reflexion LK Prime CMP (4-Pad / 6-Head)',
+    vendor: 'Applied Materials (USA)',
+    owner: 'vendor', ownerLabel: 'Tier-1 Vendor',
+    zone: 'Zone 3: CMP & Wet Clean',
+    footprint: '5.2m × 3.2m × 2.6m',
+    nodeRole: 'High-Throughput BEOL Cu/Barrier & Hybrid-Bonding Planarization',
+    role: 'Full collision-verified 4-platen / 6-head spider carousel + dual-stack DIDO post-CMP cleaner achieving <0.5 nm Ra for N2 damascene and SoIC-X hybrid bonding.',
+    moat: 'Click "Open Live CMP Lab" below to explode all USD layers, test 6 chemical slurries, and compare 7 global CMP OEMs!',
+    repoLink: './cmp-lab.html', repoLabel: 'Open Live CMP Lab →',
+  },
+  CMP_Polisher_L2: {
+    name: 'Ebara F-REX300XA Dual-Module Swing-Arm DIDO CMP',
+    vendor: 'Ebara Corporation (JP)',
+    owner: 'vendor', ownerLabel: 'Tier-1 Vendor',
+    zone: 'Zone 3: CMP & Wet Clean',
+    footprint: '5.2m × 3.2m × 2.6m',
+    nodeRole: 'Dual-Vendor Redundancy & Ultra-Clean Oxide/STI Planarization',
+    role: 'Dual-module 4-table independent swing-arm Dry-In/Dry-Out CMP tool giving TSMC dual-source resilience alongside Applied Materials Reflexion.',
+    moat: 'Compact footprint & low slurry CoO; switchable live inside the interactive 3D CMP Lab.',
+    repoLink: './cmp-lab.html', repoLabel: 'Open Live CMP Lab →',
+  },
+  WetClean_R1: {
+    name: 'SCREEN Holdings SU-3300 (16-Chamber Single-Wafer Clean)',
+    vendor: 'SCREEN Semiconductor Solutions (JP)',
+    owner: 'vendor', ownerLabel: 'Tier-1 Vendor',
+    zone: 'Zone 3: CMP & Wet Clean',
+    footprint: '4.2m × 3.2m × 2.5m',
+    nodeRole: 'Sub-2nm Nanosheet Zero-Collapse Wet Clean & IPA Dry',
+    role: 'Multi-tier single-wafer chemical cleaning platform running SC1/SC2, DHF, and surface-tension-free drying so delicate suspended N2 nanosheets never stick/collapse.',
+    moat: 'Global #1 single-wafer wet clean standard across TSMC leading-edge fabs.',
+    repoLink: '../Failure/video_lab/index.html?part=part1&ch=xs_rinse', repoLabel: 'DI Flush Video Lab →',
+  },
+  WetClean_R2: {
+    name: 'Scientech (Taiwan Co-Developed) / TEL CELLESTA Wet Clean',
+    vendor: 'Scientech (TW) · Co-Developed with TSMC',
+    owner: 'codev', ownerLabel: 'Taiwan Co-Dev',
+    zone: 'Zone 3: CMP & Wet Clean',
+    footprint: '4.2m × 3.2m × 2.4m',
+    nodeRole: 'CoWoS / Advanced Packaging & Post-Etch Localized Wet Process',
+    role: 'Co-developed Taiwanese single-wafer wet etching and flux/slurry cleaning system engineered directly with TSMC for rapid CoWoS & N2 capacity expansion.',
+    moat: 'Localized Taiwan equipment co-development cuts tool lead time in half during rapid GigaFab & 3DFabric ramps.',
+    repoLink: '../index.html?book=3d', repoLabel: '3D Packaging Notes →',
+  },
+  Metrology_SEM_L1: {
+    name: 'KLA 3935 Broadband Plasma Optical + eSL10 e-Beam',
+    vendor: 'KLA Corporation (USA)',
+    owner: 'vendor', ownerLabel: 'Tier-1 Vendor',
+    zone: 'Zone 4: Metrology & AMHS',
+    footprint: '3.2m × 2.4m × 2.2m',
+    nodeRole: 'Sub-10nm Killer-Defect Capture & Yield Ramp Control',
+    role: 'Broadband DUV optical wafer inspector paired with e-beam review to flag nanoscale shorts, bridges, and CMP micro-scratches early in the N2/A16 ramp.',
+    moat: 'Feeds continuous defect Pareto maps directly into TSMC Super Manufacturing Platform to drive 65–70%+ early HVM yields.',
+    repoLink: '../Failure/video_lab/index.html?part=part2', repoLabel: 'SEM/FIB Video Lab →',
+  },
+  Metrology_SEM_L2: {
+    name: 'Hitachi High-Tech CG7300 CD-SEM + TSMC AI ADC Edge Node',
+    vendor: 'Hitachi High-Tech (JP) + TSMC In-House AI ADC',
+    owner: 'inhouse', ownerLabel: 'TSMC In-House AI',
+    zone: 'Zone 4: Metrology & AMHS',
+    footprint: '3.2m × 2.4m × 2.3m',
+    nodeRole: 'Angstrom-Precision GAA CD Metrology + Real-Time AI Defect Classification',
+    role: 'Hitachi CG7300 ultra-low-damage CD-SEM coupled directly to a TSMC proprietary in-house AI Automatic Defect Classification (ADC) & APC edge compute rack.',
+    moat: 'TSMC in-house deep-learning ADC classifies millions of SEM defect images in milliseconds, closing the feedback loop to EUV & etch tools automatically.',
+    repoLink: '../index.html?book=hitachi', repoLabel: 'Hitachi SEM Handbook →',
+  },
+  FOUP_Stocker_R1: {
+    name: 'Murata / Daifuku N₂-Purge Stocker + Gudeng EUV Dual-Pods',
+    vendor: 'Murata/Daifuku (JP) + Gudeng Precision (TW Co-Dev)',
+    owner: 'codev', ownerLabel: 'Taiwan Co-Dev',
+    zone: 'Zone 4: Metrology & AMHS',
+    footprint: '3.4m × 4.8m × 4.0m',
+    nodeRole: 'ISO Class 1 N₂-Purged Wafer & EUV Reticle Carrier Storage',
+    role: 'High-bay automated stocker interfaced to the OHT spine, storing 300 mm FOUPs and glowing emerald Gudeng Precision vacuum-purged EUV Dual-Pods.',
+    moat: 'Gudeng co-developed EUV pods prevent nanoscale haze/moisture on $300k+ EUV reticles between exposures.',
+    repoLink: '../index.html?book=packaging', repoLabel: 'Packaging Reliability →',
+  },
+  TSMC_SoIC_Bond_L1: {
+    name: 'TSMC SoIC-X Bumpless Hybrid Bonding Cluster (BESI 8800 + TSMC)',
+    vendor: 'TSMC Proprietary Process + BESI Datacon 8800 CHAMEO (NL)',
+    owner: 'inhouse', ownerLabel: 'TSMC In-House',
+    zone: 'Zone 5: TSMC 3DFabric & SMP',
+    footprint: '4.8m × 3.8m × 2.7m',
+    nodeRole: '3DFabric™ Bumpless Direct Cu-Cu & Oxide-Oxide 3D Chip Stacking',
+    role: 'Combines BESI 8800 sub-100 nm die-to-wafer bond heads with TSMC proprietary vacuum plasma activation and ultra-flat CMP surface prep (<0.5 nm Ra) to eliminate solder micro-bumps.',
+    moat: 'Enables 3D logic-on-logic & 3D V-Cache stacking with >10× interconnect density and minimal thermal resistance.',
+    repoLink: '../index.html?book=3d', repoLabel: 'Hybrid Bonding Notes →',
+  },
+  TSMC_CoWoS_R1: {
+    name: 'TSMC CoWoS-L 5.5× Multi-Reticle AI/HBM4 Integration Line',
+    vendor: 'TSMC Proprietary 3DFabric + Allring / Marketech (TW Co-Dev)',
+    owner: 'codev', ownerLabel: 'Taiwan Co-Dev',
+    zone: 'Zone 5: TSMC 3DFabric & SMP',
+    footprint: '5.2m × 4.0m × 2.6m',
+    nodeRole: 'Ultra-Large 5.5×+ Reticle Interposer (Dual AI GPU + 8× HBM4)',
+    role: 'TSMC proprietary Local Silicon Interconnect (LSI) + RDL interposer integration line with Allring/Marketech Taiwanese automation assembling dual giant AI dies & 8 HBM stacks.',
+    moat: 'Unrivaled global AI accelerator packaging bottleneck—scaling beyond monolithic reticle limits for hyperscaler GPUs & ASICs.',
+    repoLink: '../index.html?book=3d', repoLabel: 'TSMC CoWoS Notes →',
+  },
+  TSMC_SMP_Command: {
+    name: 'TSMC Super Manufacturing Platform (SMP) & Intelligent Fab AI Console',
+    vendor: 'TSMC Proprietary In-House CIM / Digital Twin',
+    owner: 'inhouse', ownerLabel: 'TSMC In-House',
+    zone: 'Zone 5: TSMC 3DFabric & SMP',
+    footprint: '3.3m × 1.2m × 2.7m',
+    nodeRole: 'Virtual Mega-Fab Control · Multi-Site Recipe Sync & AI Dispatch',
+    role: 'TSMC’s proprietary centralized CIM/MES/APC/Digital-Twin backbone synchronizing Fab 18 (Tainan), Fab 20 (Hsinchu), Fab 22 (Kaohsiung), and Fab 21 (Phoenix) as one unified factory.',
+    moat: 'Allows instant cross-fab process transfers, predictive equipment maintenance, and real-time multi-level OHT traffic routing.',
+    repoLink: '../AZtec_EDS_TEM/real_time_aid/index.html', repoLabel: 'AZtec Real-Time Aid →',
+  },
+  OHTExp_: {
+    name: 'TSMC Multi-Level Express Bypass OHT Shuttle (Z = 4.22m)',
+    vendor: 'TSMC Multi-Level OHT Patent + Murata/Daifuku Hardware',
+    owner: 'inhouse', ownerLabel: 'TSMC In-House',
+    zone: 'Upper Express Monorail Tier (Z = 4.22m)',
+    footprint: '0.56m × 0.90m × 0.86m',
+    nodeRole: 'Zero-Congestion High-Speed Inter-Bay FOUP & EUV Pod Express',
+    role: 'Upper-tier express bypass OHT vehicles gliding at 4.2 m/s above the local bay rail (Z = 3.55 m) to prevent FOUP traffic jams across kilometer-scale GigaFabs.',
+    moat: 'TSMC multi-level OHT routing patents keep tool idle time near zero even at 100k+ WSPM wafer throughput.',
+    repoLink: '../index.html?book=packaging', repoLabel: 'Fab Systems Notes →',
+  },
+  OHT_: {
+    name: 'Murata / Daifuku Local Bay OHT FOUP Shuttle (Z = 3.55m)',
+    vendor: 'Murata Machinery / Daifuku (JP)',
+    owner: 'vendor', ownerLabel: 'Tier-1 Vendor',
+    zone: 'Local Bay Monorail Tier (Z = 3.55m)',
+    footprint: '0.58m × 0.88m × 0.85m',
+    nodeRole: 'Automated Direct-to-Load-Port 300mm FOUP Delivery',
+    role: 'Ceiling-suspended cleanroom linear-motor hoist lowering 25-wafer FOUP pods directly onto tool EFEM load ports with zero floor vibration or human particles.',
+    moat: 'Integrated with TSMC SMP dispatch for continuous ISO Class 1 wafer flow.',
+    repoLink: './cmp-lab.html', repoLabel: 'Vibration Pit Lab →',
+  },
+};
+
+const BENCH_HOTSPOTS = [
+  { id: 'B1', label: 'Z1 · ASML NXE/EXE + TSMC CNT Pellicle', usdPos: [-2.8, -13.2, 3.6], zone: 'litho', owner: 'inhouse' },
+  { id: 'B2', label: 'Z2 · GAA Nanosheet & A16 SPR (Lam/TEL/AMAT/ASM)', usdPos: [2.8, 0.0, 3.6], zone: 'etch_dep', owner: 'vendor' },
+  { id: 'B3', label: 'Z3 · Dual-Vendor CMP (AMAT + Ebara) & Scientech', usdPos: [-2.8, 10.0, 3.6], zone: 'cmp_clean', owner: 'codev' },
+  { id: 'B4', label: 'Z4 · KLA / Hitachi + TSMC AI ADC & Multi-OHT', usdPos: [2.8, 17.0, 3.6], zone: 'metrology', owner: 'inhouse' },
+  { id: 'B5', label: 'Z5 · TSMC 3DFabric (SoIC-X / CoWoS-L) & SMP', usdPos: [0.0, 24.4, 3.5], zone: 'packaging', owner: 'inhouse' },
+];
+
 // Zone viewpoints expressed in OpenUSD Z-up coordinates (auto-converted to Three.js Y-up)
 const ZONES = {
-  main_aisle: { label: 'Main Aisle',       eye: [0.0, -19.2, 1.72], target: [0.0, 5.0, 1.72] },
-  litho:      { label: 'Zone 1 · Litho',   eye: [1.1, -13.2, 1.72], target: [-4.65, -13.2, 1.55] },
-  etch_dep:   { label: 'Zone 2 · Etch/Dep',eye: [0.0, -4.8, 1.72],  target: [0.0, 4.0, 1.65] },
-  cmp_clean:  { label: 'Zone 3 · CMP',     eye: [0.0, 6.0, 1.72],   target: [0.0, 13.0, 1.65] },
-  metrology:  { label: 'Zone 4 · Metrology',eye: [-0.4, 14.0, 1.72],target: [2.2, 17.5, 1.75] },
-  oht_rail:   { label: 'OHT Rail',         eye: [0.0, -16.5, 3.22], target: [0.0, 10.0, 3.55] },
-  overview:   { label: 'Cutaway Overview', eye: [-20.0, -30.0, 22.0], target: [0.0, 0.0, 1.0] },
+  main_aisle: { label: 'Main Aisle',         eye: [0.0, -19.2, 1.78], target: [0.0, 8.0, 1.75] },
+  litho:      { label: 'Zone 1 · EUV Litho', eye: [0.8, -13.2, 1.80], target: [-3.8, -11.5, 1.65] },
+  etch_dep:   { label: 'Zone 2 · GAA Etch',  eye: [0.0, -5.2, 1.78],  target: [0.0, 4.0, 1.65] },
+  cmp_clean:  { label: 'Zone 3 · CMP',       eye: [0.2, 5.5, 1.85],   target: [-1.4, 10.5, 1.45] },
+  metrology:  { label: 'Zone 4 · Metrology', eye: [-0.4, 13.6, 1.80], target: [1.5, 17.2, 1.75] },
+  packaging:  { label: 'Zone 5 · 3DFabric',  eye: [0.0, 17.6, 2.55],  target: [0.0, 24.8, 1.45] },
+  oht_rail:   { label: 'Multi-Level OHT',    eye: [0.0, -16.5, 3.45], target: [0.0, 14.0, 3.85] },
+  overview:   { label: 'GigaFab Overview',   eye: [-22.0, -30.0, 25.0], target: [0.0, 3.5, 1.0] },
 };
 
 function zoneLabelFromUsd(u) {
   const [x, y, z] = Array.isArray(u) ? u : [0, u, 1.7];
-  if (z > 5.0 || Math.abs(x) > 12.0 || Math.abs(y) > 22.0) return 'Fab Cutaway Overview';
-  if (y < -6) return 'Zone 1 · Litho (Yellow Room)';
-  if (y < 6)  return 'Zone 2 · Etch & Deposition';
-  if (y < 14) return 'Zone 3 · CMP & Wet Clean';
-  return 'Zone 4 · Metrology & Stocker';
+  if (z > 5.0 || Math.abs(x) > 12.0 || y < -22.0 || y > 29.0) return 'TSMC GigaFab Cutaway Overview';
+  if (y < -6) return 'Zone 1 · EUV Litho (ASML + TSMC Pellicle)';
+  if (y < 6)  return 'Zone 2 · GAA Etch & Deposition';
+  if (y < 14) return 'Zone 3 · Dual-Vendor CMP & Wet Clean';
+  if (y < 20) return 'Zone 4 · Metrology & Gudeng/Murata AMHS';
+  return 'Zone 5 · TSMC 3DFabric & SMP Command';
 }
 function zoneLabelFromUsdY(yUsd) { return zoneLabelFromUsd([0, yUsd, 1.7]); }
 
@@ -1165,11 +1537,12 @@ const ceilingLights = [
   // Zone 1: Photolithography Yellow Room (USD Y = -16.5, -10.0 -> Three Z = +16.5, +10.0)
   { pos: [0, 4.2, 16.5],  color: 0xffb324, intensity: 14, dist: 16 },
   { pos: [0, 4.2, 10.0],  color: 0xffb324, intensity: 14, dist: 16 },
-  // Zones 2-4: ISO Class 3 cool-white cleanroom spine
+  // Zones 2-4: ISO Class 1 cool-white cleanroom spine + Zone 5 TSMC 3DFabric emerald glow
   { pos: [0, 4.2, 2.0],   color: 0xe0f2fe, intensity: 14, dist: 18 },
   { pos: [0, 4.2, -5.0],  color: 0xe0f2fe, intensity: 14, dist: 18 },
   { pos: [0, 4.2, -12.0], color: 0xe0f2fe, intensity: 14, dist: 18 },
-  { pos: [0, 4.2, -18.0], color: 0xe0f2fe, intensity: 12, dist: 16 },
+  { pos: [0, 4.2, -18.0], color: 0xe0f2fe, intensity: 13, dist: 16 },
+  { pos: [0, 4.2, -24.0], color: 0x6ee7b7, intensity: 15, dist: 16 },
 ];
 for (const cfg of ceilingLights) {
   const pl = new THREE.PointLight(cfg.color, cfg.intensity, cfg.dist, 1.5);
@@ -1198,6 +1571,14 @@ let fabRoot = null;
 const fabPickables = [];
 const cutawayTargets = [];
 const ohtShuttles = [];
+const toolRootsByName = new Map();
+const benchHotspotEls = [];
+let showBenchHotspots = true;
+let activeNodeBench = 'n2';
+let activeOwnerFilter = 'all';
+const ownershipHalos = new THREE.Group();
+ownershipHalos.name = 'OwnershipHighlightHalos';
+scene.add(ownershipHalos);
 
 let mode = 'orbit'; // 'orbit' | 'walk' | 'build'
 let walkGravity = true;
@@ -1264,10 +1645,14 @@ function findToolMeta(node) {
   let cur = node;
   while (cur && cur !== fabRoot) {
     const clean = (cur.name || '').replace(/\.\d+$/, '');
-    for (const prefix of Object.keys(TOOL_CATALOG)) {
-      if (clean.startsWith(prefix)) {
-        return { root: cur, primName: clean, meta: TOOL_CATALOG[prefix] };
-      }
+    if (EQUIPMENT_ROSTER[clean]) {
+      return { root: cur, primName: clean, meta: EQUIPMENT_ROSTER[clean] };
+    }
+    if (clean.startsWith('OHTExp_')) {
+      return { root: cur, primName: clean, meta: EQUIPMENT_ROSTER.OHTExp_ };
+    }
+    if (clean.startsWith('OHT_')) {
+      return { root: cur, primName: clean, meta: EQUIPMENT_ROSTER.OHT_ };
     }
     cur = cur.parent;
   }
@@ -1277,14 +1662,15 @@ function findToolMeta(node) {
 function getUsdPrimPathForNode(node) {
   const tool = findToolMeta(node);
   if (tool) {
+    if (tool.primName.startsWith('OHTExp_')) return `/World/OHTSystem/ExpressVehicles/${tool.primName}`;
     if (tool.primName.startsWith('OHT_')) return `/World/OHTSystem/Vehicles/${tool.primName}`;
     return `/World/Equipment/${tool.primName}`;
   }
   const clean = (node.name || 'Floor').replace(/\.\d+$/, '');
-  if (clean.includes('Rail') || clean.includes('PowerBus') || clean.includes('Crossover')) {
+  if (clean.includes('Rail') || clean.includes('PowerBus') || clean.includes('ExpressBus') || clean.includes('Crossover')) {
     return `/World/OHTSystem/${clean}`;
   }
-  if (clean.includes('Floor') || clean.includes('Aisle') || clean.includes('Wall') || clean.includes('LithoPartition')) {
+  if (clean.includes('Floor') || clean.includes('Aisle') || clean.includes('Wall') || clean.includes('Partition')) {
     return `/World/Architecture/${clean}`;
   }
   return '/World';
@@ -1303,32 +1689,40 @@ loader.load(
 
         // Enhance glass translucency cleanly in Three.js
         const mat = child.material;
-        if (mat && mat.name && mat.name.includes('YellowRoomGlass')) {
-          mat.transparent = true;
-          mat.opacity = 0.28;
-          mat.depthWrite = false;
-          mat.side = THREE.DoubleSide;
+        if (mat && mat.name) {
+          if (mat.name.includes('YellowRoomGlass') || mat.name.includes('TSMC3DFabricGlass')) {
+            mat.transparent = true; mat.opacity = 0.28; mat.depthWrite = false; mat.side = THREE.DoubleSide;
+          } else if (mat.name.includes('ProcessGlassMat') || mat.name.includes('SafetyGlassMat')) {
+            mat.transparent = true; mat.opacity = 0.22; mat.depthWrite = false; mat.side = THREE.DoubleSide;
+          } else if (mat.name.includes('Slurry') && !mat.name.includes('Tank') && !mat.name.includes('Abrasive')) {
+            mat.transparent = true; mat.opacity = 0.72; mat.depthWrite = false;
+          }
         }
       }
       const n = (child.name || '').replace(/\.\d+$/, '');
+      if (EQUIPMENT_ROSTER[n]) {
+        toolRootsByName.set(n, child);
+      }
       if (n === 'PI_CeilingFFUGrid' || n === 'Wall_Left' || n === 'Wall_Right') {
         cutawayTargets.push(child);
       }
       if (/^OHT_\d{2}$/.test(n)) {
-        const lane = child.position.x < 0 ? -1 : 1; // -1 = left rail, +1 = right rail
-        ohtShuttles.push({
-          obj: child,
-          lane,
-          baseX: child.position.x,
-          baseY: child.position.y,
-          zPos: child.position.z,
-          speed: 2.4,
-        });
+        const lane = child.position.x < 0 ? -1 : 1;
+        ohtShuttles.push({ obj: child, lane, baseX: child.position.x, baseY: child.position.y, zPos: child.position.z, speed: 2.4, minZ: -24.2, maxZ: 18.4 });
+        if (n === 'OHT_01') toolRootsByName.set('OHT_', child);
+      } else if (/^OHTExp_\d{2}$/.test(n)) {
+        const lane = child.position.x < 0 ? -1 : 1;
+        ohtShuttles.push({ obj: child, lane, baseX: child.position.x, baseY: child.position.y, zPos: child.position.z, speed: 4.2, minZ: -23.6, maxZ: 17.8 });
+        if (n === 'OHTExp_01') toolRootsByName.set('OHTExp_', child);
+      } else if (n === 'ExpressRail_Left' || n === 'ExpressRail_Right') {
+        toolRootsByName.set(n, child);
       }
     });
     scene.add(fabRoot);
+    renderEquipmentRoster();
+    applyOwnershipFilter('all');
     document.getElementById('loader').classList.add('hidden');
-    showToast('Loaded 300mm Wafer Fab — Orbit, press F to Walk, or B to Suggest');
+    showToast('TSMC-Benchmarked 300mm GigaFab ready — filter In-House vs Vendor tools or explore Zone 5 3DFabric!');
   },
   undefined,
   (err) => {
@@ -1776,19 +2170,24 @@ function inspectTool(hitObj) {
   selectionHighlight.visible = true;
 
   const usdPath = getUsdPrimPathForNode(tool.root);
+  const m = tool.meta;
   box.innerHTML = `
-    <div class="insp-title">${escapeHtml(tool.meta.name)}</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+      <div class="insp-title">${escapeHtml(m.name)}</div>
+      <span class="own-badge ${m.owner}">${escapeHtml(m.ownerLabel)}</span>
+    </div>
     <div class="insp-path">${escapeHtml(usdPath)}</div>
     <div class="insp-grid">
-      <div class="insp-stat"><label>Instance ID</label><strong>${escapeHtml(tool.primName)}</strong></div>
-      <div class="insp-stat"><label>Footprint</label><strong>${escapeHtml(tool.meta.footprint)}</strong></div>
+      <div class="insp-stat"><label>Vendor / Owner</label><strong>${escapeHtml(m.vendor)}</strong></div>
+      <div class="insp-stat"><label>Footprint</label><strong>${escapeHtml(m.footprint)}</strong></div>
     </div>
-    <div class="insp-stat"><label>Cleanroom Zone</label><strong>${escapeHtml(tool.meta.zone)}</strong></div>
-    <p class="insp-desc">${escapeHtml(tool.meta.role)}</p>
+    <div class="insp-stat"><label>TSMC Node Role</label><strong style="color:#6ee7b7;">${escapeHtml(m.nodeRole)}</strong></div>
+    <p class="insp-desc">${escapeHtml(m.role)}</p>
+    <div class="bench-vs"><strong>TSMC Benchmark Moat:</strong> ${escapeHtml(m.moat)}</div>
     <div class="insp-cta-row">
-      <button class="btn-primary" id="btn-suggest-on-tool">Suggest Improvement Here</button>
+      <button class="btn-primary" id="btn-suggest-on-tool">Suggest Upgrade</button>
       <button class="btn-secondary" id="btn-step-tool">Step Closer</button>
-      ${tool.primName.startsWith('CMP_Polisher') ? '<a class="btn-secondary" href="./cmp-lab.html" style="text-decoration:none;border-color:rgba(52,211,153,0.6);color:#6ee7b7;">Open Live CMP Lab →</a>' : ''}
+      ${m.repoLink ? `<a class="btn-secondary" href="${m.repoLink}" ${m.repoLink.startsWith('./cmp-lab') ? '' : 'target="_blank" rel="noopener noreferrer"'} style="text-decoration:none;border-color:rgba(52,211,153,0.6);color:#6ee7b7;">${escapeHtml(m.repoLabel || 'Research →')}</a>` : ''}
     </div>
   `;
   box.querySelector('#btn-suggest-on-tool').addEventListener('click', () => {
@@ -1799,23 +2198,139 @@ function inspectTool(hitObj) {
     pos.y = 0.85;
     const usdPos = threeToUsd(pos);
     openSuggestionModal({
-      threePos: pos,
-      usdPos,
-      targetPrim: usdPath,
-      zone: tool.meta.zone,
-      blockType: activeBlockType,
-      rotZDeg: ghostRotDeg,
+      threePos: pos, usdPos, targetPrim: usdPath, zone: m.zone,
+      blockType: activeBlockType, rotZDeg: ghostRotDeg,
     });
   });
-  box.querySelector('#btn-step-tool').addEventListener('click', () => {
-    const b = new THREE.Box3().setFromObject(tool.root);
-    const center = b.getCenter(new THREE.Vector3());
-    const eye = new THREE.Vector3(center.x < 0 ? 0.2 : -0.2, 1.72, center.z);
-    startCameraGlide(eye, new THREE.Vector3(center.x, 1.45, center.z));
-  });
+  box.querySelector('#btn-step-tool').addEventListener('click', () => focusToolByName(tool.primName));
 
   switchDrawerTab('inspector');
   openDrawer(true);
+}
+
+// =========================================================================
+// 6B. TSMC GIGAFAB BENCHMARK PANEL, 3D OWNERSHIP HIGHLIGHTER & DOSSIER
+// =========================================================================
+function renderNodeBenchmark(nodeKey) {
+  activeNodeBench = nodeKey;
+  const b = TSMC_NODE_BENCHMARKS[nodeKey];
+  if (!b) return;
+  document.querySelectorAll('.node-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.node === nodeKey));
+  document.getElementById('node-hvm-badge').textContent = b.badge;
+  document.getElementById('bk-density').textContent = b.density;
+  document.getElementById('bk-power').textContent = b.power;
+  document.getElementById('bk-wspm').textContent = b.wspm;
+  document.getElementById('bk-pkg').textContent = b.pkg;
+  document.getElementById('bk-vs-note').innerHTML = b.vs;
+}
+
+function focusToolByName(primName) {
+  const root = toolRootsByName.get(primName);
+  if (!root) return;
+  if (mode === 'walk') exitWalkMode();
+  if (primName === 'OHTExp_' || primName === 'OHT_') {
+    jumpToZone('oht_rail');
+    inspectTool(root);
+    return;
+  }
+  const b = new THREE.Box3().setFromObject(root);
+  const center = b.getCenter(new THREE.Vector3());
+  let eye;
+  if (primName === 'TSMC_SMP_Command') {
+    eye = new THREE.Vector3(0.0, 2.0, center.z + 4.2);
+  } else {
+    eye = new THREE.Vector3(center.x < 0 ? 0.45 : -0.45, 1.85, center.z + 1.1);
+  }
+  if (cutawayOn) toggleCutaway(false);
+  startCameraGlide(eye, new THREE.Vector3(center.x, Math.min(1.65, center.y), center.z));
+  inspectTool(root);
+}
+
+function applyOwnershipFilter(ownerKey) {
+  activeOwnerFilter = ownerKey;
+  document.querySelectorAll('#owner-filters .pill-btn').forEach((b) => b.classList.toggle('active', b.dataset.owner === ownerKey));
+  while (ownershipHalos.children.length > 0) ownershipHalos.remove(ownershipHalos.children[0]);
+
+  if (ownerKey !== 'all') {
+    const colHex = ownerKey === 'inhouse' ? 0x34d399 : (ownerKey === 'codev' ? 0xf59e0b : 0x38bdf8);
+    for (const [primName, root] of toolRootsByName.entries()) {
+      const isExpressRail = primName === 'ExpressRail_Left' || primName === 'ExpressRail_Right';
+      if (isExpressRail && ownerKey !== 'inhouse') continue;
+      if (primName === 'OHTExp_' || primName === 'OHT_') continue;
+      const m = EQUIPMENT_ROSTER[primName];
+      if (!isExpressRail && (!m || m.owner !== ownerKey)) continue;
+      const box = new THREE.Box3().setFromObject(root);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const geo = new THREE.BoxGeometry(size.x + 0.16, size.y + 0.16, size.z + 0.16);
+      const wire = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: colHex }));
+      wire.position.copy(center);
+      ownershipHalos.add(wire);
+    }
+  }
+  renderEquipmentRoster();
+}
+
+function renderEquipmentRoster() {
+  const list = document.getElementById('equip-roster-list');
+  list.innerHTML = '';
+  const entries = Object.entries(EQUIPMENT_ROSTER);
+  const filtered = entries.filter(([, m]) => activeOwnerFilter === 'all' || m.owner === activeOwnerFilter);
+  document.getElementById('equip-count-lbl').textContent = `${filtered.length} / ${entries.length} Systems`;
+
+  for (const [primName, m] of filtered) {
+    const el = document.createElement('div');
+    el.className = 'equip-item';
+    const displayPrim = primName === 'OHTExp_' ? 'OHTExp_01..04' : (primName === 'OHT_' ? 'OHT_01..10' : primName);
+    el.innerHTML = `
+      <div class="equip-head">
+        <strong>${escapeHtml(m.name)}</strong>
+        <span class="own-badge ${m.owner}">${escapeHtml(m.ownerLabel)}</span>
+      </div>
+      <div class="equip-vendor">${escapeHtml(m.vendor)} · ${escapeHtml(displayPrim)}</div>
+      <div class="equip-role">${escapeHtml(m.nodeRole)}</div>
+    `;
+    el.addEventListener('click', () => focusToolByName(primName));
+    list.appendChild(el);
+  }
+}
+
+function buildBenchHotspots() {
+  const layer = document.getElementById('bench-labels-layer');
+  layer.innerHTML = '';
+  for (const h of BENCH_HOTSPOTS) {
+    const btn = document.createElement('button');
+    btn.className = 'bench-hotspot';
+    btn.id = `bench-${h.id}`;
+    btn.type = 'button';
+    btn.innerHTML = `<span class="bench-orb">${h.id}</span><span>${escapeHtml(h.label)}</span>`;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      jumpToZone(h.zone);
+      switchDrawerTab('tsmc');
+      openDrawer(true);
+    });
+    layer.appendChild(btn);
+    benchHotspotEls.push({ data: h, pos: usdToThree(h.usdPos), el: btn });
+  }
+}
+
+let dossierLoaded = false;
+async function openDossierModal() {
+  const modal = document.getElementById('dossier-modal');
+  modal.classList.add('open');
+  if (dossierLoaded) return;
+  const body = document.getElementById('dossier-body');
+  try {
+    const res = await fetch('./TSMC_GigaFab_Benchmark.md', { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const md = (await res.text()).replace(/\s+\{#[a-z0-9-]+\}\s*$/gm, '');
+    body.innerHTML = window.marked ? window.marked.parse(md) : `<pre>${escapeHtml(md)}</pre>`;
+    body.querySelectorAll('a[href^="http"]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+    dossierLoaded = true;
+  } catch (err) {
+    body.innerHTML = `<p style="color:#fca5a5;">Failed to load TSMC_GigaFab_Benchmark.md (${escapeHtml(err.message)})</p>`;
+  }
 }
 
 // =========================================================================
@@ -1900,13 +2415,12 @@ function openDrawer(forceOpen) {
 }
 
 function switchDrawerTab(tab) {
-  const isPins = tab === 'pins';
-  document.getElementById('tab-pins').classList.toggle('active', isPins);
-  document.getElementById('tab-pins').setAttribute('aria-selected', String(isPins));
-  document.getElementById('tab-inspector').classList.toggle('active', !isPins);
-  document.getElementById('tab-inspector').setAttribute('aria-selected', String(!isPins));
-  document.getElementById('panel-pins').style.display = isPins ? 'flex' : 'none';
-  document.getElementById('panel-inspector').style.display = isPins ? 'none' : 'flex';
+  ['tsmc', 'inspector', 'pins'].forEach((k) => {
+    const active = tab === k;
+    document.getElementById(`tab-${k}`).classList.toggle('active', active);
+    document.getElementById(`tab-${k}`).setAttribute('aria-selected', String(active));
+    document.getElementById(`panel-${k}`).style.display = active ? 'flex' : 'none';
+  });
 }
 
 let toastTimer = null;
@@ -1927,8 +2441,19 @@ document.getElementById('btn-oht').addEventListener('click', (e) => {
   e.currentTarget.classList.toggle('active', ohtRunning);
 });
 document.getElementById('btn-drawer').addEventListener('click', () => openDrawer());
+document.getElementById('tab-tsmc').addEventListener('click', () => switchDrawerTab('tsmc'));
 document.getElementById('tab-pins').addEventListener('click', () => switchDrawerTab('pins'));
 document.getElementById('tab-inspector').addEventListener('click', () => switchDrawerTab('inspector'));
+document.getElementById('btn-bench-hotspots').addEventListener('click', (e) => {
+  showBenchHotspots = !showBenchHotspots;
+  e.currentTarget.classList.toggle('active', showBenchHotspots);
+  document.getElementById('bench-labels-layer').style.display = showBenchHotspots ? 'block' : 'none';
+});
+document.getElementById('btn-open-dossier').addEventListener('click', openDossierModal);
+document.getElementById('btn-dossier-close').addEventListener('click', () => document.getElementById('dossier-modal').classList.remove('open'));
+document.getElementById('dossier-modal').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('open'); });
+document.querySelectorAll('.node-btn').forEach((b) => b.addEventListener('click', () => renderNodeBenchmark(b.dataset.node)));
+document.querySelectorAll('#owner-filters .pill-btn').forEach((b) => b.addEventListener('click', () => applyOwnershipFilter(b.dataset.owner)));
 document.getElementById('btn-refresh-gh').addEventListener('click', () => loadAllSuggestions());
 document.getElementById('btn-start-place-empty').addEventListener('click', () => setMode('build'));
 document.getElementById('btn-modal-close').addEventListener('click', closeSuggestionModal);
@@ -2022,6 +2547,10 @@ window.addEventListener('keydown', (e) => {
   const tag = (e.target && e.target.tagName) || '';
   const inInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
   if (e.key === 'Escape') {
+    if (document.getElementById('dossier-modal').classList.contains('open')) {
+      document.getElementById('dossier-modal').classList.remove('open');
+      return;
+    }
     if (document.getElementById('suggest-modal').classList.contains('open')) {
       closeSuggestionModal();
       return;
@@ -2035,6 +2564,8 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Digit1' && mode !== 'walk') setMode('orbit');
   else if (e.code === 'KeyF' && mode !== 'walk') setMode('walk');
   else if (e.code === 'KeyB' && mode !== 'walk') setMode(mode === 'build' ? 'orbit' : 'build');
+  else if (e.code === 'KeyI' && mode !== 'walk') document.getElementById('btn-bench-hotspots').click();
+  else if (e.code === 'KeyD' && mode !== 'walk') openDossierModal();
   else if (e.code === 'KeyT') toggleCutaway();
   else if (e.code === 'KeyG' && mode === 'walk') {
     walkGravity = !walkGravity;
@@ -2109,9 +2640,9 @@ function updateWalkMovement(dt) {
       camera.position.y = 1.72;
       walkVelocityY = 0;
     }
-    // Keep visitor comfortably inside perimeter walls while walking on floor
+    // Keep visitor comfortably inside 49m perimeter walls while walking on floor
     camera.position.x = THREE.MathUtils.clamp(camera.position.x, -10.3, 10.3);
-    camera.position.z = THREE.MathUtils.clamp(camera.position.z, -20.3, 20.5);
+    camera.position.z = THREE.MathUtils.clamp(camera.position.z, -27.2, 20.5);
   } else {
     const vert = (keysPressed.has('KeyE') || keysPressed.has('Space') ? 1 : 0)
                - (keysPressed.has('KeyQ') || keysPressed.has('KeyC') ? 1 : 0);
@@ -2125,9 +2656,30 @@ function updateOhtShuttles(dt) {
   for (const s of ohtShuttles) {
     // Left lane moves -Z (USD +Y north), Right lane moves +Z (USD -Y south)
     s.zPos += s.lane * s.speed * dt;
-    if (s.zPos > 18.4) s.zPos = -18.4;
-    if (s.zPos < -18.4) s.zPos = 18.4;
+    const minZ = s.minZ ?? -24.2;
+    const maxZ = s.maxZ ?? 18.4;
+    if (s.zPos > maxZ) s.zPos = minZ;
+    if (s.zPos < minZ) s.zPos = maxZ;
     s.obj.position.z = s.zPos;
+  }
+}
+
+function updateBenchHotspots() {
+  if (!showBenchHotspots) return;
+  const w = window.innerWidth, h = window.innerHeight;
+  const maxDist = cutawayOn ? 95 : 58;
+  for (const item of benchHotspotEls) {
+    tmpProj.copy(item.pos);
+    const dist = camera.position.distanceTo(tmpProj);
+    tmpProj.project(camera);
+    const ok = tmpProj.z >= -1 && tmpProj.z <= 1 && dist < maxDist && mode !== 'walk';
+    if (!ok) { item.el.style.display = 'none'; continue; }
+    const sx = (tmpProj.x * 0.5 + 0.5) * w, sy = (-tmpProj.y * 0.5 + 0.5) * h;
+    if (sx < 16 || sx > w - 16 || sy < 58 || sy > h - 62) { item.el.style.display = 'none'; continue; }
+    item.el.classList.toggle('compact', !cutawayOn && dist > 18);
+    item.el.style.display = 'inline-flex';
+    item.el.style.left = `${sx}px`;
+    item.el.style.top = `${sy}px`;
   }
 }
 
@@ -2196,6 +2748,7 @@ function animate() {
 
   updateOhtShuttles(dt);
   updatePinLabels(elapsed);
+  updateBenchHotspots();
 
   // Live OpenUSD coordinate telemetry
   const u = threeToUsd(camera.position);
@@ -2205,9 +2758,22 @@ function animate() {
   renderer.render(scene, camera);
 }
 
+// Auto-sync drawer & build-bar top offset below topbar so tabs are never clipped
+function syncHudLayout() {
+  const tb = document.querySelector('.topbar');
+  if (!tb) return;
+  const topPx = Math.ceil(tb.getBoundingClientRect().bottom + 10);
+  document.getElementById('drawer').style.top = `${topPx}px`;
+  document.getElementById('build-bar').style.top = `${topPx}px`;
+}
+window.addEventListener('resize', syncHudLayout);
+syncHudLayout();
+
 // Collapse drawer by default on narrow mobile screens
 if (window.innerWidth < 860) openDrawer(false);
 
+renderNodeBenchmark('n2');
+buildBenchHotspots();
 loadAllSuggestions();
 animate();
 </script>

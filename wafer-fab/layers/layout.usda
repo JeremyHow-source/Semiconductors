@@ -10,41 +10,41 @@ def Xform "World"
     def Xform "Equipment"
     {
         def Xform "Litho_EUV_L1" (
-            prepend references = @../assets/euv_scanner.usda@
+            prepend references = @../assets/euv_nxe3800e.usda@
         )
         {
-            double3 xformOp:translate = (-4.65, -16.75, 0)
+            double3 xformOp:translate = (-4.8500000000000005, -16.75, 0)
             uniform token[] xformOpOrder = ["xformOp:translate"]
         }
 
         def Xform "Litho_EUV_L2" (
-            prepend references = @../assets/euv_scanner.usda@
+            prepend references = @../assets/euv_exe5000.usda@
         )
         {
-            double3 xformOp:translate = (-4.65, -9.75, 0)
+            double3 xformOp:translate = (-5.050000000000001, -9.75, 0)
             uniform token[] xformOpOrder = ["xformOp:translate"]
         }
 
         def Xform "Litho_EUV_R1" (
-            prepend references = @../assets/euv_scanner.usda@
+            prepend references = @../assets/euv_nxe3800e.usda@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 180)
-            double3 xformOp:translate = (4.65, -16.75, 0)
+            double3 xformOp:translate = (4.8500000000000005, -16.75, 0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         }
 
         def Xform "Litho_EUV_R2" (
-            prepend references = @../assets/euv_scanner.usda@
+            prepend references = @../assets/tsmc_euv_pellicle.usda@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 180)
-            double3 xformOp:translate = (4.65, -9.75, 0)
+            double3 xformOp:translate = (4.3500000000000005, -9.75, 0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         }
 
         def Xform "Etch_Cluster_L1" (
-            prepend references = @../assets/etch_cluster.usda@
+            prepend references = @../assets/etch_lam_kiyo.usda@
         )
         {
             double3 xformOp:translate = (-4.15, -3.8, 0)
@@ -52,15 +52,15 @@ def Xform "World"
         }
 
         def Xform "Etch_Cluster_L2" (
-            prepend references = @../assets/etch_cluster.usda@
+            prepend references = @../assets/etch_tel_cryo.usda@
         )
         {
-            double3 xformOp:translate = (-4.15, 0, 0)
+            double3 xformOp:translate = (-4.25, 0, 0)
             uniform token[] xformOpOrder = ["xformOp:translate"]
         }
 
         def Xform "Etch_Cluster_L3" (
-            prepend references = @../assets/etch_cluster.usda@
+            prepend references = @../assets/etch_amat_sym3.usda@
         )
         {
             double3 xformOp:translate = (-4.15, 3.8, 0)
@@ -68,7 +68,7 @@ def Xform "World"
         }
 
         def Xform "Dep_CVD_R1" (
-            prepend references = @../assets/deposition_tool.usda@
+            prepend references = @../assets/dep_amat_endura.usda@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 180)
@@ -77,7 +77,7 @@ def Xform "World"
         }
 
         def Xform "Dep_CVD_R2" (
-            prepend references = @../assets/deposition_tool.usda@
+            prepend references = @../assets/dep_asm_xp8.usda@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 180)
@@ -86,7 +86,7 @@ def Xform "World"
         }
 
         def Xform "Dep_CVD_R3" (
-            prepend references = @../assets/deposition_tool.usda@
+            prepend references = @../assets/dep_lam_sabre.usda@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 180)
@@ -95,7 +95,7 @@ def Xform "World"
         }
 
         def Xform "CMP_Polisher_L1" (
-            prepend references = @../assets/cmp_polisher.usda@
+            prepend references = @../assets/oems/cmp_amat.usda@
         )
         {
             double3 xformOp:translate = (-4.550000000000001, 8, 0)
@@ -103,7 +103,7 @@ def Xform "World"
         }
 
         def Xform "CMP_Polisher_L2" (
-            prepend references = @../assets/cmp_polisher.usda@
+            prepend references = @../assets/oems/cmp_ebara.usda@
         )
         {
             double3 xformOp:translate = (-4.550000000000001, 12, 0)
@@ -111,7 +111,7 @@ def Xform "World"
         }
 
         def Xform "WetClean_R1" (
-            prepend references = @../assets/wet_clean.usda@
+            prepend references = @../assets/wet_screen_su3300.usda@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 180)
@@ -120,7 +120,7 @@ def Xform "World"
         }
 
         def Xform "WetClean_R2" (
-            prepend references = @../assets/wet_clean.usda@
+            prepend references = @../assets/wet_scientech_tsmc.usda@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 180)
@@ -129,28 +129,53 @@ def Xform "World"
         }
 
         def Xform "Metrology_SEM_L1" (
-            prepend references = @../assets/metrology_station.usda@
+            prepend references = @../assets/metro_kla_3935.usda@
         )
         {
-            double3 xformOp:translate = (-3.35, 15.6, 0)
+            double3 xformOp:translate = (-3.5500000000000003, 15.6, 0)
             uniform token[] xformOpOrder = ["xformOp:translate"]
         }
 
         def Xform "Metrology_SEM_L2" (
-            prepend references = @../assets/metrology_station.usda@
+            prepend references = @../assets/metro_hitachi_cg7300.usda@
         )
         {
-            double3 xformOp:translate = (-3.35, 18.4, 0)
+            double3 xformOp:translate = (-3.5500000000000003, 18.4, 0)
             uniform token[] xformOpOrder = ["xformOp:translate"]
         }
 
         def Xform "FOUP_Stocker_R1" (
-            prepend references = @../assets/foup_stocker.usda@
+            prepend references = @../assets/stocker_murata_gudeng.usda@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 180)
             double3 xformOp:translate = (3.65, 17, 0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        }
+
+        def Xform "TSMC_SoIC_Bond_L1" (
+            prepend references = @../assets/tsmc_soic_bonder.usda@
+        )
+        {
+            double3 xformOp:translate = (-4.3500000000000005, 23.4, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Xform "TSMC_CoWoS_R1" (
+            prepend references = @../assets/tsmc_cowos_l.usda@
+        )
+        {
+            float3 xformOp:rotateXYZ = (0, 0, 180)
+            double3 xformOp:translate = (4.550000000000001, 23.4, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        }
+
+        def Xform "TSMC_SMP_Command" (
+            prepend references = @../assets/tsmc_smp_command.usda@
+        )
+        {
+            double3 xformOp:translate = (0, 26.4, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
         }
     }
 
@@ -160,14 +185,14 @@ def Xform "World"
             prepend apiSchemas = ["MaterialBindingAPI"]
         )
         {
-            float3[] extent = [(-1.13, -19, 3.56), (-0.97, 19, 3.74)]
+            float3[] extent = [(-1.26, -19, 3.46), (-1.1, 24.8, 3.64)]
             int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
             int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
             rel material:binding = </World/Looks/OHTRailMat>
             normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
                 interpolation = "faceVarying"
             )
-            point3f[] points = [(-1.13, -19, 3.56), (-0.97, -19, 3.56), (-0.97, 19, 3.56), (-1.13, 19, 3.56), (-1.13, -19, 3.74), (-0.97, -19, 3.74), (-0.97, 19, 3.74), (-1.13, 19, 3.74)]
+            point3f[] points = [(-1.26, -19, 3.46), (-1.1, -19, 3.46), (-1.1, 24.8, 3.46), (-1.26, 24.8, 3.46), (-1.26, -19, 3.64), (-1.1, -19, 3.64), (-1.1, 24.8, 3.64), (-1.26, 24.8, 3.64)]
             uniform token subdivisionScheme = "none"
         }
 
@@ -175,14 +200,14 @@ def Xform "World"
             prepend apiSchemas = ["MaterialBindingAPI"]
         )
         {
-            float3[] extent = [(-1.14, -19, 3.68), (-0.96, 19, 3.72)]
+            float3[] extent = [(-1.27, -19, 3.58), (-1.09, 24.8, 3.62)]
             int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
             int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
             rel material:binding = </World/Looks/OHTPowerBus>
             normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
                 interpolation = "faceVarying"
             )
-            point3f[] points = [(-1.14, -19, 3.68), (-0.96, -19, 3.68), (-0.96, 19, 3.68), (-1.14, 19, 3.68), (-1.14, -19, 3.72), (-0.96, -19, 3.72), (-0.96, 19, 3.72), (-1.14, 19, 3.72)]
+            point3f[] points = [(-1.27, -19, 3.58), (-1.09, -19, 3.58), (-1.09, 24.8, 3.58), (-1.27, 24.8, 3.58), (-1.27, -19, 3.62), (-1.09, -19, 3.62), (-1.09, 24.8, 3.62), (-1.27, 24.8, 3.62)]
             uniform token subdivisionScheme = "none"
         }
 
@@ -190,14 +215,14 @@ def Xform "World"
             prepend apiSchemas = ["MaterialBindingAPI"]
         )
         {
-            float3[] extent = [(0.97, -19, 3.56), (1.13, 19, 3.74)]
+            float3[] extent = [(1.1, -19, 3.46), (1.26, 24.8, 3.64)]
             int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
             int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
             rel material:binding = </World/Looks/OHTRailMat>
             normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
                 interpolation = "faceVarying"
             )
-            point3f[] points = [(0.97, -19, 3.56), (1.13, -19, 3.56), (1.13, 19, 3.56), (0.97, 19, 3.56), (0.97, -19, 3.74), (1.13, -19, 3.74), (1.13, 19, 3.74), (0.97, 19, 3.74)]
+            point3f[] points = [(1.1, -19, 3.46), (1.26, -19, 3.46), (1.26, 24.8, 3.46), (1.1, 24.8, 3.46), (1.1, -19, 3.64), (1.26, -19, 3.64), (1.26, 24.8, 3.64), (1.1, 24.8, 3.64)]
             uniform token subdivisionScheme = "none"
         }
 
@@ -205,14 +230,14 @@ def Xform "World"
             prepend apiSchemas = ["MaterialBindingAPI"]
         )
         {
-            float3[] extent = [(0.96, -19, 3.68), (1.14, 19, 3.72)]
+            float3[] extent = [(1.09, -19, 3.58), (1.27, 24.8, 3.62)]
             int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
             int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
             rel material:binding = </World/Looks/OHTPowerBus>
             normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
                 interpolation = "faceVarying"
             )
-            point3f[] points = [(0.96, -19, 3.68), (1.14, -19, 3.68), (1.14, 19, 3.68), (0.96, 19, 3.68), (0.96, -19, 3.72), (1.14, -19, 3.72), (1.14, 19, 3.72), (0.96, 19, 3.72)]
+            point3f[] points = [(1.09, -19, 3.58), (1.27, -19, 3.58), (1.27, 24.8, 3.58), (1.09, 24.8, 3.58), (1.09, -19, 3.62), (1.27, -19, 3.62), (1.27, 24.8, 3.62), (1.09, 24.8, 3.62)]
             uniform token subdivisionScheme = "none"
         }
 
@@ -220,14 +245,14 @@ def Xform "World"
             prepend apiSchemas = ["MaterialBindingAPI"]
         )
         {
-            float3[] extent = [(-1.13, -19.08, 3.56), (1.13, -18.92, 3.74)]
+            float3[] extent = [(-1.26, -19.08, 3.46), (1.26, -18.92, 3.64)]
             int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
             int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
             rel material:binding = </World/Looks/OHTRailMat>
             normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
                 interpolation = "faceVarying"
             )
-            point3f[] points = [(-1.13, -19.08, 3.56), (1.13, -19.08, 3.56), (1.13, -18.92, 3.56), (-1.13, -18.92, 3.56), (-1.13, -19.08, 3.74), (1.13, -19.08, 3.74), (1.13, -18.92, 3.74), (-1.13, -18.92, 3.74)]
+            point3f[] points = [(-1.26, -19.08, 3.46), (1.26, -19.08, 3.46), (1.26, -18.92, 3.46), (-1.26, -18.92, 3.46), (-1.26, -19.08, 3.64), (1.26, -19.08, 3.64), (1.26, -18.92, 3.64), (-1.26, -18.92, 3.64)]
             uniform token subdivisionScheme = "none"
         }
 
@@ -235,21 +260,111 @@ def Xform "World"
             prepend apiSchemas = ["MaterialBindingAPI"]
         )
         {
-            float3[] extent = [(-1.13, 18.92, 3.56), (1.13, 19.08, 3.74)]
+            float3[] extent = [(-1.26, 24.72, 3.46), (1.26, 24.88, 3.64)]
             int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
             int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
             rel material:binding = </World/Looks/OHTRailMat>
             normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
                 interpolation = "faceVarying"
             )
-            point3f[] points = [(-1.13, 18.92, 3.56), (1.13, 18.92, 3.56), (1.13, 19.08, 3.56), (-1.13, 19.08, 3.56), (-1.13, 18.92, 3.74), (1.13, 18.92, 3.74), (1.13, 19.08, 3.74), (-1.13, 19.08, 3.74)]
+            point3f[] points = [(-1.26, 24.72, 3.46), (1.26, 24.72, 3.46), (1.26, 24.88, 3.46), (-1.26, 24.88, 3.46), (-1.26, 24.72, 3.64), (1.26, 24.72, 3.64), (1.26, 24.88, 3.64), (-1.26, 24.88, 3.64)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "ExpressRail_Left" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.49, -18.4, 4.15), (-0.35, 24.2, 4.29)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/OHTRailMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(-0.49, -18.4, 4.15), (-0.35, -18.4, 4.15), (-0.35, 24.2, 4.15), (-0.49, 24.2, 4.15), (-0.49, -18.4, 4.29), (-0.35, -18.4, 4.29), (-0.35, 24.2, 4.29), (-0.49, 24.2, 4.29)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "ExpressBus_Left" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.5, -18.4, 4.24), (-0.34, 24.2, 4.28)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/OHTExpressBus>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(-0.5, -18.4, 4.24), (-0.34, -18.4, 4.24), (-0.34, 24.2, 4.24), (-0.5, 24.2, 4.24), (-0.5, -18.4, 4.28), (-0.34, -18.4, 4.28), (-0.34, 24.2, 4.28), (-0.5, 24.2, 4.28)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "ExpressRail_Right" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.35, -18.4, 4.15), (0.49, 24.2, 4.29)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/OHTRailMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(0.35, -18.4, 4.15), (0.49, -18.4, 4.15), (0.49, 24.2, 4.15), (0.35, 24.2, 4.15), (0.35, -18.4, 4.29), (0.49, -18.4, 4.29), (0.49, 24.2, 4.29), (0.35, 24.2, 4.29)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "ExpressBus_Right" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.34, -18.4, 4.24), (0.5, 24.2, 4.28)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/OHTExpressBus>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(0.34, -18.4, 4.24), (0.5, -18.4, 4.24), (0.5, 24.2, 4.24), (0.34, 24.2, 4.24), (0.34, -18.4, 4.28), (0.5, -18.4, 4.28), (0.5, 24.2, 4.28), (0.34, 24.2, 4.28)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "ExpressCrossover_South" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.49, -18.47, 4.15), (0.49, -18.33, 4.29)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/OHTRailMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(-0.49, -18.47, 4.15), (0.49, -18.47, 4.15), (0.49, -18.33, 4.15), (-0.49, -18.33, 4.15), (-0.49, -18.47, 4.29), (0.49, -18.47, 4.29), (0.49, -18.33, 4.29), (-0.49, -18.33, 4.29)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "ExpressCrossover_North" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.49, 24.13, 4.15), (0.49, 24.27, 4.29)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
+            rel material:binding = </World/Looks/OHTRailMat>
+            normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(-0.49, 24.13, 4.15), (0.49, 24.13, 4.15), (0.49, 24.27, 4.15), (-0.49, 24.27, 4.15), (-0.49, 24.13, 4.29), (0.49, 24.13, 4.29), (0.49, 24.27, 4.29), (-0.49, 24.27, 4.29)]
             uniform token subdivisionScheme = "none"
         }
 
         def PointInstancer "RailHangers"
         {
-            point3f[] positions = [(-1.05, -18, 3.65), (1.05, -18, 3.65), (-1.05, -15, 3.65), (1.05, -15, 3.65), (-1.05, -12, 3.65), (1.05, -12, 3.65), (-1.05, -9, 3.65), (1.05, -9, 3.65), (-1.05, -6, 3.65), (1.05, -6, 3.65), (-1.05, -3, 3.65), (1.05, -3, 3.65), (-1.05, 0, 3.65), (1.05, 0, 3.65), (-1.05, 3, 3.65), (1.05, 3, 3.65), (-1.05, 6, 3.65), (1.05, 6, 3.65), (-1.05, 9, 3.65), (1.05, 9, 3.65), (-1.05, 12, 3.65), (1.05, 12, 3.65), (-1.05, 15, 3.65), (1.05, 15, 3.65), (-1.05, 18, 3.65), (1.05, 18, 3.65)]
-            int[] protoIndices = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            point3f[] positions = [(-1.18, -18, 3.55), (1.18, -18, 3.55), (-1.18, -15, 3.55), (1.18, -15, 3.55), (-1.18, -12, 3.55), (1.18, -12, 3.55), (-1.18, -9, 3.55), (1.18, -9, 3.55), (-1.18, -6, 3.55), (1.18, -6, 3.55), (-1.18, -3, 3.55), (1.18, -3, 3.55), (-1.18, 0, 3.55), (1.18, 0, 3.55), (-1.18, 3, 3.55), (1.18, 3, 3.55), (-1.18, 6, 3.55), (1.18, 6, 3.55), (-1.18, 9, 3.55), (1.18, 9, 3.55), (-1.18, 12, 3.55), (1.18, 12, 3.55), (-1.18, 15, 3.55), (1.18, 15, 3.55), (-1.18, 18, 3.55), (1.18, 18, 3.55), (-1.18, 21, 3.55), (1.18, 21, 3.55), (-1.18, 24, 3.55), (1.18, 24, 3.55)]
+            int[] protoIndices = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
             prepend rel prototypes = </World/OHTSystem/RailHangers/Prototypes/Hanger>
 
             def Scope "Prototypes"
@@ -258,14 +373,14 @@ def Xform "World"
                     prepend apiSchemas = ["MaterialBindingAPI"]
                 )
                 {
-                    float3[] extent = [(-0.025, -0.025, 0), (0.025, 0.025, 0.95)]
+                    float3[] extent = [(-0.025, -0.025, 0), (0.025, 0.025, 1.05)]
                     int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                     int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 0, 4, 7, 3, 1, 2, 6, 5]
                     rel material:binding = </World/Looks/OHTRailMat>
                     normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
                         interpolation = "faceVarying"
                     )
-                    point3f[] points = [(-0.025, -0.025, 0), (0.025, -0.025, 0), (0.025, 0.025, 0), (-0.025, 0.025, 0), (-0.025, -0.025, 0.95), (0.025, -0.025, 0.95), (0.025, 0.025, 0.95), (-0.025, 0.025, 0.95)]
+                    point3f[] points = [(-0.025, -0.025, 0), (0.025, -0.025, 0), (0.025, 0.025, 0), (-0.025, 0.025, 0), (-0.025, -0.025, 1.05), (0.025, -0.025, 1.05), (0.025, 0.025, 1.05), (-0.025, 0.025, 1.05)]
                     uniform token subdivisionScheme = "none"
                 }
             }
@@ -273,15 +388,32 @@ def Xform "World"
 
         def PointInstancer "Vehicles"
         {
-            quath[] orientations = [(1, 0, 0, 0), (1, 0, 0, 0), (1, 0, 0, 0), (1, 0, 0, 0), (0, 0, 0, 1), (0, 0, 0, 1), (0, 0, 0, 1), (0, 0, 0, 1)]
-            point3f[] positions = [(-1.05, -15.5, 3.56), (-1.05, -4, 3.56), (-1.05, 6.5, 3.56), (-1.05, 14.5, 3.56), (1.05, 16, 3.56), (1.05, 8, 3.56), (1.05, -1.5, 3.56), (1.05, -12, 3.56)]
-            int[] protoIndices = [0, 0, 0, 0, 0, 0, 0, 0]
+            quath[] orientations = [(1, 0, 0, 0), (1, 0, 0, 0), (1, 0, 0, 0), (1, 0, 0, 0), (1, 0, 0, 0), (0, 0, 0, 1), (0, 0, 0, 1), (0, 0, 0, 1), (0, 0, 0, 1), (0, 0, 0, 1)]
+            point3f[] positions = [(-1.18, -16, 3.46), (-1.18, -6.5, 3.46), (-1.18, 3, 3.46), (-1.18, 12.5, 3.46), (-1.18, 21.5, 3.46), (1.18, 22, 3.46), (1.18, 13, 3.46), (1.18, 3.5, 3.46), (1.18, -6, 3.46), (1.18, -15.5, 3.46)]
+            int[] protoIndices = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
             prepend rel prototypes = </World/OHTSystem/Vehicles/Prototypes/OHT>
 
             def "Prototypes"
             {
                 def Xform "OHT" (
                     prepend references = @../assets/oht_vehicle.usda@
+                )
+                {
+                }
+            }
+        }
+
+        def PointInstancer "ExpressVehicles"
+        {
+            quath[] orientations = [(1, 0, 0, 0), (1, 0, 0, 0), (0, 0, 0, 1), (0, 0, 0, 1)]
+            point3f[] positions = [(-0.42, -12, 4.15), (-0.42, 10, 4.15), (0.42, 18, 4.15), (0.42, -4, 4.15)]
+            int[] protoIndices = [0, 0, 0, 0]
+            prepend rel prototypes = </World/OHTSystem/ExpressVehicles/Prototypes/OHTExpress>
+
+            def "Prototypes"
+            {
+                def Xform "OHTExpress" (
+                    prepend references = @../assets/oht_express_vehicle.usda@
                 )
                 {
                 }
@@ -317,6 +449,22 @@ def Xform "World"
                 float inputs:metallic = 0.3
                 float inputs:opacity = 1
                 float inputs:roughness = 0.35
+                token outputs:surface
+            }
+        }
+
+        def Material "OHTExpressBus"
+        {
+            token outputs:surface.connect = </World/Looks/OHTExpressBus/PBR.outputs:surface>
+
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.12, 0.86, 0.56)
+                color3f inputs:emissiveColor = (0.05, 0.42, 0.25)
+                float inputs:metallic = 0.3
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
                 token outputs:surface
             }
         }
