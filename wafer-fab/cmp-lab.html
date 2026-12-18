@@ -99,9 +99,16 @@
     padding: 6px 9px; min-height: 34px; border-radius: 8px;
     border: 1px solid rgba(56, 189, 248, 0.52); background: rgba(6, 22, 46, 0.92);
     color: #e0f2fe; font-size: 12px; font-weight: 700; cursor: pointer;
-    max-width: 240px;
+    max-width: 230px;
   }
   .oem-quick-select:hover { border-color: var(--accent); }
+  .explode-slider-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; min-height: 34px;
+    border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.45);
+    background: rgba(17, 37, 69, 0.78); font-size: 11px; font-weight: 700; color: #fde68a;
+  }
+  .explode-slider-pill input[type="range"] { width: 78px; accent-color: var(--amber); cursor: pointer; }
+  .explode-slider-pill .exp-pct { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; min-width: 32px; text-align: right; color: #fef3c7; }
 
   /* LIVE WAFER-INTERACTION BANNER (BOTTOM-LEFT ABOVE VIEWPOINTS) */
   .wafer-banner {
@@ -160,10 +167,10 @@
     transition: transform 0.22s ease, opacity 0.22s ease;
   }
   .drawer.collapsed { transform: translateX(calc(100% + 22px)); opacity: 0; pointer-events: none; }
-  .drawer-tabs { display: grid; grid-template-columns: 1.15fr 1fr 0.9fr; border-bottom: 1px solid var(--border); background: rgba(5, 15, 32, 0.72); }
+  .drawer-tabs { display: grid; grid-template-columns: 1fr 1.05fr 0.85fr 0.75fr; border-bottom: 1px solid var(--border); background: rgba(5, 15, 32, 0.72); }
   .drawer-tab {
-    padding: 10px 6px; background: transparent; border: none; border-bottom: 2px solid transparent;
-    color: var(--muted); font-size: 11.8px; font-weight: 700; cursor: pointer; transition: all 0.15s;
+    padding: 10px 4px; background: transparent; border: none; border-bottom: 2px solid transparent;
+    color: var(--muted); font-size: 11.2px; font-weight: 700; cursor: pointer; transition: all 0.15s; white-space: nowrap;
   }
   .drawer-tab:hover { color: var(--text); }
   .drawer-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
@@ -201,11 +208,43 @@
   .seg-btn.active.active-mid  { background: var(--amber);   color: #1c1004; border-color: var(--amber); }
   .seg-btn.active.active-fail { background: var(--danger);  color: #240808; border-color: var(--danger); }
 
-  #vib-scope {
+  #vib-scope, #slurry-canvas {
     width: 100%; height: 92px; border-radius: 8px;
     background: #040c1a; border: 1px solid rgba(56, 189, 248, 0.22);
     display: block;
   }
+  #slurry-canvas { height: 146px; }
+  .chem-split { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .chem-box {
+    padding: 8px; border-radius: 8px; font-size: 11.2px; line-height: 1.42; color: #dbe7f5;
+    background: rgba(5, 15, 32, 0.68); border: 1px solid rgba(147, 170, 199, 0.2);
+  }
+  .chem-box.active-etch { border-color: rgba(251, 146, 60, 0.55); background: rgba(45, 22, 10, 0.52); }
+  .chem-box.passive-film { border-color: rgba(52, 211, 153, 0.55); background: rgba(8, 36, 30, 0.52); }
+  .chem-box strong { display: block; font-size: 10.4px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+  .chem-box.active-etch strong { color: #fdba74; }
+  .chem-box.passive-film strong { color: #6ee7b7; }
+  .video-bridge-item {
+    display: flex; flex-direction: column; gap: 4px; padding: 8px 9px; border-radius: 8px;
+    background: rgba(5, 15, 32, 0.66); border: 1px solid rgba(56, 189, 248, 0.20);
+  }
+  .video-bridge-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .video-bridge-head strong { font-size: 11.6px; color: #f8fafc; }
+  .video-bridge-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .btn-chip-sm {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px;
+    font-size: 10.6px; font-weight: 700; text-decoration: none; cursor: pointer;
+    border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.14); color: #bae6fd;
+  }
+  .btn-chip-sm:hover { background: var(--accent); color: #051122; }
+  .btn-chip-sm.amber { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.16); color: #fde68a; }
+  .btn-chip-sm.amber:hover { background: var(--amber); color: #1c1004; }
+  .cite-num.video { background: rgba(245, 158, 11, 0.24); color: #fde68a; }
+  .video-modal-card {
+    width: 100%; max-width: 820px; background: #081529; border: 1px solid var(--border-strong);
+    border-radius: 14px; overflow: hidden; box-shadow: 0 28px 72px rgba(0, 0, 0, 0.8);
+  }
+  .video-modal-card video { width: 100%; max-height: 58vh; background: #020814; display: block; }
 
   .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .kpi {
@@ -548,7 +587,12 @@
   </select>
   <button class="hud-btn active" id="btn-hood" title="Hide or show cleanroom ULPA hood and glass">Open Hood <span class="kbd">H</span></button>
   <button class="hud-btn active" id="btn-pit" title="Slide open raised walkway to inspect concrete waffle slab, active isolators, and flex bellows">Sub-Fab Pit <span class="kbd">V</span></button>
-  <button class="hud-btn" id="btn-explode" title="Explode active wafer-contact head to reveal internal membrane, wafer, or polishing pad">Explode Head <span class="kbd">X</span></button>
+  <button class="hud-btn" id="btn-explode" title="Toggle full-assembly exploded view across ALL OpenUSD parts + Slurry Reaction Interface">Explode All <span class="kbd">X</span></button>
+  <label class="explode-slider-pill" title="Scrub full-assembly OpenUSD exploded view from 0% assembled to 100% exploded">
+    <span>Explode</span>
+    <input id="sl-explode" type="range" min="0" max="100" step="1" value="0" aria-label="Full USD exploded view percentage">
+    <span class="exp-pct" id="lbl-explode-pct">0%</span>
+  </label>
   <button class="hud-btn active" id="btn-play" title="Pause or run live CMP kinematics">Running <span class="kbd">Space</span></button>
 </div>
 
@@ -586,8 +630,9 @@
 <!-- RIGHT STUDIO DRAWER -->
 <aside class="drawer" id="drawer">
   <div class="drawer-tabs" role="tablist">
-    <button class="drawer-tab active" data-tab="sim">Process &amp; Vibration</button>
-    <button class="drawer-tab" data-tab="oems">OEMs &amp; Chain</button>
+    <button class="drawer-tab active" data-tab="sim">Process &amp; Vib</button>
+    <button class="drawer-tab" data-tab="slurry">Slurry &amp; Lab</button>
+    <button class="drawer-tab" data-tab="oems">OEMs (7)</button>
     <button class="drawer-tab" data-tab="pins">Pins (<span id="tab-pin-count">0</span>)</button>
   </div>
 
@@ -677,7 +722,66 @@
     </div>
   </div>
 
-  <!-- TAB 2: GLOBAL OEMs & SUPPLY CHAIN -->
+  <!-- TAB 2: CHEMICAL SLURRY ACTIVE/PASSIVE LAB & MANUAL CROSS-SECTION VIDEO BRIDGE -->
+  <div class="drawer-body" id="tab-slurry" style="display:none;">
+    <div class="card">
+      <div class="card-title">
+        <span>Chemical Slurry Active / Passive Lab</span>
+        <span class="vc-badge pass" id="slurry-ph-badge">pH 3.5 · ζ -18 mV</span>
+      </div>
+      <div class="field">
+        <label for="sel-slurry"><span>Chemical Slurry Formulation (Updates 3D Interface)</span></label>
+        <select id="sel-slurry">
+          <option value="cu_acidic">Cu Bulk Acidic — H₂O₂ + Glycine + BTA + Colloidal SiO₂</option>
+          <option value="tan_barrier">TaN / TiN Barrier Alkaline — H₂O₂ + KOH + Colloidal SiO₂</option>
+          <option value="sti_ceria">STI / Hybrid-Bond Ceria — CeO₂ Chemical Tooth + PAA Stop</option>
+          <option value="w_ferric">Tungsten (W) Ferric Acidic — Fe(NO₃)₃ + Fumed SiO₂ (WO₃)</option>
+          <option value="si_alkaline">Alkaline Colloidal Silica Buff — 0.05 µm SiO₂ (Matches Video Lab!)</option>
+          <option value="sic_kmno4">SiC High-Pressure Oxidizer — KMnO₄ + Al₂O₃ / Nanodiamond</option>
+        </select>
+      </div>
+      <canvas id="slurry-canvas" width="356" height="146" aria-label="Animated wafer trench active vs passive slurry etching profile"></canvas>
+      <div class="kpi-grid">
+        <div class="kpi"><label>Active Dynamic MRR</label><strong id="kpi-slurry-active" style="color:#fdba74;">620 nm/min</strong></div>
+        <div class="kpi"><label>Passive Static Etch</label><strong id="kpi-slurry-passive" style="color:#6ee7b7;">0.8 nm/min</strong></div>
+        <div class="kpi"><label>Planarization Ratio</label><strong id="kpi-slurry-ratio">775 : 1</strong></div>
+        <div class="kpi"><label>Abrasive Media</label><strong id="kpi-slurry-media">Colloidal SiO₂</strong></div>
+      </div>
+      <div class="chem-split">
+        <div class="chem-box active-etch">
+          <strong>Active Etch (Peaks)</strong>
+          <span id="slurry-active-desc"></span>
+        </div>
+        <div class="chem-box passive-film">
+          <strong>Passive Shield (Trenches)</strong>
+          <span id="slurry-passive-desc"></span>
+        </div>
+      </div>
+      <div class="usp-note" id="slurry-imbalance-note"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn-primary" id="btn-explode-slurry" style="flex:1;padding:7px 10px;font-size:11.8px;">Explode 3D Slurry Interface →</button>
+        <button type="button" class="btn-secondary" id="btn-reset-explode" style="padding:7px 10px;font-size:11.8px;">Collapse 0%</button>
+      </div>
+    </div>
+
+    <!-- BRIDGE TO MANUAL HAND CROSS-SECTIONING & POLISHING VIDEO LAB -->
+    <div class="card" style="border-color:rgba(245,158,11,0.45);background:rgba(26,20,12,0.72);">
+      <div class="card-title">
+        <span>Fab CMP ↔ Manual Cross-Section Video Lab</span>
+        <span class="vc-badge mid">Part 1 + 2</span>
+      </div>
+      <div style="font-size:11.6px;color:#dbe7f5;line-height:1.48;">
+        Same Preston physics (<code>MRR = K_P·P·V</code>) from 300mm cleanroom tools down to benchtop Failure Analysis: coarse SiC/diamond grinding leaves strained subsurface layers that only <strong>0.05 µm alkaline colloidal silica chemo-mechanical polishing</strong> erases stress-free — followed by immediate DI flushing &amp; ultrasonic cavitation before SEM/EBSD/EDS.
+      </div>
+      <div id="video-bridge-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+        <a class="nav-link gold" href="../Failure/video_lab/index.html?part=part1" target="_blank" rel="noopener noreferrer" style="flex:1;justify-content:center;">🎬 Open Manual Polishing Video Lab (Part 1) ↗</a>
+        <a class="nav-link" href="../AZtec_EDS_TEM/real_time_aid/index.html" target="_blank" rel="noopener noreferrer" style="justify-content:center;">⚛️ AZtec EDS Aid ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: GLOBAL OEMs & SUPPLY CHAIN -->
   <div class="drawer-body" id="tab-oems" style="display:none;">
     <div style="font-size:11.5px;color:var(--muted);line-height:1.45;">
       Verified via Tavily (2025–2026) &amp; cross-referenced with <code>Companies behind semiconductor supply chain.pdf</code>. <strong>Click any OEM below to completely swap the 3D machine architecture &amp; wafer-contact kinematics live!</strong>
@@ -710,9 +814,9 @@
   <nav class="zone-strip" aria-label="CMP camera viewpoints">
     <button class="zone-btn active" data-view="hero">Hero Isometric</button>
     <button class="zone-btn" data-view="wafer" style="border-color:rgba(52,211,153,0.45);color:#6ee7b7;">Wafer Contact</button>
+    <button class="zone-btn" data-view="slurry" style="border-color:rgba(245,158,11,0.55);color:#fde68a;">Exploded Slurry</button>
     <button class="zone-btn" data-view="pit">Sub-Fab Pit</button>
     <button class="zone-btn" data-view="deck">Process Deck</button>
-    <button class="zone-btn" data-view="head">Exploded Head</button>
     <button class="zone-btn" data-view="cleaner">Cleaner</button>
     <button class="zone-btn" data-view="efem">EFEM &amp; FOUPs</button>
   </nav>
@@ -725,7 +829,7 @@
 <!-- FLOATING INTERACTIVE RESEARCH POPOVER -->
 <section class="info-popover" id="info-popover" role="region" aria-label="Cited research details">
   <div class="info-pop-head">
-    <span class="info-pop-kicker" id="info-pop-kicker">Research Point 1 / 6</span>
+    <span class="info-pop-kicker" id="info-pop-kicker">Research Point 1 / 7</span>
     <button class="modal-close" id="btn-info-pop-close" aria-label="Close research popover" style="width:26px;height:26px;font-size:15px;">×</button>
   </div>
   <div class="info-pop-body">
@@ -760,13 +864,35 @@
     </div>
     <div class="research-toc" id="research-toc">
       <button class="toc-pill" data-sec="sec-physics">1. Process Physics</button>
-      <button class="toc-pill" data-sec="sec-oems">2. All Global OEMs &amp; USPs</button>
+      <button class="toc-pill" data-sec="sec-oems">2. All Global OEMs</button>
       <button class="toc-pill" data-sec="sec-supply">Consumables Chain</button>
-      <button class="toc-pill" data-sec="sec-vibration">3. 4-Layer Vibration Isolation</button>
-      <button class="toc-pill" data-sec="sec-sources">4. 7 Repo Sources</button>
-      <button class="toc-pill" data-sec="sec-references">5. All 25 Citations</button>
+      <button class="toc-pill" data-sec="sec-vibration">3. Vibration Isolation</button>
+      <button class="toc-pill" data-sec="sec-slurry">4B. Slurry Active/Passive</button>
+      <button class="toc-pill" data-sec="sec-video-bridge">4C. Manual Polish Video Bridge</button>
+      <button class="toc-pill" data-sec="sec-references">5. Cited &amp; Repo Sources</button>
     </div>
     <div class="research-body" id="research-body">Loading cited scientific dossier…</div>
+  </div>
+</div>
+
+<!-- INLINE MANUAL CROSS-SECTION / POLISHING VIDEO CLIP MODAL -->
+<div class="modal-backdrop" id="video-clip-modal" role="dialog" aria-modal="true" aria-labelledby="video-clip-title">
+  <div class="video-modal-card">
+    <div class="research-head">
+      <div>
+        <h2 id="video-clip-title" style="font-size:15px;color:#f8fafc;">Manual Hand Cross-Section &amp; Polishing Clip</h2>
+        <span id="video-clip-sub" style="font-size:11.5px;color:var(--muted);">Synced from Failure/video_lab/</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <a id="video-clip-full-link" class="nav-link gold" href="../Failure/video_lab/index.html?part=part1" target="_blank" rel="noopener noreferrer">Open Full Video Lab ↗</a>
+        <button class="modal-close" id="btn-video-clip-close" aria-label="Close video clip">×</button>
+      </div>
+    </div>
+    <video id="inline-clip-player" controls playsinline preload="metadata">
+      <source id="inline-clip-src" src="../Failure/video_lab/videos/allied_cross_section_flow_v5.mp4" type="video/mp4">
+      <track id="inline-clip-track" kind="captions" srclang="en" label="English Captions" src="../Failure/video_lab/captions/part1_en.vtt" default>
+    </video>
+    <div id="video-clip-note" style="padding:10px 14px;font-size:12px;color:#cbd5e1;line-height:1.5;border-top:1px solid var(--border);background:rgba(5,15,32,0.9);"></div>
   </div>
 </div>
 
@@ -1074,7 +1200,154 @@ const SUBSYSTEM_INFO = {
     path: '/Asset/PolishingDeck/SiC_SlurryChiller',
     desc: 'Removes extreme frictional heat generated by high-torque SiC polishing on dual 200mm + 150mm crystal wafers simultaneously.',
   },
+  SlurryInterfaceStack: {
+    title: '4-Layer Chemical-Mechanical Slurry Reaction Interface (Active vs Passive Etch)',
+    path: '/Asset/PolishingDeck/SlurryInterfaceStack',
+    desc: 'Exploded micro-scale view right between pad and wafer: Wet Slurry Fluid → Suspended Abrasive Nanoparticles → Passive Trench Inhibitor Barrier → Glowing Active-Etch High-Spot Peaks. Switch slurries in the "Slurry & Lab" tab to inspect all 6 chemistries live!',
+  },
+  SlurryFilmLayer: {
+    title: 'Wet Chemical Slurry Boundary Layer (Oxidizer + Complexer + pH Control)',
+    path: '/Asset/PolishingDeck/SlurryInterfaceStack/SlurryFilmLayer',
+    desc: 'Delivers chemical oxidizers (H₂O₂ / Fe(NO₃)₃ / KMnO₄), complexing ligands (glycine / PAA), and Zeta-potential pH buffering across the entire 300mm wafer contact zone.',
+  },
+  AbrasiveNanoparticles: {
+    title: 'Suspended Abrasive Nanoparticles (Colloidal SiO₂ / CeO₂ / Al₂O₃ / Nanodiamond)',
+    path: '/Asset/PolishingDeck/SlurryInterfaceStack/AbrasiveNanoparticles',
+    desc: 'Sub-100 nm particles rolled by polyurethane pad asperities to shear softened surface layers only on protruding wafer peaks while avoiding deep scratches inside trenches.',
+  },
+  PassiveInhibitorFilm: {
+    title: 'Passive Etching Protection Layer (BTA / WO₃ / PAA-Si₃N₄ / Thin SiO₂ Skin)',
+    path: '/Asset/PolishingDeck/SlurryInterfaceStack/PassiveInhibitorFilm',
+    desc: 'Passivation barrier that coats low trench valleys where pad pressure is zero, holding static wet-etch rate near <1 nm/min so interconnects do not dish, corrode, or keyhole.',
+  },
+  ActiveEtchPeaks: {
+    title: 'Active Chemical-Mechanical Etch Hotspots (Protruding Topography Peaks)',
+    path: '/Asset/PolishingDeck/SlurryInterfaceStack/ActiveEtchPeaks',
+    desc: 'Where pad downforce mechanically disrupts the passivation film on high spots, exposing fresh metal/oxide to rapid active chemical dissolution (>400–650 nm/min) for nanometer planarization.',
+  },
 };
+
+const REPO_BLOB = 'https://github.com/JeremyHow-source/Semiconductors/blob/main';
+
+const SLURRY_CHEMISTRIES = {
+  cu_acidic: {
+    name: 'Cu Bulk Acidic (H₂O₂ + Glycine + BTA + SiO₂)',
+    phLabel: 'pH 3.5 · ζ -18 mV',
+    activeMrr: 620, passiveEtch: 0.8, ratio: '775 : 1',
+    media: 'Colloidal SiO₂ (35 nm)',
+    fluidHex: 0x22d3ee, abrasiveHex: 0xf8fafc, passiveHex: 0x10b981, activeHex: 0xf97316,
+    fluidCss: '#22d3ee', abrasiveCss: '#f8fafc', passiveCss: '#34d399', activeCss: '#fb923c',
+    passiveThickness: 0.85, activeIntensity: 0.92, particleScale: 1.0,
+    activeDesc: 'H₂O₂ oxidizes Cu peaks to soft CuO/Cu₂O; pad + SiO₂ strips BTA so glycine rapidly chelates soluble Cu(Gly)₂ (~620 nm/min).',
+    passiveDesc: 'Benzotriazole (BTA) chemisorbs as a hydrophobic Cu-BTA monolayer in low trenches, holding static etch <1 nm/min to stop dishing.',
+    imbalanceNote: '<strong>Active/Passive Balance:</strong> Too little BTA → active wet-etch scoops wide Cu lines (dishing → electromigration failure, Bâzu Ch. 4). Too much BTA → mechanical scratching & low MRR.',
+    videoCh: 'xs_interact_silica',
+  },
+  tan_barrier: {
+    name: 'TaN / TiN Barrier Alkaline (H₂O₂ + KOH + SiO₂)',
+    phLabel: 'pH 9.8 · ζ -42 mV',
+    activeMrr: 140, passiveEtch: 0.3, ratio: '465 : 1',
+    media: 'Colloidal SiO₂ (50 nm)',
+    fluidHex: 0xa78bfa, abrasiveHex: 0xe9d5ff, passiveHex: 0x2dd4bf, activeHex: 0xf472b6,
+    fluidCss: '#a78bfa', abrasiveCss: '#e9d5ff', passiveCss: '#2dd4bf', activeCss: '#f472b6',
+    passiveThickness: 0.72, activeIntensity: 0.75, particleScale: 1.05,
+    activeDesc: 'Alkaline H₂O₂ converts hard TaN/TiN barrier into friable Ta₂O₅ hydrated oxide cleared cleanly by 50 nm silica at controlled 1:1 Cu:barrier selectivity.',
+    passiveDesc: 'High negative Zeta potential (-42 mV) repels silica particles from sticking while BTA/organic azoles passivate adjacent Cu lines against galvanic corrosion.',
+    imbalanceNote: '<strong>Active/Passive Balance:</strong> Poor TaN:Cu selectivity causes Cu recess + SiO₂ dielectric erosion; low Zeta repulsion leaves embedded SiO₂ particles detectable by Bruker/AZtec SDD-EDS.',
+    videoCh: 'xs_rinse',
+  },
+  sti_ceria: {
+    name: 'STI / Hybrid-Bond Ceria (CeO₂ + PAA Dispersant)',
+    phLabel: 'pH 6.2 · ζ -31 mV',
+    activeMrr: 480, passiveEtch: 0.1, ratio: '>4000 : 1',
+    media: 'Calcined CeO₂ (80 nm)',
+    fluidHex: 0xfacc15, abrasiveHex: 0xfef08a, passiveHex: 0x38bdf8, activeHex: 0xf59e0b,
+    fluidCss: '#facc15', abrasiveCss: '#fef08a', passiveCss: '#38bdf8', activeCss: '#f59e0b',
+    passiveThickness: 0.95, activeIntensity: 0.95, particleScale: 1.2,
+    activeDesc: '“Chemical Tooth” active bond: Ce³⁺/Ce⁴⁺ forms direct Ce–O–Si bridges that pull SiO₂ molecules off protruding oxide peaks at >480 nm/min with ultra-low <0.4 nm Ra.',
+    passiveDesc: 'Anionic polyacrylic acid (PAA) selectively adsorbs onto Si₃N₄ nitride stop trenches, creating a thick self-stopping passive cushion (>40:1 SiO₂:Si₃N₄ selectivity).',
+    imbalanceNote: '<strong>Hybrid Bonding Link:</strong> Essential for 3D-IC direct Cu/SiO₂ bonding (<0.5 nm Ra). Agglomerated CeO₂ grains cause catastrophic micro-scratches seen in Hitachi SEM/FIB.',
+    videoCh: 'xs_pads_overview',
+  },
+  w_ferric: {
+    name: 'Tungsten (W) Acidic Ferric (Fe(NO₃)₃ + Fumed SiO₂)',
+    phLabel: 'pH 2.2 · ζ +14 mV',
+    activeMrr: 390, passiveEtch: 0.5, ratio: '780 : 1',
+    media: 'Fumed SiO₂ (110 nm)',
+    fluidHex: 0xfb923c, abrasiveHex: 0xfed7aa, passiveHex: 0x34d399, activeHex: 0xef4444,
+    fluidCss: '#fb923c', abrasiveCss: '#fed7aa', passiveCss: '#34d399', activeCss: '#f87171',
+    passiveThickness: 0.88, activeIntensity: 0.88, particleScale: 1.25,
+    activeDesc: 'Ferric nitrate / H₂O₂ oxidizes W into brittle hydrated WO₃; high-shear fumed SiO₂ fractures and sweeps WO₃ rapidly off high topography.',
+    passiveDesc: 'Dense self-limiting WO₃ passive crust instantly seals recessed W contact vias so aggressive pH 2.2 acid cannot undercut or keyhole vertical plugs.',
+    imbalanceNote: '<strong>Active/Passive Balance:</strong> Excess peroxide dissolves the passive WO₃ crust → W plug recess & seam keyholing; excess abrasive load causes oxide erosion between dense contact arrays.',
+    videoCh: 'xs_ref_solder_embed',
+  },
+  si_alkaline: {
+    name: 'Alkaline Colloidal Silica Buff (0.05 µm SiO₂ + KOH/TMAH)',
+    phLabel: 'pH 10.8 · ζ -48 mV',
+    activeMrr: 85, passiveEtch: 0.4, ratio: '210 : 1',
+    media: '0.05 µm Colloidal SiO₂',
+    fluidHex: 0x38bdf8, abrasiveHex: 0xe0f2fe, passiveHex: 0x6ee7b7, activeHex: 0x7dd3fc,
+    fluidCss: '#38bdf8', abrasiveCss: '#e0f2fe', passiveCss: '#6ee7b7', activeCss: '#7dd3fc',
+    passiveThickness: 0.58, activeIntensity: 0.65, particleScale: 0.78,
+    activeDesc: 'OH⁻ attacks Si–O–Si/Si–Si bonds to create a nanometer-soft hydrated silanol (Si–OH) skin wiped cleanly away by 0.05 µm colloidal silica — ZERO mechanical damage!',
+    passiveDesc: 'Ultra-high negative Zeta potential (-48 mV) stabilizes colloidal suspension & keeps subsurface crystal lattice strain-free for EBSD, TEM, and hybrid-bond stress relief.',
+    imbalanceNote: '<strong>Direct Video Lab Match (Part 1 Stage 4g & 6a):</strong> Identical chemistry to benchtop VibroMet ChemoMet 0.05 µm silica CMP! Must flush immediately with DI water before alkaline silica crystallizes.',
+    videoCh: 'xs_interact_silica',
+  },
+  sic_kmno4: {
+    name: 'SiC High-Pressure Oxidizer (KMnO₄ + Al₂O₃ / Nanodiamond)',
+    phLabel: 'pH 3.0 · ζ +22 mV',
+    activeMrr: 28, passiveEtch: 0.02, ratio: '1400 : 1',
+    media: 'Al₂O₃ + Nanodiamond',
+    fluidHex: 0xe879f9, abrasiveHex: 0xf5d0fe, passiveHex: 0x10b981, activeHex: 0xc084fc,
+    fluidCss: '#e879f9', abrasiveCss: '#f5d0fe', passiveCss: '#34d399', activeCss: '#e879f9',
+    passiveThickness: 0.65, activeIntensity: 0.85, particleScale: 1.15,
+    activeDesc: 'Strong KMnO₄ / Fenton oxidizer slowly converts Mohs 9.5 SiC into a 1–2 nm softened SiO₂ oxide skin; 6+ psi high-torque mechanical shear actively strips it on Axus CS200.',
+    passiveDesc: 'Because bulk SiC is chemically inert, valleys remain virtually unetched (<0.02 nm/min passive rate) while oxidized peaks slowly planarize to atomic steps.',
+    imbalanceNote: '<strong>High-Torque Link:</strong> If oxidizer starves, pure diamond/alumina abrasion produces deep subsurface micro-cracks — identical to over-aggressive manual SiC grinding in Video Lab Stage 3.',
+    videoCh: 'xs_ref_sic_decay',
+  },
+};
+
+const VIDEO_BRIDGE_CHAPTERS = [
+  {
+    id: 'xs_ref_sic_decay', part: 'part1', start: 81.08,
+    badge: 'Stage 3f · 1:21',
+    title: 'Pad Glazing & 60 s Active-Life Decay (Sanabria)',
+    fabLink: 'Fab CMP diamond conditioners combat the exact same abrasive dulling that drops 600-grit SiC removal to 15% after 60 s and smears soft metal.',
+  },
+  {
+    id: 'xs_pads_overview', part: 'part1', start: 114.17,
+    badge: 'Stage 4a · 1:54',
+    title: '4 Pad Textures: Nylon → Velour → ChemoMet Foam',
+    fabLink: 'Directly mirrors Fab CMP progression from rigid grooved IC1000 bulk pads to soft porous Politex final buff pads.',
+  },
+  {
+    id: 'xs_ref_solder_embed', part: 'part1', start: 163.17,
+    badge: 'Stage 4f · 2:43',
+    title: 'Preventing Abrasive Embedding in Soft Metals (SAC305)',
+    fabLink: 'Heavy load + high nap embeds hard diamonds into ductile solder — same failure physics as Cu/ULK slurry micro-scratching & recovery via 0.05 µm silica.',
+  },
+  {
+    id: 'xs_interact_silica', part: 'part1', start: 191.75,
+    badge: 'Stage 4g · 3:12',
+    title: '0.05 µm Alkaline Colloidal Silica Chemo-Mechanical Polish',
+    fabLink: 'Exact chemical-mechanical active/passive transition: alkaline OH⁻ softens the strained nanometer Beilby layer so porous ChemoMet wipes it stress-free!',
+  },
+  {
+    id: 'xs_rinse', part: 'part1', start: 213.46,
+    badge: 'Stage 6a–6b · 3:33',
+    title: 'Immediate DI Silica Flush + 4× Ultrasonic Cavitation',
+    fabLink: 'Benchtop counterpart of Fab DIDO Post-CMP Megasonic + PVA brush cleaning — never let alkaline silica dry or crystallize on the surface.',
+  },
+  {
+    id: 'sf_09_fib_milling', part: 'part2', start: 235.62,
+    badge: 'Part 2 Stage 8 · 3:56',
+    title: 'DualBeam SEM / FIB Cross-Section Verification',
+    fabLink: 'Closes the FA loop: cross-section CMP dishing, ULK delamination, and barrier integrity at nanoscale with Pt cap + curtaining control.',
+  },
+];
 
 const VIEWPOINTS = {
   hero:    { eye: [3.6, -6.1, 3.0],  target: [-0.25, 0.0, 0.72], hoodOpen: true,  pitOpen: true,  explode: false },
@@ -1182,12 +1455,19 @@ let enclosureGroup = null;
 let walkwaySouth = null;
 let cmpToolNode = null;
 let explodeParts = [];
+let fullExplodeItems = [];
+let pitExplodeItems = [];
+let slurryStackRoot = null;
+let slurrySubLayers = {};
+let slurryDynamicMats = { fluid: [], abrasive: [], passive: [], active: [], streams: [] };
 
 let mode = 'orbit';
 let isoMode = 'active'; // 'rigid' | 'passive' | 'active'
 let hoodOpen = true;
 let pitOpen = true;
-let headExploded = false;
+let explodeTarget = 0.0; // 0.0 .. 1.0 smooth full-USD exploded view!
+let explodeCur = 0.0;
+let currentSlurry = 'cu_acidic';
 let running = true;
 let platenRpm = 72;
 let downforcePsi = 1.6;
@@ -1205,20 +1485,20 @@ const pinLabelEls = new Map();
 let allSuggestions = [];
 
 // =========================================================================
-// 3B. FLOATING 3D CITED RESEARCH INFORMATION POINTS (25 VERIFIED CITATIONS)
+// 3B. FLOATING 3D CITED RESEARCH INFORMATION POINTS (7 HOTSPOTS + REPO LINKS)
 // =========================================================================
 const RESEARCH_HOTSPOTS = [
   {
     id: 'info-1',
     num: 1,
     short: 'Sub-Fab Waffle Slab & VC-Curves',
-    kicker: 'Research Point 1 / 6 · Structural Decoupling',
+    kicker: 'Research Point 1 / 7 · Structural Decoupling',
     title: 'Sub-Fab Concrete Waffle Slab & Cleanroom VC-E / VC-G Isolation',
     primPath: '/World/SubFabArchitecture/WaffleSlab + IsolatedToolPedestal',
     usdPos: [-1.85, -1.62, -0.35],
     camEye: [2.2, -4.6, -0.1],
     camTarget: [-0.8, -0.4, -0.35],
-    cutaway: { hoodOpen: true, pitOpen: true, explode: false },
+    cutaway: { hoodOpen: true, pitOpen: true, explode: 0.0 },
     sectionId: 'sec-vibration',
     summary: 'CMP tools tolerate VC-B/VC-C (25–12.5 µm/s) themselves, yet act as heavy vibration generators (5–180 Hz). Neighboring EUV scanners (<0.78 µm/s, stricter than VC-G) and CD-SEM/TEM tools (VC-E/VC-F, 3.12–1.56 µm/s) require structural decoupling via a stiff concrete waffle slab and a perimeter-gapped isolated tool pedestal.',
     bullets: [
@@ -1226,24 +1506,26 @@ const RESEARCH_HOTSPOTS = [
       '<strong>Walkway Separation:</strong> A 60 mm perimeter trench prevents operator footsteps and CMP tool chatter from coupling across the raised cleanroom floor.',
     ],
     cites: [
+      { id: 'REPO', repo: true, title: 'Repo Notes — 3D Microelectronic Packaging (Warpage, CPI & Structural Mechanics)', url: '../index.html?book=3d' },
+      { id: 'REPO', repo: true, title: 'Repo Notes — Reliability Technology for IC Packaging (Mechanical & CTE Fundamentals)', url: '../index.html?book=packaging' },
+      { id: 'PDF',  repo: true, title: 'Repo PDF — Handbook of Semiconductor Manufacturing Technology (GitHub)', url: `${REPO_BLOB}/Handbook%20of%20Semiconductor%20Manufacturing%20Technology_26_01_27_20_04_44.pdf` },
       { id: '18', title: 'SemiconductorX — Seismic Risk & 4-Layer Fab Vibration Isolation (VC-Curves)', url: 'https://semiconductorx.com/fab-seismic.html' },
       { id: '22', title: 'Colin Gordon Associates — Fab Vibration Source Case Study (Concrete Waffle Slab)', url: 'https://colingordon.com/research/case-study-vibration-source-investigation-in-large-semiconductor-fab-facility' },
       { id: '23', title: 'DAEIL Systems — Cleanroom & Semiconductor Metrology Vibration Criteria (VC-A to VC-G)', url: 'https://www.daeilsys.com/support/technical-notes/vibration-isolation-for-semiconductor-metrology' },
       { id: '24', title: 'US Patent US10060501B1 — Semiconductor Tool Pedestal/Pad Vibration Isolation', url: 'https://patents.google.com/patent/US10060501B1/en' },
-      { id: '25', title: 'Tata Consulting Engineers — Why Vibration Isolation Matters in Semiconductor Fabs & OSAT', url: 'https://www.tataconsultingengineers.com/blogs/why-vibration-isolation-matters-in-semiconductor-fabs-and-osat-facilities' },
     ],
   },
   {
     id: 'info-2',
     num: 2,
     short: 'Active Pneumatic Isolators & Flex Bellows',
-    kicker: 'Research Point 2 / 6 · 4-Layer Source Isolation',
+    kicker: 'Research Point 2 / 7 · 4-Layer Source Isolation',
     title: '6× Active Pneumatic + Piezo Mounts, Mineral-Granite Base & Flex Bellows',
-    primPath: '/World/CMP_HeroTool/VibrationIsolation',
+    primPath: '/Asset/VibrationIsolation',
     usdPos: [-2.18, -1.05, 0.34],
     camEye: [-4.4, -3.5, 0.75],
     camTarget: [-1.85, -0.4, 0.35],
-    cutaway: { hoodOpen: true, pitOpen: true, explode: false },
+    cutaway: { hoodOpen: true, pitOpen: true, explode: 0.45 },
     sectionId: 'sec-vibration',
     summary: 'Passive elastomers (5–15 Hz) amplify low-frequency platen/pump harmonics near resonance. Pairing a high-damping monolithic mineral-granite inertia base with active pneumatic air-springs (1.4 Hz) + 6-DOF piezo feedback actuators and braided flexible utility bellows cuts 5–60 Hz floor transmission by >96% (-29 dB).',
     bullets: [
@@ -1251,114 +1533,144 @@ const RESEARCH_HOTSPOTS = [
       '<strong>No Pipe Short-Circuits:</strong> Corrugated stainless/PTFE bellows on slurry, UPW, and exhaust lines prevent rigid conduits from bypassing the isolation mounts.',
     ],
     cites: [
+      { id: 'REPO', repo: true, title: 'Repo Notes — Failure Analysis by Bâzu (2011): Vibration & Holographic Interferometry', url: '../index.html?book=bazu' },
+      { id: 'PDF',  repo: true, title: 'Repo PDF — Failure Analysis (2011, Bâzu) Full Source PDF (GitHub)', url: `${REPO_BLOB}/Failure/Failure%20Analysis%20-%202011%20-%20B%C3%A2zu.pdf` },
+      { id: 'PDF',  repo: true, title: 'Repo PDF — Contamination & ESD Control in High-Tech Mfg (Welker, GitHub)', url: `${REPO_BLOB}/Contamination%20and%20ESD%20Control%20in%20High%E2%80%90Technology%20Manufacturing%20-%202005%20-%20Welker.pdf` },
       { id: '18', title: 'SemiconductorX — Passive vs Active Pneumatic & Electromagnetic Fab Isolators', url: 'https://semiconductorx.com/fab-seismic.html' },
       { id: '24', title: 'US10060501B1 — Pedestal/Pad Isolation & Sub-Fab Decoupling Architecture', url: 'https://patents.google.com/patent/US10060501B1/en' },
-      { id: '23', title: 'DAEIL Systems — Active vs Passive Transmissibility in Metrology & Process Bays', url: 'https://www.daeilsys.com/support/technical-notes/vibration-isolation-for-semiconductor-metrology' },
-      { id: '26', title: 'Repo Source — Bâzu FA (2011): Holographic Interferometry & Mechanical Vibration Analysis', repo: true },
     ],
   },
   {
     id: 'info-3',
     num: 3,
-    short: '3-Platen Deck & Global OEM USPs',
-    kicker: 'Research Point 3 / 6 · Global CMP Equipment OEMs',
-    title: '3-Platen Rotary Architecture, Endpoint Sensors & Global Manufacturer USPs',
-    primPath: '/World/CMP_HeroTool/PolishingDeck/Platen_1_Bulk',
+    short: 'Process Deck, 7 OEMs & Endpoint',
+    kicker: 'Research Point 3 / 7 · Global CMP Equipment OEMs',
+    title: '7 Switchable OEM Architectures, Endpoint Sensors & Global Supply Chain',
+    primPath: '/Asset/PolishingDeck',
     usdPos: [-1.72, -0.66, 1.48],
     camEye: [-1.1, -3.2, 2.55],
     camTarget: [-1.35, 0.0, 1.18],
-    cutaway: { hoodOpen: true, pitOpen: false, explode: false },
+    cutaway: { hoodOpen: true, pitOpen: false, explode: 0.0 },
     sectionId: 'sec-oems',
-    summary: 'Leading-edge 300mm CMP is a concentrated global ecosystem led by Applied Materials (Reflexion LK Prime / GT Pro, 14 stations) and Ebara (F-REX300XA, >3,600 cumulative tools, DIDO pioneer), challenged regionally by Hwatsing (>1,000 tools shipped), KC Tech (Ventus 2026), ACM Research (Ultra SFP), and 3D-thinning/SiC leaders Accretech, DISCO, Okamoto & Axus.',
+    summary: 'Switch between 7 complete 3D OEM architectures live: AMAT Reflexion (4-pad/6-head spider), Ebara F-REX (dual-module swing-arm), Hwatsing U-300 (3-platen/4-FOUP), KC Tech Ventus (3 enclosed chambers), ACM Ultra SFP (non-contact electrolyte bowls), ACCRETECH/DISCO (3-chuck cup-wheel grind + TAIKO CMP), and Axus Capstone CS200 (dual 150/200mm SiC).',
     bullets: [
-      '<strong>Preston Mechanics (MRR = K_P · P · V):</strong> Sequential Bulk → Barrier → Soft Politex Buff platens on hydrostatic spindles with real-time Eddy-Current & Optical ISRM endpoint windows.',
-      '<strong>System Integration USP:</strong> Dry-In/Dry-Out sealed architecture, APC fleet matching, and Cut-Grind-Polish (DISCO/Accretech) or Tool+Slurry co-optimization (KC Tech).',
+      '<strong>Preston Mechanics (MRR = K_P · P · V):</strong> Sequential pads + diamond conditioning prevent glazing — directly paralleling Sanabria’s 60 s SiC active-life decay study in the repo Video Lab.',
+      '<strong>Live Architecture Swapping:</strong> Open the <code>OEMs (7)</code> tab or top model switcher to inspect each OEM’s exact wafer-contact kinematics.',
     ],
     cites: [
+      { id: 'PDF',   repo: true, title: 'Repo PDF — Companies Behind Semiconductor Supply Chain (CMP OEMs & Consumables)', url: `${REPO_BLOB}/Companies%20behind%20semiconductor%20supply%20chain.pdf` },
+      { id: 'PDF',   repo: true, title: 'Repo PDF — BCG × SIA Global Semiconductor Value Chain Report (GitHub)', url: `${REPO_BLOB}/BCG-x-SIA-Strengthening-the-Global-Semiconductor-Value-Chain-April-2021_1.pdf` },
+      { id: 'REPO',  repo: true, title: 'Repo Notes — 3D Microelectronic Packaging (TSV Reveal, Thinning & Dicing)', url: '../index.html?book=3d' },
+      { id: 'VIDEO', video: true, title: 'Video Lab Part 1 Stage 3f — SiC Pad Glazing & 60 s Active-Life Decay (Sanabria)', url: '../Failure/video_lab/index.html?part=part1&ch=xs_ref_sic_decay' },
       { id: '1', title: 'SemiconductorX — CMP Equipment: Applied, Ebara, Hwatsing, KC Tech & Accretech', url: 'https://semiconductorx.com/wfe-cmp.php' },
-      { id: '2', title: 'JEEZ Semiconductor — Global CMP Machine Manufacturers & Platform Landscape (2026)', url: 'https://jeez-semicon.com/blog/top-cmp-machine-manufacturers-applied-materials-ebara-the-global-equipment-landscape' },
-      { id: '3', title: 'Applied Materials — Reflexion LK Prime 4-Pad / 6-Head / 8-Cleaner Specifications', url: 'https://www.appliedmaterials.com/us/en/product-library/reflexion-lk-prime-cmp.html' },
-      { id: '5', title: 'EBARA Technologies — F-REX300XA / F-REX300X Dry-In/Dry-Out CMP Brochure', url: 'https://www.ebaratech.com/products/brochure/chemical-mechanical-planarization-systems' },
-      { id: '7', title: 'Dataintelo (2025–2034) — Ebara FY25 (¥212.6B), Hwatsing 1,000th Tool & KC Tech Ventus', url: 'https://dataintelo.com/report/global-12-inch-300mm-chemical-mechanical-polishing-cmp-equipment-market' },
-      { id: '8', title: 'EEfocus — Global CMP Market & ACM Research Stress-Free Polishing Localization', url: 'https://global.eefocus.com/article/global-cmp-equipment-market-localization-breakthroughs-for-semiconductor-advanced-nodes.html' },
-      { id: '9', title: 'Axus Technology — Capstone Dual-Size 150/200mm Single-Wafer SiC CMP CoO', url: 'https://axustech.com/2024/09/24/axus-technology-delivers-industrys-lowest-cost-of-ownership-for-cmp-processes-on-200mm-sic-wafers' },
-      { id: '10', title: 'SURAGUS — Eddy-Current CMP Process Monitoring & Endpoint Detection', url: 'https://suragus.com/thickness-measurement-before-etching-processes' },
+      { id: '3', title: 'Applied Materials — Reflexion LK Prime 4-Pad / 6-Head / 8-Cleaner Specs', url: 'https://www.appliedmaterials.com/us/en/product-library/reflexion-lk-prime-cmp.html' },
+      { id: '5', title: 'EBARA Technologies — F-REX300XA / F-REX300X Dry-In/Dry-Out Brochure', url: 'https://www.ebaratech.com/products/brochure/chemical-mechanical-planarization-systems' },
     ],
   },
   {
     id: 'info-4',
     num: 4,
-    short: '5-Zone Head, Hybrid Bonding & Consumables',
-    kicker: 'Research Point 4 / 6 · Hybrid Bonding & Supply Chain',
-    title: '5-Zone Membrane Head, Cu/SiO₂ Hybrid Bonding & Consumables Oligopoly',
-    primPath: '/World/CMP_HeroTool/PolishingDeck/CarrierHead_3',
+    short: 'Exploded Slurry Active/Passive & Hybrid Bond',
+    kicker: 'Research Point 4 / 7 · Chemical Slurry & Full Exploded USD',
+    title: 'Exploded Slurry Reaction Interface: Active vs Passive Etching & Hybrid Bonding',
+    primPath: '/Asset/PolishingDeck/SlurryInterfaceStack',
     usdPos: [-0.66, 0.12, 1.72],
-    camEye: [0.65, -1.85, 1.95],
-    camTarget: [-0.66, 0.12, 1.38],
-    cutaway: { hoodOpen: true, pitOpen: false, explode: true },
-    sectionId: 'sec-supply',
-    summary: 'Room-temperature 3D-IC direct Cu/SiO₂ hybrid bonding requires oxide roughness <0.5 nm Ra and 1–3 nm controlled Cu recess. Independent 5-zone pneumatic carrier pressures, diamond pad conditioning, and ultra-pure silica/ceria slurries prevent dishing, erosion, ULK delamination, and electromigration (EM) lifetime collapse.',
+    camEye: [0.72, -2.05, 2.28],
+    camTarget: [-0.70, -0.35, 1.78],
+    cutaway: { hoodOpen: true, pitOpen: false, explode: 1.0 },
+    sectionId: 'sec-slurry',
+    summary: 'Clicking this point explodes ALL parts of the OpenUSD assembly (100%) to reveal the 4-layer Slurry Reaction Interface right between pad and wafer: Wet Slurry Fluid → Suspended Nanoparticles → Passive Trench Shield (BTA / WO₃ / PAA-Si₃N₄) → Active Chemical-Mechanical Peak Dissolution. Switch all 6 chemical slurries in the "Slurry & Lab" tab!',
     bullets: [
-      '<strong>Slurries & Pads (Repo Companies PDF):</strong> Entegris/CMC (~23% #1), DuPont (IC1000/Politex #1), Fujimi, Merck EMD/Versum, Resonac, Anji Microelectronics, Hubei Dinglong, BASF, JSR, Dongjin.',
-      '<strong>Diamond Conditioners:</strong> Near-100% global oligopoly held by 3M (Trizact), Entegris/Saesol, and Kinik.',
+      '<strong>Active vs Passive Synergy:</strong> Passive inhibitor films suppress static trench etch (<1 nm/min) while pad shear strips high spots so oxidizers/complexers actively planarize peaks (>400–620 nm/min).',
+      '<strong>Hybrid Bonding Tolerance:</strong> Cu/SiO₂ direct bonding requires <0.5 nm Ra oxide & 1–3 nm Cu recess — monitored via Micro-Raman stress & SEM/TEM FA.',
     ],
     cites: [
+      { id: 'REPO',  repo: true, title: 'Repo Notes — 3D Microelectronic Packaging (Hybrid Bonding, Micro-Raman & Cu Protrusion)', url: '../index.html?book=3d' },
+      { id: 'REPO',  repo: true, title: 'Repo Notes — Failure Analysis of Integrated Circuits (BEOL Damascene & Dishing)', url: '../index.html?book=fa-ic' },
+      { id: 'PDF',   repo: true, title: 'Repo PDF — Hybrid Bonding, Advanced Substrates & Failure Mechanisms (GitHub)', url: `${REPO_BLOB}/FanHybrid%20Bonding%2C%20Advanced%20Substrates%2C%20Failure%20Mechanisms%2C%20and%20Thermal%20Management%20for%20Chiplets%20and%20Heterogeneous%20Integration.pdf` },
+      { id: 'PDF',   repo: true, title: 'Repo PDF — Companies Behind Semiconductor Supply Chain (Entegris, DuPont, Fujimi, 3M)', url: `${REPO_BLOB}/Companies%20behind%20semiconductor%20supply%20chain.pdf` },
+      { id: 'VIDEO', video: true, title: 'Video Lab Part 1 Stage 4g — 0.05 µm Alkaline Colloidal Silica Chemo-Mechanical Polish', url: '../Failure/video_lab/index.html?part=part1&ch=xs_interact_silica' },
       { id: '11', title: 'PatSnap Eureka — CMP Hybrid Bonding Copper Planarization & Recess Control', url: 'https://eureka.patsnap.com/materials/cmp-hybrid-bonding-copper' },
-      { id: '12', title: 'PMC / NIH (PMC12806195) — CMP of Plasma-Modified Cu/Polymer Hybrid Bonding Interfaces', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12806195' },
       { id: '13', title: 'Bohrium Sciencepedia — Dishing, Erosion & Topography Evolution in CMP', url: 'https://www.bohrium.com/en/sciencepedia/feynman/semiconductor_manufacturing_process_modeling_graduate-dishing_erosion_and_topography_evolution_in_CMP' },
-      { id: '14', title: 'SemiconductorX — CMP Slurries and Pads: Global Suppliers & Abrasives', url: 'https://semiconductorx.com/semiconductor-cmp-slurries.html' },
-      { id: '15', title: 'JEEZ Semiconductor — CMP Slurry Suppliers Compared (Entegris, DuPont, Merck EMD)', url: 'https://jeez-semicon.com/blog/tungsten-cmp-slurry-suppliers-compared-entegris-dupont-merck-emd-and-when-to-consider-alternatives' },
-      { id: '16', title: 'China Chip Stack — Anji Microelectronics CMP Slurry & Post-CMP Cleaner Profile', url: 'https://chips.techbuzzchina.com/companies/anji-microelectronics' },
-      { id: '17', title: 'Tianxia Gongchang (2026) — CMP Pads, Slurries & Diamond Conditioners (3M/Saesol/Kinik)', url: 'https://faxiangongchang.com/en/reports/china-cmp-pad-slurry-2026' },
-      { id: '19', title: 'Repo Source — Companies behind semiconductor supply chain.pdf (WireScreen / CSET)', repo: true },
     ],
   },
   {
     id: 'info-5',
     num: 5,
     short: 'Post-CMP DIDO Cleaner & Zeta/EDS',
-    kicker: 'Research Point 5 / 6 · Surface Contamination & FA',
+    kicker: 'Research Point 5 / 7 · Surface Contamination & EDS Metrology',
     title: 'Post-CMP Megasonic, Dual PVA Brushes, Zeta Potential & SEM/EDS Verification',
-    primPath: '/World/CMP_HeroTool/PostCMPCleaner',
+    primPath: '/Asset/PostCMPCleaner',
     usdPos: [0.88, 0.12, 1.78],
     camEye: [1.35, -2.85, 2.28],
     camTarget: [0.88, 0.05, 1.32],
-    cutaway: { hoodOpen: true, pitOpen: false, explode: false },
+    cutaway: { hoodOpen: true, pitOpen: false, explode: 0.0 },
     sectionId: 'sec-sources',
-    summary: 'Slurry can never dry on a polished wafer. Integrated DIDO cleaners combine megasonic cavitation, double-sided PVA sponge roller brushes, and IPA Marangoni drying — chemically tuned via Zeta-potential repulsion and Cu Pourbaix passivity windows (BTA inhibitor) so nanoscale SiO₂/CeO₂ particles cannot trigger Metal-2 shorts.',
+    summary: 'Slurry can never dry or crystallize on a polished wafer. Integrated DIDO cleaners pair megasonic cavitation, dual PVA roller brushes, and IPA Marangoni drying — matching the exact benchtop DI flush + 4× ultrasonic cavitation cleaning protocol in Video Lab Part 1 Stages 6a–6b before Bruker/AZtec EDS inspection.',
     bullets: [
-      '<strong>7-Source Metrology Loop:</strong> Low-kV Bruker QUANTAX SDD-EDS fingerprints nanoscale silica/ceria/organic residues; Hitachi SEM/FIB & Oxford AZtec TEM QuantMap verify barrier integrity and zero micro-scratches.',
-      '<strong>Wet Cleaning OEMs (Repo PDF):</strong> Screen (SU-3200), Tokyo Electron, SEMES, Ebara, Applied Materials.',
+      '<strong>Zeta-Potential Repulsion:</strong> Alkaline pH keeps both wafer and silica negatively charged so sub-50 nm abrasives detach cleanly without redepositing.',
+      '<strong>Repo EDS & SEM Metrology:</strong> Verify zero SiO₂/CeO₂/organic residue using Bruker QUANTAX low-kV SDD-EDS, Oxford AZtec TEM QuantMap, and Hitachi SEM/FIB.',
     ],
     cites: [
-      { id: '20', title: 'Repo Source — Handbook of Silicon Wafer Cleaning Technology (3rd Ed.), Ch. 5: Post-CMP Cleaning', repo: true },
-      { id: '21', title: 'Repo Source — Developments in Surface Contamination & Cleaning, Vol. 8: Post-CMP Cleaning', repo: true },
-      { id: '26', title: 'Repo Sources — Bruker QUANTAX EDS, Oxford AZtec TEM, Hitachi SEM & Failure Analysis of ICs', repo: true },
+      { id: 'PDF',   repo: true, title: 'Repo PDF — Handbook of Silicon Wafer Cleaning Tech (3rd Ed.): Post-CMP Cleaning', url: `${REPO_BLOB}/Handbook%20of%20Silicon%20Wafer%20Cleaning%20Technology%20(3rd%20Edition)/post-cmp-cleaning.pdf` },
+      { id: 'PDF',   repo: true, title: 'Repo PDF — Developments in Surface Contamination & Cleaning Vol. 8: Post-CMP Cleaning', url: `${REPO_BLOB}/Developments%20in%20surface%20contamination%20and%20cleaning.%20volume%208%20Cleaning%20techniques/post-cmp-cleaning.pdf` },
+      { id: 'REPO',  repo: true, title: 'Repo Notes — Bruker QUANTAX EDS Advanced Training (Low-kV Particle Fingerprinting)', url: '../index.html?book=bruker-eds' },
+      { id: 'APP',   repo: true, title: 'Repo App — Oxford AZtec EDS (TEM) Real-Time Video Aid & QuantMap Walkthrough', url: '../AZtec_EDS_TEM/real_time_aid/index.html' },
+      { id: 'VIDEO', video: true, title: 'Video Lab Part 1 Stage 6a–6b — Immediate DI Silica Flush & 4× Ultrasonic Cleaning', url: '../Failure/video_lab/index.html?part=part1&ch=xs_rinse' },
       { id: '4', title: 'Applied Materials — Copper/Low-k Low-Downforce CMP & Defectivity Control', url: 'https://ir.appliedmaterials.com/node/8881/pdf' },
     ],
   },
   {
     id: 'info-6',
     num: 6,
-    short: 'Full Cited Research Atlas (25 Sources)',
-    kicker: 'Research Point 6 / 6 · Complete Citation Index',
-    title: 'Complete Cited Research Index: 10+ OEMs, Supply Chain & 7 Technical Handbooks',
-    primPath: '/World/CMP_HeroTool/EFEM_FrontEnd/OperatorHMI_Screen',
+    short: 'Full Cited Research Atlas & Repo Books',
+    kicker: 'Research Point 6 / 7 · Complete Repo Research Portal',
+    title: 'Complete Cited Research Index: All 7 Repo Handbooks, PDFs & 25 Citations',
+    primPath: '/Asset/EFEM_FrontEnd/OperatorHMI_Screen',
     usdPos: [2.36, 1.24, 2.66],
     camEye: [4.8, -2.2, 2.35],
     camTarget: [2.1, 0.4, 1.55],
-    cutaway: { hoodOpen: false, pitOpen: false, explode: false },
+    cutaway: { hoodOpen: false, pitOpen: false, explode: 0.0 },
     sectionId: 'sec-references',
-    summary: 'Open the full in-app scientific dossier consolidating all 25 verified Tavily citations (2025–2026 OEM specs, peer-reviewed hybrid bonding studies, fab waffle-slab vibration case studies, VC-curve standards) cross-referenced with your entire Semiconductors repository.',
+    summary: 'Direct portal into every semiconductor reading book, failure analysis handbook, EDS walkthrough, and global supply-chain PDF inside your Semiconductors repository alongside all 25 verified external citations.',
     bullets: [
-      '<strong>All 10+ Global CMP OEMs:</strong> AMAT, Ebara, Hwatsing, KC Tech, ACM Research, ACCRETECH, DISCO, Okamoto, Axus, Lapmaster Wolters / Revasum / Entrepix.',
-      '<strong>Click "Read Full Cited Dossier →" below</strong> to browse the complete formatted paper & clickable bibliography without leaving the 3D scene.',
+      '<strong>Interactive Reading Notes:</strong> Jump directly into 3D Packaging, Failure Analysis of ICs, Bâzu FA, IC Packaging Reliability, Hitachi SEM, Bruker EDS, and Oxford AZtec Bilingual TEM/EDS.',
+      '<strong>Full In-App Dossier:</strong> Click "Read Full Cited Dossier →" below to view the complete formatted scientific paper without leaving the 3D scene.',
     ],
     cites: [
+      { id: 'REPO', repo: true, title: 'Repo Portal — All Interactive Semiconductor Reading Notes (Home)', url: '../index.html' },
+      { id: 'REPO', repo: true, title: 'Repo Notes — Hitachi Semiconductor Analysis & Characterization Handbook', url: '../index.html?book=hitachi' },
+      { id: 'REPO', repo: true, title: 'Repo Notes — Oxford AZtec EDS (TEM) 130-Page Bilingual Handbook', url: '../index.html?book=aztec-eds-tem' },
+      { id: 'REPO', repo: true, title: 'Repo Notes — Failure Analysis of Integrated Circuits (Ch. 3–15)', url: '../index.html?book=fa-ic' },
+      { id: 'PDF',  repo: true, title: 'Repo PDF — Companies Behind Semiconductor Supply Chain (WireScreen / CSET)', url: `${REPO_BLOB}/Companies%20behind%20semiconductor%20supply%20chain.pdf` },
       { id: '1', title: 'SemiconductorX — Global CMP Equipment & WFE Landscape', url: 'https://semiconductorx.com/wfe-cmp.php' },
-      { id: '6', title: 'EBARA Precision Machinery Europe — CMP Systems Portfolio', url: 'https://www.ebara-pm.eu/systems/cmp-tools' },
-      { id: '18', title: 'SemiconductorX — Semiconductor Fab Seismic & 4-Layer Vibration Isolation', url: 'https://semiconductorx.com/fab-seismic.html' },
-      { id: '19', title: 'Repo Source — Companies behind semiconductor supply chain.pdf + All 7 Technical Books', repo: true },
+    ],
+  },
+  {
+    id: 'info-7',
+    num: 7,
+    short: 'Manual Cross-Section & Polishing Video Bridge',
+    kicker: 'Research Point 7 / 7 · Fab CMP ↔ Benchtop FA Lab',
+    title: 'How 300mm Fab CMP Links Directly to Manual Hand Cross-Section & Polishing Videos',
+    primPath: '/Asset/EFEM_FrontEnd/InlineMetrologyStation',
+    usdPos: [1.88, -1.04, 1.92],
+    camEye: [3.2, -3.4, 2.35],
+    camTarget: [1.35, -0.55, 1.38],
+    cutaway: { hoodOpen: true, pitOpen: false, explode: 0.35 },
+    sectionId: 'sec-video-bridge',
+    summary: 'Automated 300mm Fab CMP and benchtop Manual Hand Cross-Sectioning (Failure/video_lab Part 1) obey the exact same tribology & chemistry: coarse mechanical SiC/diamond grinding leaves a strained Beilby layer that only 0.05 µm alkaline colloidal silica chemo-mechanical polishing erases stress-free — followed by immediate DI rinsing, 4× ultrasonic cavitation, and SEM/EBSD/FIB verification (Part 2).',
+    bullets: [
+      '<strong>Mechanical → Chemo-Mechanical Handoff:</strong> Compare hard Nylon (9–6 µm diamond) → Velour (0.5 µm) → porous ChemoMet + 0.05 µm alkaline colloidal silica directly against Fab IC1000 → Politex → alkaline silica buff!',
+      '<strong>Closed-Loop FA Feedback:</strong> When Fab slurry active/passive balance fails (dishing, scratches, ULK lift), FA engineers cross-section the die using the exact Part 1 + Part 2 Video Lab workflow.',
+    ],
+    cites: [
+      { id: 'VIDEO', video: true, title: 'Video Lab Part 1 — Full Manual Hand Cross-Section & Polishing Lab (26 Chapters)', url: '../Failure/video_lab/index.html?part=part1' },
+      { id: 'VIDEO', video: true, title: 'Video Lab Stage 4a — 4 Pad Categories (Hard Nylon → Medium Nap → Velour → ChemoMet)', url: '../Failure/video_lab/index.html?part=part1&ch=xs_pads_overview' },
+      { id: 'VIDEO', video: true, title: 'Video Lab Stage 4f — Prevent Diamond Embedding in Soft SAC305 + 0.05 µm Silica Recovery', url: '../Failure/video_lab/index.html?part=part1&ch=xs_ref_solder_embed' },
+      { id: 'VIDEO', video: true, title: 'Video Lab Stage 4g — Micro-Interaction: 0.05 µm Alkaline Colloidal Silica CMP Finish', url: '../Failure/video_lab/index.html?part=part1&ch=xs_interact_silica' },
+      { id: 'VIDEO', video: true, title: 'Video Lab Stage 7b — Final SEM / EBSD Distortion-Free Crystalline Verification', url: '../Failure/video_lab/index.html?part=part1&ch=xs_inspect_hi' },
+      { id: 'VIDEO', video: true, title: 'Video Lab Part 2 Stage 8 — DualBeam SEM & FIB Cross-Section Milling', url: '../Failure/video_lab/index.html?part=part2&ch=sf_09_fib_milling' },
+      { id: 'REPO',  repo: true,  title: 'Repo Notes — Hitachi SEM & Failure Analysis of ICs (Cross-Section Sample Prep)', url: '../index.html?book=hitachi' },
     ],
   },
 ];
@@ -1413,7 +1725,7 @@ function openInfoPoint(idx) {
   if (mode === 'walk') exitWalkMode();
   hoodOpen = h.cutaway.hoodOpen;
   pitOpen = h.cutaway.pitOpen;
-  headExploded = h.cutaway.explode;
+  setExplodeTarget(typeof h.cutaway.explode === 'number' ? h.cutaway.explode : (h.cutaway.explode ? 1.0 : 0.0));
   applyCutaways();
   glideAnim = {
     start: performance.now(), duration: 600,
@@ -1430,20 +1742,15 @@ function openInfoPoint(idx) {
   const citesEl = document.getElementById('info-pop-cites');
   citesEl.innerHTML = '';
   for (const c of h.cites) {
-    if (c.url) {
-      const a = document.createElement('a');
-      a.className = 'cite-item';
-      a.href = c.url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.innerHTML = `<span class="cite-num">[${c.id}]</span><span>${esc(c.title)} ↗</span>`;
-      citesEl.appendChild(a);
-    } else {
-      const div = document.createElement('div');
-      div.className = 'cite-item';
-      div.innerHTML = `<span class="cite-num repo">[${c.id}]</span><span>${esc(c.title)}</span>`;
-      citesEl.appendChild(div);
-    }
+    const a = document.createElement('a');
+    a.className = 'cite-item';
+    a.href = c.url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    const badgeCls = c.video ? 'video' : (c.repo ? 'repo' : '');
+    const icon = c.video ? '▶' : '↗';
+    a.innerHTML = `<span class="cite-num ${badgeCls}">[${c.id}]</span><span>${esc(c.title)} ${icon}</span>`;
+    citesEl.appendChild(a);
   }
 
   document.getElementById('info-popover').classList.add('open');
@@ -1521,11 +1828,72 @@ function styleMaterialTransparency(mat) {
     mat.transparent = true; mat.opacity = 0.52; mat.depthWrite = false;
   } else if (mat.name.includes('ElectrolyteGlowMat')) {
     mat.transparent = true; mat.opacity = 0.56; mat.depthWrite = false; mat.side = THREE.DoubleSide;
+  } else if (mat.name.includes('SlurryActiveFluidMat')) {
+    mat.transparent = true; mat.opacity = 0.62; mat.depthWrite = false; mat.side = THREE.DoubleSide;
+  } else if (mat.name.includes('PassiveInhibitorMat')) {
+    mat.transparent = true; mat.opacity = 0.72; mat.depthWrite = false; mat.side = THREE.DoubleSide;
   } else if (mat.name.includes('WaferSiCMat')) {
     mat.transparent = true; mat.opacity = 0.84;
-  } else if (mat.name.includes('Slurry') && !mat.name.includes('Tank')) {
+  } else if (mat.name.includes('Slurry') && !mat.name.includes('Tank') && !mat.name.includes('Abrasive')) {
     mat.transparent = true; mat.opacity = 0.72; mat.depthWrite = false;
   }
+}
+
+function getFullExplodeOffset(n, parentName, basePos, oem) {
+  // Structured CAD exploded-view vectors (Three.js Y-up) for EVERY part in the OpenUSD model!
+  if (n === 'VibrationIsolation') return new THREE.Vector3(0, -0.34, 0);
+  if (/^ActiveIsolator_/.test(n)) return new THREE.Vector3(Math.sign(basePos.x || 1) * 0.16, -0.22, Math.sign(basePos.z || 1) * 0.22);
+  if (n === 'FlexUtilityBellows') return new THREE.Vector3(-0.48, -0.12, 0);
+  if (n === 'MineralGraniteBase' || n.startsWith('OEMStripe_')) return new THREE.Vector3(0, -0.08, 0);
+  if (n === 'PrecisionSubframe') return new THREE.Vector3(0, 0.04, 0);
+
+  if (/^Platen_\d/.test(n) || /^SFP_Bowl_\d/.test(n) || n === 'RotaryIndexTable') return new THREE.Vector3(0, 0.16, 0);
+  if (n === 'HydrostaticSpindle') return new THREE.Vector3(0, -0.15, 0);
+  if (n === 'PolishingPad') return new THREE.Vector3(0, 0.09, 0);
+  if (n === 'EndpointSensorWindow') return new THREE.Vector3(0, 0.14, 0);
+
+  if (n === 'SlurryFilmLayer') return new THREE.Vector3(0, 0.27, 0);
+  if (n === 'AbrasiveNanoparticles') return new THREE.Vector3(0, 0.40, 0);
+  if (n === 'PassiveInhibitorFilm') return new THREE.Vector3(0, 0.53, 0);
+  if (n === 'ActiveEtchPeaks') return new THREE.Vector3(0, 0.66, 0);
+
+  if (/^Conditioner_\d+$/.test(n)) {
+    const dx = basePos.x < -1.1 ? -0.36 : 0.36;
+    const dz = basePos.z >= 0 ? 0.38 : -0.38;
+    return new THREE.Vector3(dx, 0.24, dz);
+  }
+  if (/^SlurryArm_\d+$/.test(n)) {
+    const dx = basePos.x < -1.1 ? -0.28 : 0.28;
+    const dz = basePos.z >= 0 ? 0.26 : -0.26;
+    return new THREE.Vector3(dx, 0.34, dz);
+  }
+  if (/^ProcessChamber_\d+$/.test(n)) return new THREE.Vector3(0, 0.46, 0);
+  if (n === 'IntegratedSlurryCoOptRack') return new THREE.Vector3(0, 0.18, 0.52);
+  if (n === 'SiC_SlurryChiller' || n === 'PulseRectifierUnit' || n === 'RectifierStatusBar') return new THREE.Vector3(-0.55, 0.22, 0);
+  if (n === 'DualModuleDivider') return new THREE.Vector3(0, 0.32, 0);
+
+  // Overhead gantries / carousels / bridges lift clearly above all exploded shafts!
+  if (
+    n === 'RotaryCarousel_6Head' || n === 'GantryOverheadBridge' || n.startsWith('GantryPillar_') ||
+    n.startsWith('SwingRail_') || n.startsWith('EndPortal_') || n.startsWith('Leg_') ||
+    n === 'CarrierGantry' || n.startsWith('ChamberBridge_') || n.startsWith('ChamberCol_') ||
+    n.startsWith('RectifierBridge_') || n === 'HeavyBridgeBeam' || n === 'HeavyBridgeAccent' ||
+    n.startsWith('HeavyColumn_') || n.startsWith('GrindCantilever_') || n === 'PolishArm_S3'
+  ) {
+    return new THREE.Vector3(0, 1.38, 0);
+  }
+  if (n.startsWith('GrindColumn_') || n === 'PolishColumn_S3') return new THREE.Vector3(-0.35, 0.22, 0);
+
+  // Post-CMP Cleaner & EFEM slide outward + vertically
+  if (n === 'PostCMPCleaner') return new THREE.Vector3(0.62, 0.12, 0);
+  if (n === 'MegasonicTank' || n.startsWith('BrushBox_') || n === 'SRD_MarangoniChamber') return new THREE.Vector3(0, 0.26, 0);
+  if (n === 'EFEM_FrontEnd') return new THREE.Vector3(1.28, 0.16, 0);
+  if (n === 'EFEM_UpperCanopy' || n === 'EFEM_AccentBar') return new THREE.Vector3(0, 0.48, 0);
+  if (n === 'TransferRobot') return new THREE.Vector3(0, 0.22, 0);
+  if (n.startsWith('LoadPort_')) return new THREE.Vector3(0.45, 0.0, 0);
+  if (n === 'InlineMetrologyStation' || n === 'MetrologyLaserHead') return new THREE.Vector3(0, 0.30, 0.32);
+  if (n === 'CleanroomEnclosure') return new THREE.Vector3(0, 1.52, 0);
+  return null;
 }
 
 function bindActiveOemScene(root, oemKey) {
@@ -1542,6 +1910,10 @@ function bindActiveOemScene(root, oemKey) {
   cupWheels = [];
   blendTanks = [];
   explodeParts = [];
+  fullExplodeItems = [];
+  slurryStackRoot = null;
+  slurrySubLayers = {};
+  slurryDynamicMats = { fluid: [], abrasive: [], passive: [], active: [], streams: [] };
   rotaryCarousel = null;
   rotaryIndexTable = null;
   stressPolisher = null;
@@ -1557,11 +1929,19 @@ function bindActiveOemScene(root, oemKey) {
       oemPickables.push(child);
       const mat = child.material;
       styleMaterialTransparency(mat);
-      if (mat && mat.name && mat.name.includes('ActiveIsoGlowMat')) {
-        isolatorCollars.push(mat);
+      if (mat && mat.name) {
+        if (mat.name.includes('ActiveIsoGlowMat')) isolatorCollars.push(mat);
+        else if (mat.name.includes('SlurryActiveFluidMat')) slurryDynamicMats.fluid.push(mat);
+        else if (mat.name.includes('SlurryAbrasiveMat')) slurryDynamicMats.abrasive.push(mat);
+        else if (mat.name.includes('PassiveInhibitorMat')) slurryDynamicMats.passive.push(mat);
+        else if (mat.name.includes('ActiveEtchPeakMat')) slurryDynamicMats.active.push(mat);
+        else if (mat.name.includes('SlurryCuMat') || mat.name.includes('SlurryBarrierMat') || mat.name.includes('SlurryBuffMat')) {
+          slurryDynamicMats.streams.push(mat);
+        }
       }
     }
     const n = (child.name || '').replace(/\.\d+$/, '');
+    const pName = ((child.parent && child.parent.name) || '').replace(/\.\d+$/, '');
     if (!child.userData.baseSaved) {
       child.userData.basePos = child.position.clone();
       child.userData.baseRotY = child.rotation.y;
@@ -1577,12 +1957,16 @@ function bindActiveOemScene(root, oemKey) {
     else if (n === 'RotaryCarousel_6Head') rotaryCarousel = child;
     else if (n === 'RotaryIndexTable') rotaryIndexTable = child;
     else if (n === 'StressReliefPolisher') stressPolisher = child;
+    else if (n === 'SlurryInterfaceStack') slurryStackRoot = child;
+    else if (n === 'SlurryFilmLayer' || n === 'AbrasiveNanoparticles' || n === 'PassiveInhibitorFilm' || n === 'ActiveEtchPeaks') {
+      slurrySubLayers[n] = child;
+    }
     else if (/^Platen_\d/.test(n)) platens.push(child);
     else if (/^CarrierHead_\d+$/.test(n)) {
-      carrierHeads.push({ obj: child, basePos: child.userData.basePos.clone(), idx: Number(n.split('_')[1]) });
+      carrierHeads.push({ obj: child, basePos: child.userData.basePos.clone(), idx: Number(n.split('_')[1]), isHero: n === oem.explodeHead });
     }
     else if (/^HoverChuck_\d+$/.test(n)) {
-      hoverChucks.push({ obj: child, basePos: child.userData.basePos.clone(), idx: Number(n.split('_')[1]) });
+      hoverChucks.push({ obj: child, basePos: child.userData.basePos.clone(), idx: Number(n.split('_')[1]), isHero: n === oem.explodeHead });
     }
     else if (n === 'EFieldMeniscusRing') {
       meniscusRings.push(child);
@@ -1603,19 +1987,31 @@ function bindActiveOemScene(root, oemKey) {
       pvaBrushes.push({ obj: child, dir: n.endsWith('1') ? 1 : -1 });
     }
 
-    if (n === oem.explodeHead) {
+    // Register EVERY CarrierHead / HoverChuck / StressReliefPolisher internal part for layered explosion!
+    if (/^CarrierHead_\d+$/.test(n) || /^HoverChuck_\d+$/.test(n) || n === 'StressReliefPolisher') {
+      const isHeroHead = n === oem.explodeHead;
       child.children.forEach((part) => {
         if (!part.userData.baseSaved) {
           part.userData.basePos = part.position.clone();
           part.userData.baseRotY = part.rotation.y;
           part.userData.baseSaved = true;
         }
-        explodeParts.push({ obj: part, baseY: part.userData.basePos.y, name: part.name.replace(/\.\d+$/, '') });
+        explodeParts.push({
+          obj: part, baseY: part.userData.basePos.y,
+          name: part.name.replace(/\.\d+$/, ''),
+          heroBoost: isHeroHead ? 0.42 : 0.14,
+        });
       });
+    }
+
+    const expVec = getFullExplodeOffset(n, pName, child.userData.basePos, oem);
+    if (expVec) {
+      fullExplodeItems.push({ obj: child, basePos: child.userData.basePos.clone(), offset: expVec });
     }
   });
 
   pickables = [...pitPickables, ...oemPickables];
+  applySlurryVisuals();
 }
 
 function loadGlbAsync(url) {
@@ -1677,6 +2073,8 @@ async function selectOem(oemKey, { focusWafer = false, silent = false } = {}) {
   currentOem = oemKey;
   platenRpm = o.defaultRpm;
   downforcePsi = o.defaultPsi;
+  const oemDefaultSlurry = { amat: 'cu_acidic', ebara: 'tan_barrier', hwatsing: 'cu_acidic', kctech: 'sti_ceria', acm: 'cu_acidic', accretech: 'si_alkaline', axus: 'sic_kmno4' };
+  if (oemDefaultSlurry[oemKey]) currentSlurry = oemDefaultSlurry[oemKey];
   document.getElementById('sl-rpm').value = platenRpm;
   document.getElementById('sl-psi').value = downforcePsi;
   updateWaferContactBanner();
@@ -1698,7 +2096,16 @@ async function initModels() {
         pitPickables.push(child);
       }
       const n = (child.name || '').replace(/\.\d+$/, '');
+      if (!child.userData.baseSaved) {
+        child.userData.basePos = child.position.clone();
+        child.userData.baseSaved = true;
+      }
       if (n === 'Walkway_South') walkwaySouth = child;
+      if (n === 'WaffleSlab') pitExplodeItems.push({ obj: child, basePos: child.userData.basePos.clone(), offset: new THREE.Vector3(0, -0.52, 0) });
+      else if (n === 'SubFabPlenumFloor') pitExplodeItems.push({ obj: child, basePos: child.userData.basePos.clone(), offset: new THREE.Vector3(0, -0.72, 0) });
+      else if (n === 'IsolatedToolPedestal') pitExplodeItems.push({ obj: child, basePos: child.userData.basePos.clone(), offset: new THREE.Vector3(0, -0.26, 0) });
+      else if (n === 'SubFabSupportSkids') pitExplodeItems.push({ obj: child, basePos: child.userData.basePos.clone(), offset: new THREE.Vector3(-0.68, -0.32, 0) });
+      else if (n === 'DecoupledRaisedFloor') pitExplodeItems.push({ obj: child, basePos: child.userData.basePos.clone(), offset: new THREE.Vector3(0, -0.14, 0) });
     });
     scene.add(pitRoot);
     await selectOem(currentOem, { silent: true });
@@ -1866,8 +2273,198 @@ function drawVibrationScope(t) {
 }
 
 // =========================================================================
-// 6. CUTAWAYS, CAMERA GLIDE & OEM LIST
+// 5B. CHEMICAL SLURRY ACTIVE/PASSIVE VISUALS & MANUAL POLISHING VIDEO BRIDGE
 // =========================================================================
+function applySlurryVisuals() {
+  const s = SLURRY_CHEMISTRIES[currentSlurry];
+  if (!s) return;
+  document.getElementById('sel-slurry').value = currentSlurry;
+  document.getElementById('slurry-ph-badge').textContent = s.phLabel;
+  document.getElementById('kpi-slurry-active').textContent = `${s.activeMrr} nm/min`;
+  document.getElementById('kpi-slurry-passive').textContent = `${s.passiveEtch} nm/min`;
+  document.getElementById('kpi-slurry-ratio').textContent = s.ratio;
+  document.getElementById('kpi-slurry-media').textContent = s.media;
+  document.getElementById('slurry-active-desc').textContent = s.activeDesc;
+  document.getElementById('slurry-passive-desc').textContent = s.passiveDesc;
+  document.getElementById('slurry-imbalance-note').innerHTML = s.imbalanceNote;
+
+  // Dynamically recolor the 3D Slurry Reaction Interface Stack + dispense streams!
+  for (const m of slurryDynamicMats.fluid) {
+    m.color.setHex(s.fluidHex);
+    if (m.emissive) m.emissive.setHex(s.fluidHex).multiplyScalar(0.38);
+  }
+  for (const m of slurryDynamicMats.abrasive) {
+    m.color.setHex(s.abrasiveHex);
+    if (m.emissive) m.emissive.setHex(s.abrasiveHex).multiplyScalar(0.22);
+  }
+  for (const m of slurryDynamicMats.passive) {
+    m.color.setHex(s.passiveHex);
+    if (m.emissive) m.emissive.setHex(s.passiveHex).multiplyScalar(0.42);
+  }
+  for (const m of slurryDynamicMats.active) {
+    m.color.setHex(s.activeHex);
+    if (m.emissive) m.emissive.setHex(s.activeHex).multiplyScalar(0.68);
+  }
+  for (const m of slurryDynamicMats.streams) {
+    m.color.setHex(s.fluidHex);
+  }
+  if (slurrySubLayers.AbrasiveNanoparticles) {
+    slurrySubLayers.AbrasiveNanoparticles.scale.setScalar(s.particleScale);
+  }
+}
+
+const slurryCanvas = document.getElementById('slurry-canvas');
+const slctx = slurryCanvas.getContext('2d');
+function drawSlurryMicroCrossSection(t) {
+  const s = SLURRY_CHEMISTRIES[currentSlurry];
+  if (!s) return;
+  const w = slurryCanvas.width, h = slurryCanvas.height;
+  slctx.clearRect(0, 0, w, h);
+
+  // Background chemical slurry fluid tint
+  slctx.fillStyle = '#040c1a';
+  slctx.fillRect(0, 0, w, h);
+  slctx.fillStyle = s.fluidCss + '24';
+  slctx.fillRect(0, 24, w, 72);
+
+  // Animated polyurethane polishing pad asperities along TOP (moving laterally with RPM)
+  const padShift = ((running ? t * (platenRpm * 0.65) : 0) % 28);
+  slctx.fillStyle = '#1e3a5f';
+  slctx.fillRect(0, 14, w, 14);
+  slctx.fillStyle = '#38bdf8';
+  for (let x = -28; x < w + 28; x += 28) {
+    slctx.fillRect(x + padShift, 26, 16, 6);
+  }
+
+  // Wafer topography: 3 protruding peaks (ACTIVE ETCH!) + 2 recessed trench valleys (PASSIVE SHIELD!)
+  const peakTop = 58, trenchBot = 104, waferBot = 132;
+  slctx.fillStyle = currentSlurry === 'sic_kmno4' ? '#0f766e' : (currentSlurry === 'sti_ceria' ? '#475569' : '#b45309');
+  slctx.beginPath();
+  slctx.moveTo(0, waferBot);
+  slctx.lineTo(0, peakTop);
+  slctx.lineTo(78, peakTop);
+  slctx.lineTo(86, trenchBot);
+  slctx.lineTo(154, trenchBot);
+  slctx.lineTo(162, peakTop);
+  slctx.lineTo(222, peakTop);
+  slctx.lineTo(230, trenchBot);
+  slctx.lineTo(298, trenchBot);
+  slctx.lineTo(306, peakTop);
+  slctx.lineTo(w, peakTop);
+  slctx.lineTo(w, waferBot);
+  slctx.closePath();
+  slctx.fill();
+
+  // PASSIVE INHIBITOR FILM coating recessed trench valleys (emerald/cyan barrier!)
+  const pasH = 5 + s.passiveThickness * 5;
+  slctx.fillStyle = s.passiveCss + 'cc';
+  slctx.fillRect(85, trenchBot - pasH, 70, pasH);
+  slctx.fillRect(229, trenchBot - pasH, 70, pasH);
+  slctx.strokeStyle = s.passiveCss;
+  slctx.lineWidth = 1.5;
+  slctx.strokeRect(85, trenchBot - pasH, 70, pasH);
+  slctx.strokeRect(229, trenchBot - pasH, 70, pasH);
+
+  // ACTIVE ETCH REACTION GLOW on protruding peaks (pulsing chemical dissolution!)
+  const pulse = 0.55 + 0.45 * Math.sin(t * 5.2);
+  slctx.fillStyle = s.activeCss;
+  slctx.globalAlpha = 0.35 + pulse * 0.55 * s.activeIntensity;
+  for (const [x1, x2] of [[4, 76], [164, 220], [308, w - 4]]) {
+    slctx.fillRect(x1, peakTop - 7, x2 - x1, 9);
+  }
+  slctx.globalAlpha = 1.0;
+
+  // Rolling abrasive nanoparticles (SiO2 / CeO2 / Al2O3 / Nanodiamond)
+  const npR = 2.6 * s.particleScale;
+  slctx.fillStyle = s.abrasiveCss;
+  for (let i = 0; i < 14; i++) {
+    const px = ((i * 31 + (running ? t * platenRpm * 0.55 : 0)) % (w + 16)) - 8;
+    const inTrench = (px > 86 && px < 154) || (px > 230 && px < 298);
+    const py = inTrench ? (56 + Math.sin(t * 2.4 + i) * 14) : (43 + Math.sin(t * 6.0 + i) * 4.5);
+    slctx.beginPath();
+    slctx.arc(px, py, npR, 0, Math.PI * 2);
+    slctx.fill();
+  }
+
+  // Labels & Legend
+  slctx.font = '700 9.5px ui-monospace, monospace';
+  slctx.fillStyle = '#bae6fd'; slctx.fillText('PAD ASPERITIES + SLURRY', 6, 11);
+  slctx.fillStyle = s.activeCss; slctx.fillText('ACTIVE ETCH (PEAK)', 166, 48);
+  slctx.fillStyle = s.passiveCss; slctx.fillText('PASSIVE SHIELD', 84, trenchBot - pasH - 4);
+  slctx.fillStyle = '#e2e8f0'; slctx.fillText(`WAFER SUBSTRATE · RATIO ${s.ratio}`, 6, 142);
+}
+
+function renderVideoBridge() {
+  const list = document.getElementById('video-bridge-list');
+  list.innerHTML = '';
+  for (const ch of VIDEO_BRIDGE_CHAPTERS) {
+    const el = document.createElement('div');
+    el.className = 'video-bridge-item';
+    const fullUrl = `../Failure/video_lab/index.html?part=${ch.part}&ch=${ch.id}`;
+    el.innerHTML = `
+      <div class="video-bridge-head">
+        <strong>${esc(ch.title)}</strong>
+        <span class="tier-badge t1">${esc(ch.badge)}</span>
+      </div>
+      <div style="font-size:11.1px;color:#cbd5e1;line-height:1.4;">${esc(ch.fabLink)}</div>
+      <div class="video-bridge-actions">
+        <button type="button" class="btn-chip-sm amber btn-preview-clip">▶ Preview Clip Here</button>
+        <a class="btn-chip-sm" href="${fullUrl}" target="_blank" rel="noopener noreferrer">Open Chapter in Video Lab ↗</a>
+      </div>
+    `;
+    el.querySelector('.btn-preview-clip').addEventListener('click', () => openVideoClip(ch));
+    list.appendChild(el);
+  }
+}
+
+function openVideoClip(ch) {
+  const modal = document.getElementById('video-clip-modal');
+  const video = document.getElementById('inline-clip-player');
+  const srcEl = document.getElementById('inline-clip-src');
+  const trkEl = document.getElementById('inline-clip-track');
+  const mp4Base = ch.part === 'part1'
+    ? '../Failure/video_lab/videos/allied_cross_section_flow_v5.mp4'
+    : '../Failure/video_lab/videos/sem_fib_flow_v1.mp4';
+  const mp4 = `${mp4Base}#t=${ch.start}`;
+  const vtt = ch.part === 'part1'
+    ? '../Failure/video_lab/captions/part1_en.vtt'
+    : '../Failure/video_lab/captions/part2_en.vtt';
+
+  document.getElementById('video-clip-title').textContent = `${ch.badge} — ${ch.title}`;
+  document.getElementById('video-clip-sub').textContent = ch.part === 'part1'
+    ? 'Part 1: Manual Hand Cross-Sectioning & Polishing (Allied Workflow)'
+    : 'Part 2: DualBeam SEM & FIB Nanoscale Failure Analysis';
+  document.getElementById('video-clip-note').innerHTML = `<strong>CMP Physics Link:</strong> ${esc(ch.fabLink)}`;
+  document.getElementById('video-clip-full-link').href = `../Failure/video_lab/index.html?part=${ch.part}&ch=${ch.id}`;
+
+  srcEl.setAttribute('src', mp4);
+  trkEl.setAttribute('src', vtt);
+  video.load();
+  const seekAndPlay = () => {
+    try { if (Math.abs(video.currentTime - ch.start) > 1.0) video.currentTime = ch.start; } catch {}
+    video.play().catch(() => {});
+  };
+  video.addEventListener('canplay', seekAndPlay, { once: true });
+  modal.classList.add('open');
+}
+
+function closeVideoClip() {
+  const video = document.getElementById('inline-clip-player');
+  video.pause();
+  document.getElementById('video-clip-modal').classList.remove('open');
+}
+
+// =========================================================================
+// 6. CUTAWAYS, FULL-USD EXPLODE, CAMERA GLIDE & OEM LIST
+// =========================================================================
+function setExplodeTarget(val) {
+  explodeTarget = Math.max(0, Math.min(1, Number(val) || 0));
+  const pct = Math.round(explodeTarget * 100);
+  document.getElementById('sl-explode').value = String(pct);
+  document.getElementById('lbl-explode-pct').textContent = `${pct}%`;
+  document.getElementById('btn-explode').classList.toggle('active', explodeTarget > 0.05);
+}
+
 function applyCutaways() {
   if (enclosureGroup) enclosureGroup.visible = !hoodOpen;
   if (walkwaySouth) walkwaySouth.visible = !pitOpen;
@@ -1875,22 +2472,26 @@ function applyCutaways() {
   document.getElementById('btn-hood').innerHTML = `${hoodOpen ? 'Close Hood' : 'Open Hood'} <span class="kbd">H</span>`;
   document.getElementById('btn-pit').classList.toggle('active', pitOpen);
   document.getElementById('btn-pit').innerHTML = `${pitOpen ? 'Hide Pit' : 'Sub-Fab Pit'} <span class="kbd">V</span>`;
-  document.getElementById('btn-explode').classList.toggle('active', headExploded);
+  document.getElementById('btn-explode').classList.toggle('active', explodeTarget > 0.05);
 }
 
 function jumpView(key) {
   let vp = VIEWPOINTS[key];
   const oem = OEM_PROFILES[currentOem];
   if (key === 'wafer' && oem && oem.waferCam) {
-    vp = { eye: oem.waferCam.eye, target: oem.waferCam.target, hoodOpen: true, pitOpen: false, explode: false };
-  } else if (key === 'head' && oem && oem.headCam) {
-    vp = { eye: oem.headCam.eye, target: oem.headCam.target, hoodOpen: true, pitOpen: false, explode: true };
+    vp = { eye: oem.waferCam.eye, target: oem.waferCam.target, hoodOpen: true, pitOpen: false, explode: 0.0 };
+  } else if (key === 'slurry' && oem && oem.headCam) {
+    vp = {
+      eye: [oem.headCam.eye[0] + 0.45, oem.headCam.eye[1] - 0.55, oem.headCam.eye[2] + 0.55],
+      target: [oem.headCam.target[0], oem.headCam.target[1], oem.headCam.target[2] + 0.45],
+      hoodOpen: true, pitOpen: true, explode: 1.0,
+    };
   }
   if (!vp) return;
   if (mode === 'walk') exitWalkMode();
   hoodOpen = vp.hoodOpen;
   pitOpen = vp.pitOpen;
-  headExploded = vp.explode;
+  setExplodeTarget(typeof vp.explode === 'number' ? vp.explode : (vp.explode ? 1.0 : 0.0));
   applyCutaways();
   glideAnim = {
     start: performance.now(), duration: 600,
@@ -2169,7 +2770,7 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 
 function switchTab(name) {
   document.querySelectorAll('.drawer-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === name));
-  ['sim', 'oems', 'pins'].forEach((k) => {
+  ['sim', 'slurry', 'oems', 'pins'].forEach((k) => {
     document.getElementById(`tab-${k}`).style.display = k === name ? 'flex' : 'none';
   });
 }
@@ -2210,7 +2811,30 @@ document.querySelectorAll('#research-toc .toc-pill').forEach((pill) => {
 });
 document.getElementById('btn-hood').addEventListener('click', () => { hoodOpen = !hoodOpen; applyCutaways(); });
 document.getElementById('btn-pit').addEventListener('click', () => { pitOpen = !pitOpen; applyCutaways(); });
-document.getElementById('btn-explode').addEventListener('click', () => { headExploded = !headExploded; applyCutaways(); });
+document.getElementById('btn-explode').addEventListener('click', () => {
+  setExplodeTarget(explodeTarget > 0.05 ? 0.0 : 1.0);
+  applyCutaways();
+});
+document.getElementById('sl-explode').addEventListener('input', (e) => {
+  setExplodeTarget(Number(e.target.value) / 100);
+});
+document.getElementById('sel-slurry').addEventListener('change', (e) => {
+  currentSlurry = e.target.value;
+  applySlurryVisuals();
+  showToast(`Slurry Chemistry → ${SLURRY_CHEMISTRIES[currentSlurry].name}`);
+});
+document.getElementById('btn-explode-slurry').addEventListener('click', () => {
+  jumpView('slurry');
+  showToast('Full OpenUSD Exploded View — inspect Pad → Slurry → Passive Film → Active Peaks → Wafer!');
+});
+document.getElementById('btn-reset-explode').addEventListener('click', () => {
+  setExplodeTarget(0.0);
+  applyCutaways();
+});
+document.getElementById('btn-video-clip-close').addEventListener('click', closeVideoClip);
+document.getElementById('video-clip-modal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeVideoClip();
+});
 document.getElementById('btn-play').addEventListener('click', (e) => {
   running = !running;
   e.currentTarget.classList.toggle('active', running);
@@ -2291,6 +2915,10 @@ window.addEventListener('keydown', (e) => {
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   keys.add(e.code);
   if (e.key === 'Escape') {
+    if (document.getElementById('video-clip-modal').classList.contains('open')) {
+      closeVideoClip();
+      return;
+    }
     if (document.getElementById('research-modal').classList.contains('open')) {
       document.getElementById('research-modal').classList.remove('open');
       return;
@@ -2307,7 +2935,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyR' && mode !== 'walk') openResearchReader();
   else if (e.code === 'KeyH') { hoodOpen = !hoodOpen; applyCutaways(); }
   else if (e.code === 'KeyV') { pitOpen = !pitOpen; applyCutaways(); }
-  else if (e.code === 'KeyX') { headExploded = !headExploded; applyCutaways(); }
+  else if (e.code === 'KeyX') { setExplodeTarget(explodeTarget > 0.05 ? 0.0 : 1.0); applyCutaways(); }
   else if (e.code === 'KeyG' && mode === 'walk') { walkGravity = !walkGravity; showToast(walkGravity ? 'Floor Walk ON' : 'Free Fly ON'); }
   else if (e.code === 'Space' && mode !== 'walk') { e.preventDefault(); document.getElementById('btn-play').click(); }
   else if (e.code === 'KeyP' && mode === 'walk') {
@@ -2410,7 +3038,7 @@ function animate() {
       for (const vc of vacuumChucks) vc.rotation.y += omega * dt * 0.40;
       for (const cw of cupWheels) {
         cw.obj.rotation.y -= omega * dt * 2.8;
-        cw.obj.position.y = cw.baseY + spindleLift;
+        cw.obj.position.y = cw.baseY + spindleLift + 0.65 * explodeCur;
       }
       if (stressPolisher) {
         stressPolisher.rotation.y -= omega * dt * 0.70;
@@ -2424,17 +3052,47 @@ function animate() {
     if (transferRobot) transferRobot.rotation.y = Math.sin(t * 0.65) * 0.42;
   }
 
-  // Smooth Exploded Wafer-Contact Head animation (works across ALL 7 OEM head types!)
+  // Smooth Full-Assembly OpenUSD Exploded View (ALL parts across Sub-Fab Pit + Active OEM + Slurry Stack!)
+  explodeCur += (explodeTarget - explodeCur) * Math.min(1, dt * 7.5);
+  for (const item of pitExplodeItems) {
+    item.obj.position.set(
+      item.basePos.x + item.offset.x * explodeCur,
+      item.basePos.y + item.offset.y * explodeCur,
+      item.basePos.z + item.offset.z * explodeCur
+    );
+  }
+  for (const item of fullExplodeItems) {
+    item.obj.position.set(
+      item.basePos.x + item.offset.x * explodeCur,
+      item.basePos.y + item.offset.y * explodeCur,
+      item.basePos.z + item.offset.z * explodeCur
+    );
+  }
+  // Reveal & animate the 4-layer Slurry Reaction Interface when exploded!
+  if (slurryStackRoot) {
+    const showLayers = explodeCur > 0.04;
+    if (slurrySubLayers.AbrasiveNanoparticles) {
+      slurrySubLayers.AbrasiveNanoparticles.visible = showLayers;
+      if (running && showLayers) slurrySubLayers.AbrasiveNanoparticles.rotation.y += omega * dt * 0.55;
+    }
+    if (slurrySubLayers.PassiveInhibitorFilm) {
+      slurrySubLayers.PassiveInhibitorFilm.visible = showLayers;
+    }
+    if (slurrySubLayers.ActiveEtchPeaks) {
+      slurrySubLayers.ActiveEtchPeaks.visible = showLayers;
+      if (running && showLayers) slurrySubLayers.ActiveEtchPeaks.rotation.y -= omega * dt * 0.35;
+    }
+  }
+  // Explode internal layers of ALL Carrier Heads / Hover Chucks / Stress-Relief Polisher!
   for (const part of explodeParts) {
     let lift = 0;
-    if (headExploded) {
-      if (part.name.startsWith('Wafer_300mm')) lift = 0.05;
-      else if (part.name.startsWith('RetainingRing') || part.name.startsWith('AnodeContactRing') || part.name.startsWith('StressReliefPad')) lift = 0.14;
-      else if (part.name.startsWith('Membrane_')) lift = 0.25;
-      else if (part.name.startsWith('CarrierBody') || part.name.startsWith('CarrierBezel') || part.name.startsWith('ChuckPlenum') || part.name.startsWith('PolishHeadBody')) lift = 0.38;
-      else if (part.name.startsWith('DriveShaft') || part.name.startsWith('HoverSpindle') || part.name.startsWith('PolishSpindle')) lift = 0.46;
-    }
-    part.obj.position.y += ((part.baseY + lift) - part.obj.position.y) * Math.min(1, dt * 8);
+    const b = part.heroBoost || 0.2;
+    if (part.name.startsWith('Wafer_300mm')) lift = 0.40 + b;
+    else if (part.name.startsWith('RetainingRing') || part.name.startsWith('AnodeContactRing') || part.name.startsWith('StressReliefPad')) lift = 0.52 + b;
+    else if (part.name.startsWith('Membrane_')) lift = 0.64 + b;
+    else if (part.name.startsWith('CarrierBody') || part.name.startsWith('CarrierBezel') || part.name.startsWith('ChuckPlenum') || part.name.startsWith('PolishHeadBody')) lift = 0.78 + b;
+    else if (part.name.startsWith('DriveShaft') || part.name.startsWith('HoverSpindle') || part.name.startsWith('PolishSpindle')) lift = 0.90 + b;
+    part.obj.position.y = part.baseY + lift * explodeCur;
   }
 
   // Subtle unisolated chassis micro-chatter + dramatic expanding 3D floor vibration waves!
@@ -2488,6 +3146,7 @@ function animate() {
   }
 
   drawVibrationScope(t);
+  drawSlurryMicroCrossSection(t);
   const u = threeToUsd(camera.position);
   telemCoords.textContent = `(${u[0].toFixed(1)}, ${u[1].toFixed(1)}, ${u[2].toFixed(1)})`;
 
@@ -2496,11 +3155,13 @@ function animate() {
 
 buildResearchHotspots();
 renderOemList();
+renderVideoBridge();
+applySlurryVisuals();
 updateRecipePanel();
 applyPhysicsMetrics();
 loadSuggestions();
 if (window.location.hash === '#research') openResearchReader('sec-references');
-else if (/^#info-[1-6]$/.test(window.location.hash)) openInfoPoint(Number(window.location.hash.slice(-1)) - 1);
+else if (/^#info-[1-7]$/.test(window.location.hash)) openInfoPoint(Number(window.location.hash.slice(-1)) - 1);
 animate();
 </script>
 </body>

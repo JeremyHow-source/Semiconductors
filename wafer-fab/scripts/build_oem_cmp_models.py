@@ -158,12 +158,15 @@ def add_ring(stage: Usd.Stage, path: str, r_outer: float, r_inner: float,
     return m
 
 
-def define_xform(stage: Usd.Stage, path: str, translate=(0.0, 0.0, 0.0), rot_z: float = 0.0) -> UsdGeom.Xform:
+def define_xform(stage: Usd.Stage, path: str, translate=(0.0, 0.0, 0.0), rot_z: float = 0.0,
+                 explode_vec=None) -> UsdGeom.Xform:
     xf = UsdGeom.Xform.Define(stage, path)
     if any(abs(v) > 1e-6 for v in translate):
         xf.AddTranslateOp(UsdGeom.XformOp.PrecisionDouble).Set(Gf.Vec3d(*translate))
     if abs(rot_z) > 1e-6:
         xf.AddRotateXYZOp(UsdGeom.XformOp.PrecisionFloat).Set(Gf.Vec3f(0.0, 0.0, float(rot_z)))
+    if explode_vec is not None:
+        xf.GetPrim().SetCustomDataByKey("explodeVector", Gf.Vec3d(*explode_vec))
     return xf
 
 
@@ -234,6 +237,10 @@ def make_common_palette(stage: Usd.Stage, accent_rgb, chassis_rgb=(0.90, 0.92, 0
         "slurry_cu":   make_mat(stage, "/Asset/Looks/SlurryCuMat",       (0.26, 0.78, 0.92), metallic=0.0, roughness=0.15, opacity=0.72),
         "slurry_bar":  make_mat(stage, "/Asset/Looks/SlurryBarrierMat",  (0.72, 0.56, 0.95), metallic=0.0, roughness=0.15, opacity=0.72),
         "slurry_buff": make_mat(stage, "/Asset/Looks/SlurryBuffMat",     (0.92, 0.95, 0.98), metallic=0.0, roughness=0.15, opacity=0.68),
+        "slurry_film": make_mat(stage, "/Asset/Looks/SlurryActiveFluidMat", (0.18, 0.76, 0.96), metallic=0.05, roughness=0.12, opacity=0.62, emissive=(0.05, 0.28, 0.44)),
+        "slurry_np":   make_mat(stage, "/Asset/Looks/SlurryAbrasiveMat",    (0.94, 0.96, 1.00), metallic=0.20, roughness=0.22, emissive=(0.14, 0.20, 0.28)),
+        "passive_film":make_mat(stage, "/Asset/Looks/PassiveInhibitorMat",  (0.16, 0.86, 0.56), metallic=0.05, roughness=0.18, opacity=0.68, emissive=(0.06, 0.42, 0.26)),
+        "active_peak": make_mat(stage, "/Asset/Looks/ActiveEtchPeakMat",    (0.98, 0.48, 0.14), metallic=0.15, roughness=0.20, emissive=(0.68, 0.26, 0.04)),
         "electrolyte": make_mat(stage, "/Asset/Looks/ElectrolyteGlowMat",(0.08, 0.78, 0.96), metallic=0.05, roughness=0.10, opacity=0.58, emissive=(0.06, 0.44, 0.68)),
         "mega_glow":   make_mat(stage, "/Asset/Looks/MegasonicGlowMat",  (0.18, 0.62, 0.96), metallic=0.05, roughness=0.12, opacity=0.52, emissive=(0.08, 0.32, 0.62)),
         "pva_brush":   make_mat(stage, "/Asset/Looks/PVABrushMat",       (0.94, 0.95, 0.97), metallic=0.0, roughness=0.78),
@@ -247,7 +254,7 @@ def make_common_palette(stage: Usd.Stage, accent_rgb, chassis_rgb=(0.90, 0.92, 0
 
 def add_vibration_isolation_base(stage: Usd.Stage, M: dict, heavy_8_mounts: bool = False):
     """Add 6x (or 8x heavy SiC) active pneumatic + piezo mounts, granite base & flexible bellows."""
-    define_xform(stage, "/Asset/VibrationIsolation")
+    define_xform(stage, "/Asset/VibrationIsolation", explode_vec=(0.0, 0.0, -0.45))
     for tag, size, pos in [
         ("GapCollar_N", (5.16, 0.06, 0.05), (0.0,  1.56, 0.025)),
         ("GapCollar_S", (5.16, 0.06, 0.05), (0.0, -1.56, 0.025)),
@@ -364,8 +371,53 @@ def add_slurry_arm(stage: Usd.Stage, path: str, pivot_xy, z_deck: float,
     add_cylinder(stage, f"{path}/SlurryStream", 0.012, 0.13, (arm_len, 0.0, 0.135), 10, "Z", slurry_mat)
 
 
+def add_slurry_reaction_stack(stage: Usd.Stage, path: str, pos_xyz, wafer_radius: float, M: dict):
+    """Add a 4-layer OpenUSD Chemical-Mechanical Slurry Reaction Stack right at the wafer-pad interface!
+    Expands cleanly in Exploded View so visitors inspect:
+      1. SlurryFilmLayer       — Wet chemical boundary fluid (pH + oxidizer + complexing agent)
+      2. AbrasiveNanoparticles — Colloidal SiO2 / CeO2 / Al2O3 / Nanodiamond suspended beads
+      3. PassiveInhibitorFilm  — Recessed-trench passive shield (BTA / WO3 / PAA-Si3N4 / SiO2 skin)
+      4. ActiveEtchPeaks       — High-spot active chemical-mechanical dissolution & shear zones
+    """
+    define_xform(stage, path, translate=pos_xyz, explode_vec=(0.0, 0.0, 0.24))
+
+    # Layer 1: Wet Slurry Chemical Fluid Meniscus
+    fl_p = f"{path}/SlurryFilmLayer"
+    define_xform(stage, fl_p, explode_vec=(0.0, 0.0, 0.06))
+    add_cylinder(stage, f"{fl_p}/FluidDisk", wafer_radius * 1.12, 0.008, (0.0, 0.0, 0.004), 28, "Z", M["slurry_film"])
+    add_ring(stage, f"{fl_p}/MeniscusRim", wafer_radius * 1.14, wafer_radius * 1.06, 0.012, (0.0, 0.0, 0.006), 28, M["slurry_film"])
+
+    # Layer 2: Suspended Abrasive Nanoparticles (16 magnified visualizers in 2 rings)
+    np_p = f"{path}/AbrasiveNanoparticles"
+    define_xform(stage, np_p, explode_vec=(0.0, 0.0, 0.14))
+    p_idx = 0
+    for ring_r, count in ((wafer_radius * 0.42, 6), (wafer_radius * 0.80, 10)):
+        for k in range(count):
+            p_idx += 1
+            ang = 2.0 * math.pi * k / count
+            px, py = ring_r * math.cos(ang), ring_r * math.sin(ang)
+            add_cylinder(stage, f"{np_p}/Particle_{p_idx:02d}", 0.010, 0.014, (px, py, 0.012), 10, "Z", M["slurry_np"])
+
+    # Layer 3: Passive Etch-Inhibitor / Passivation Barrier (shields low trench valleys!)
+    pas_p = f"{path}/PassiveInhibitorFilm"
+    define_xform(stage, pas_p, explode_vec=(0.0, 0.0, 0.23))
+    add_cylinder(stage, f"{pas_p}/TrenchShieldCore", wafer_radius * 0.96, 0.005, (0.0, 0.0, 0.016), 28, "Z", M["passive_film"])
+    add_ring(stage, f"{pas_p}/ValleyPassivation_Inner", wafer_radius * 0.56, wafer_radius * 0.34, 0.010, (0.0, 0.0, 0.019), 28, M["passive_film"])
+    add_ring(stage, f"{pas_p}/ValleyPassivation_Outer", wafer_radius * 0.94, wafer_radius * 0.72, 0.010, (0.0, 0.0, 0.019), 28, M["passive_film"])
+
+    # Layer 4: Active Chemical-Mechanical Etch Hotspots (protruding wafer peaks undergoing rapid dissolution!)
+    act_p = f"{path}/ActiveEtchPeaks"
+    define_xform(stage, act_p, explode_vec=(0.0, 0.0, 0.32))
+    for k in range(8):
+        ang = math.radians(k * 45.0)
+        rx, ry = (wafer_radius * 0.64) * math.cos(ang), (wafer_radius * 0.64) * math.sin(ang)
+        pk_p = f"{act_p}/PeakZone_{k + 1}"
+        define_xform(stage, pk_p, translate=(rx, ry, 0.022), rot_z=k * 45.0)
+        add_box(stage, f"{pk_p}/ActiveRidge", (wafer_radius * 0.28, 0.022, 0.012), (0.0, 0.0, 0.0), M["active_peak"])
+
+
 def add_post_cmp_cleaner(stage: Usd.Stage, M: dict, dual_stack: bool = False):
-    define_xform(stage, "/Asset/PostCMPCleaner")
+    define_xform(stage, "/Asset/PostCMPCleaner", explode_vec=(0.55, 0.0, 0.15))
     add_box(stage, "/Asset/PostCMPCleaner/CleanerBase", (1.18, 2.58, 0.48), (0.92, 0.0, 0.84), M["clean_white"])
 
     # Megasonic Tank
@@ -400,7 +452,7 @@ def add_post_cmp_cleaner(stage: Usd.Stage, M: dict, dual_stack: bool = False):
 
 def add_efem_front_end(stage: Usd.Stage, M: dict, foup_count: int = 3, sic_cassettes: bool = False):
     """Add collision-free EFEM, Transfer Robot (compact clear swing), FOUPs, Metrology & HMI."""
-    define_xform(stage, "/Asset/EFEM_FrontEnd")
+    define_xform(stage, "/Asset/EFEM_FrontEnd", explode_vec=(1.10, 0.0, 0.20))
     add_box(stage, "/Asset/EFEM_FrontEnd/EFEM_LowerFrame", (0.68, 2.66, 0.62), (1.88, 0.0, 0.91), M["clean_white"])
     add_box(stage, "/Asset/EFEM_FrontEnd/EFEM_UpperCanopy", (0.72, 2.70, 0.24), (1.88, 0.0, 2.08), M["clean_white"])
     add_box(stage, "/Asset/EFEM_FrontEnd/EFEM_AccentBar", (0.73, 2.71, 0.05), (1.88, 0.0, 1.94), M["accent"])
@@ -449,7 +501,7 @@ def add_efem_front_end(stage: Usd.Stage, M: dict, foup_count: int = 3, sic_casse
 
 
 def add_enclosure_hood(stage: Usd.Stage, M: dict):
-    define_xform(stage, "/Asset/CleanroomEnclosure")
+    define_xform(stage, "/Asset/CleanroomEnclosure", explode_vec=(0.0, 0.0, 0.95))
     for tag, (fx, fy) in [
         ("Post_SW", (-2.44, -1.36)), ("Post_NW", (-2.44, 1.36)),
         ("Post_SM", ( 0.28, -1.36)), ("Post_NM", ( 0.28, 1.36)),
@@ -525,6 +577,7 @@ def build_oem_amat() -> Path:
     for gy in (-1.24, 1.24):
         add_box(stage, f"/Asset/PolishingDeck/GantryPillar_{'S' if gy < 0 else 'N'}", (0.20, 0.14, 0.78), (-1.12, gy, 1.48), M["dark_metal"])
     add_box(stage, "/Asset/PolishingDeck/GantryOverheadBridge", (0.26, 2.58, 0.14), (-1.12, 0.0, 1.88), M["steel"])
+    add_slurry_reaction_stack(stage, "/Asset/PolishingDeck/SlurryInterfaceStack", (-0.70, -0.50, z_deck + 0.072), 0.145, M)
 
     add_post_cmp_cleaner(stage, M, dual_stack=True)
     add_efem_front_end(stage, M, foup_count=3)
@@ -571,6 +624,7 @@ def build_oem_ebara() -> Path:
         add_box(stage, f"/Asset/PolishingDeck/EndPortal_{'W' if gx < -1 else 'E'}", (0.12, 2.48, 0.14), (gx, 0.0, 1.66), M["dark_metal"])
         for gy in (-1.22, 1.22):
             add_box(stage, f"/Asset/PolishingDeck/Leg_{'W' if gx < -1 else 'E'}_{'S' if gy < 0 else 'N'}", (0.11, 0.11, 0.62), (gx, gy, 1.40), M["dark_metal"])
+    add_slurry_reaction_stack(stage, "/Asset/PolishingDeck/SlurryInterfaceStack", (-0.70, -0.54, z_deck + 0.072), 0.145, M)
 
     add_post_cmp_cleaner(stage, M, dual_stack=True)
     add_efem_front_end(stage, M, foup_count=3)
@@ -620,6 +674,7 @@ def build_oem_hwatsing() -> Path:
     for gy in (-1.22, 1.22):
         add_box(stage, f"/Asset/PolishingDeck/CarrierGantry/GantryColumn_{'L' if gy < 0 else 'R'}", (0.16, 0.14, 0.72), (-1.56, gy, 1.44), M["dark_metal"])
 
+    add_slurry_reaction_stack(stage, "/Asset/PolishingDeck/SlurryInterfaceStack", (-0.72, 0.16, z_deck + 0.072), 0.15, M)
     add_post_cmp_cleaner(stage, M, dual_stack=False)
     add_efem_front_end(stage, M, foup_count=4)
     add_enclosure_hood(stage, M)
@@ -674,6 +729,7 @@ def build_oem_kctech() -> Path:
         add_cylinder(stage, f"{slurry_rack}/TankCap_{ti}",   0.11, 0.04, (tx, 0.0, 0.69), 20, "Z", M["steel"])
         add_box(stage, f"{slurry_rack}/MeteringPump_{ti}", (0.10, 0.10, 0.14), (tx, 0.16, 0.18), M["accent"])
 
+    add_slurry_reaction_stack(stage, "/Asset/PolishingDeck/SlurryInterfaceStack", (-0.40, 0.04, z_deck + 0.072), 0.145, M)
     add_post_cmp_cleaner(stage, M, dual_stack=False)
     add_efem_front_end(stage, M, foup_count=3)
     add_enclosure_hood(stage, M)
@@ -729,6 +785,7 @@ def build_oem_acm() -> Path:
     add_box(stage, "/Asset/PolishingDeck/PulseRectifierUnit", (0.28, 1.56, 0.42), (-2.24, 0.0, 1.48), M["dark_metal"])
     add_box(stage, "/Asset/PolishingDeck/RectifierStatusBar", (0.04, 1.44, 0.05), (-2.09, 0.0, 1.62), M["endpoint"])
 
+    add_slurry_reaction_stack(stage, "/Asset/PolishingDeck/SlurryInterfaceStack", (-0.54, -0.66, z_deck + 0.212), 0.15, M)
     add_post_cmp_cleaner(stage, M, dual_stack=False)
     add_efem_front_end(stage, M, foup_count=3)
     add_enclosure_hood(stage, M)
@@ -810,6 +867,7 @@ def build_oem_accretech() -> Path:
     add_cylinder(stage, f"{sr_p}/PolishHeadBody", 0.17, 0.065, (0.0, 0.0, 0.058), 24, "Z", M["accent"])
     add_cylinder(stage, f"{sr_p}/PolishSpindle", 0.045, 0.46, (0.0, 0.0, 0.32), 18, "Z", M["steel"])
 
+    add_slurry_reaction_stack(stage, "/Asset/PolishingDeck/SlurryInterfaceStack", (wx3, wy3, z_deck + 0.142), 0.15, M)
     add_post_cmp_cleaner(stage, M, dual_stack=False)
     add_efem_front_end(stage, M, foup_count=3)
     add_enclosure_hood(stage, M)
@@ -855,6 +913,7 @@ def build_oem_axus() -> Path:
     add_box(stage, "/Asset/PolishingDeck/SiC_SlurryChiller", (0.42, 1.24, 0.64), (-2.14, 0.0, 1.44), M["steel"])
     add_box(stage, "/Asset/PolishingDeck/ChillerVent", (0.04, 0.96, 0.34), (-1.92, 0.0, 1.46), M["dark_metal"])
 
+    add_slurry_reaction_stack(stage, "/Asset/PolishingDeck/SlurryInterfaceStack", (-1.04, -0.44, z_deck + 0.074), 0.105, M)
     add_post_cmp_cleaner(stage, M, dual_stack=False)
     add_efem_front_end(stage, M, foup_count=2, sic_cassettes=True)
     add_enclosure_hood(stage, M)

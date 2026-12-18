@@ -72,6 +72,31 @@ While CMP tools themselves tolerate **VC-B to VC-C** (`25–12.5 µm/s` RMS), ne
 
 ---
 
+## 4B. Chemical Slurry Variations: Active vs. Passive Etching Mechanics {#sec-slurry}
+
+True planarization requires an intentional balance between **active chemical-mechanical removal on protruding peaks** and **passive etch inhibition inside recessed trenches** (high dynamic-to-static planarization ratio):
+
+- **Copper Bulk Acidic (`H₂O₂ + Glycine + BTA + Colloidal SiO₂`, pH 3.5):** `H₂O₂` oxidizes Cu peaks; pad asperities + SiO₂ strip the **passive Cu-BTA monolayer** on high spots so glycine rapidly chelates soluble `Cu(Gly)₂` (~620 nm/min), while valleys remain sealed (`<0.8 nm/min` static etch) to prevent dishing and electromigration (EM) failure.
+- **TaN / TiN Barrier Alkaline (`H₂O₂ + KOH/NH₄OH + Colloidal SiO₂`, pH 9.8):** Alkaline peroxide softens refractory TaN/TiN into `Ta₂O₅` for controlled 1:1 Cu:barrier clearing while high negative Zeta potential (`-42 mV`) repels silica particles and azole inhibitors passivate copper against galvanic attack.
+- **STI / Hybrid-Bonding Ceria (`CeO₂ + Polyacrylic Acid Dispersant`, pH 6.2):** **Chemical Tooth** active etching (`Ce³⁺/Ce⁴⁺–O–Si` direct bonding) strips protruding SiO₂ at `>480 nm/min` (`<0.5 nm Ra`), while anionic PAA selectively adsorbs onto `Si₃N₄` stop layers as a thick passive cushion (`>40:1` selectivity).
+- **Tungsten (W) Contact Acidic Ferric (`Fe(NO₃)₃ / H₂O₂ + Fumed SiO₂`, pH 2.2):** Forms a dense, self-limiting **passive `WO₃` crust** that protects vertical W contact plugs from acidic keyholing/recess while high-shear fumed silica mechanically fractures `WO₃` on elevated peaks (`~390 nm/min`).
+- **Alkaline Colloidal Silica Buff (`0.05 µm SiO₂ + KOH/TMAH`, pH 10.8):** Hydroxide ions soften strained silicon/metal surfaces into a nanometer hydrated silanol (`Si–OH`) skin wiped away stress-free by `0.05 µm` colloidal silica — identical to the final benchtop chemo-mechanical polish in the repository's Failure Analysis Video Lab.
+- **SiC High-Pressure Oxidizer (`KMnO₄ / H₂O₂ + Al₂O₃ / Nanodiamond`, pH 3.0):** Strong oxidizers slowly convert Mohs 9.5 SiC into a thin `1–2 nm` passive `SiO₂` skin that `6+ psi` high-torque shear actively strips on Axus Capstone CS200, leaving recessed valleys virtually untouched (`<0.02 nm/min`).
+
+---
+
+## 4C. Bridge to Manual Hand Cross-Section & Polishing Video Lab {#sec-video-bridge}
+
+Automated 300mm cleanroom CMP and benchtop **Manual Hand Cross-Sectioning & Polishing** ([Failure Analysis Video Lab — Part 1](../Failure/video_lab/index.html?part=part1)) share identical Preston tribology (`MRR = K_P · P · V`) and form a closed-loop Failure Analysis verification chain:
+
+- **Pad Glazing & Conditioning:** Fab diamond conditioners fight the same abrasive dulling demonstrated in [Part 1 Stage 3f — SiC Pad Active Life (Sanabria)](../Failure/video_lab/index.html?part=part1&ch=xs_ref_sic_decay), where 600-grit SiC drops to ~15% removal after 60 s and smears metal instead of cutting.
+- **Hard-to-Soft Pad Progression:** Fab progression from rigid grooved **IC1000** to soft porous **Politex** mirrors [Part 1 Stage 4a — 4 Metallographic Pad Categories](../Failure/video_lab/index.html?part=part1&ch=xs_pads_overview) (hard napless Nylon → medium-nap → soft velour → porous ChemoMet foam).
+- **Abrasive Embedding Failure Mode:** Over-pressurizing soft Cu/ULK or ductile solder embeds hard particles — directly linked to [Part 1 Stage 4f — Soft Solder Diamond Embedding (SAC305) & Silica Recovery](../Failure/video_lab/index.html?part=part1&ch=xs_ref_solder_embed).
+- **Mechanical Grinding → Chemo-Mechanical Final Polish:** Mechanical diamond lapping leaves a nanometer strained Beilby layer; switching to [Part 1 Stage 4g — 0.05 µm Alkaline Colloidal Silica on ChemoMet](../Failure/video_lab/index.html?part=part1&ch=xs_interact_silica) applies true active/passive CMP chemistry to wipe away strain stress-free for [Stage 7b SEM / EBSD](../Failure/video_lab/index.html?part=part1&ch=xs_inspect_hi).
+- **Wet-to-Dry Post-Polish Cleaning:** Fab DIDO Megasonic + PVA brush scrubbing mirrors [Part 1 Stage 6a–6b — Immediate DI Water Silica Flush & 4× Ultrasonic Cavitation](../Failure/video_lab/index.html?part=part1&ch=xs_rinse) so alkaline silica never crystallizes prior to [Part 2 DualBeam SEM/FIB](../Failure/video_lab/index.html?part=part2&ch=sf_09_fib_milling) and [Oxford AZtec EDS (TEM)](../AZtec_EDS_TEM/real_time_aid/index.html).
+
+---
+
 ## 5. Full Cited References {#sec-references}
 
 ### Verified Web & Scientific Literature (Tavily Research, 2025–2026)
@@ -98,8 +123,8 @@ While CMP tools themselves tolerate **VC-B to VC-C** (`25–12.5 µm/s` RMS), ne
 24. `[24]` Google Patents (`US10060501B1`) — *Method for Improved Semiconductor Processing Equipment Tool Pedestal/Pad Vibration Isolation and Reduction* — https://patents.google.com/patent/US10060501B1/en
 25. `[25]` Tata Consulting Engineers — *Why Vibration Isolation Matters in Semiconductor Fabs and OSAT Facilities* — https://www.tataconsultingengineers.com/blogs/why-vibration-isolation-matters-in-semiconductor-fabs-and-osat-facilities
 
-### Repository Primary Sources (`JeremyHow-source/Semiconductors`)
-19. `[19]` *The Companies Behind the Semiconductor Supply Chain* (`Companies behind semiconductor supply chain.pdf`, WireScreen / CSET)
-20. `[20]` *Handbook of Silicon Wafer Cleaning Technology (3rd Ed.), Chapter 5: Post-CMP Cleaning* (`post-cmp-cleaning.pdf`)
-21. `[21]` *Developments in Surface Contamination and Cleaning, Vol. 8: Cleaning Techniques — Post-CMP Cleaning* (`post-cmp-cleaning.pdf`)
-26. `[26]` *3D Microelectronic Packaging* (Ch. 1–18), *Hitachi Semiconductor Analysis Handbook*, *Failure Analysis of Integrated Circuits*, *Failure Analysis — Bâzu (2011)*, *Reliability Technology for IC Packaging*, *Bruker QUANTAX EDS Advanced Training*, and *Oxford AZtec EDS (TEM) Complete User Guide* (`index.html`).
+### Repository Primary Sources (`JeremyHow-source/Semiconductors` — Direct Links)
+19. `[19]` [*The Companies Behind the Semiconductor Supply Chain* (PDF)](https://github.com/JeremyHow-source/Semiconductors/blob/main/Companies%20behind%20semiconductor%20supply%20chain.pdf)
+20. `[20]` [*Handbook of Silicon Wafer Cleaning Technology (3rd Ed.), Ch. 5: Post-CMP Cleaning* (PDF)](https://github.com/JeremyHow-source/Semiconductors/blob/main/Handbook%20of%20Silicon%20Wafer%20Cleaning%20Technology%20(3rd%20Edition)/post-cmp-cleaning.pdf)
+21. `[21]` [*Developments in Surface Contamination & Cleaning, Vol. 8: Post-CMP Cleaning* (PDF)](https://github.com/JeremyHow-source/Semiconductors/blob/main/Developments%20in%20surface%20contamination%20and%20cleaning.%20volume%208%20Cleaning%20techniques/post-cmp-cleaning.pdf)
+26. `[26]` Interactive Reading Books & Labs: [3D Microelectronic Packaging](../index.html?book=3d) · [Failure Analysis of ICs](../index.html?book=fa-ic) · [Failure Analysis — Bâzu (2011)](../index.html?book=bazu) · [IC Packaging Reliability](../index.html?book=packaging) · [Hitachi SEM Handbook](../index.html?book=hitachi) · [Bruker QUANTAX EDS](../index.html?book=bruker-eds) · [Oxford AZtec EDS (TEM) Guide](../index.html?book=aztec-eds-tem) · [AZtec Real-Time Video Aid](../AZtec_EDS_TEM/real_time_aid/index.html) · [Manual Cross-Section & Polishing Video Lab](../Failure/video_lab/index.html?part=part1)

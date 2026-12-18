@@ -3495,6 +3495,25 @@ async function submitFeedbackDirect() {
 
 
 document.getElementById('modalOverlay').addEventListener('click', e => { if(e.target===e.currentTarget) closeModal(); });
+
+// Support direct deep-links into any research book (e.g. index.html?book=3d or ?book=fa-ic)
+(function initBookDeepLink() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const reqBook = params.get('book');
+    if (reqBook && typeof books !== 'undefined' && books[reqBook] && document.getElementById('viewer-' + reqBook)) {
+      openViewer(reqBook);
+      const q = params.get('q');
+      if (q) {
+        const searchEl = document.querySelector(`#viewer-${reqBook} input[type="search"], #viewer-${reqBook} .search-box`);
+        if (searchEl) {
+          searchEl.value = q;
+          searchEl.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+    }
+  } catch (e) { console.warn('Book deep-link init skipped:', e); }
+})();
 </script>
 </body>
 </html>

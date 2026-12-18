@@ -58,9 +58,15 @@ def export_one(usd_path: Path, glb_path: Path) -> None:
         elif "ElectrolyteGlowMat" in mat.name:
             bsdf.inputs["Alpha"].default_value = 0.56
             bsdf.inputs["Roughness"].default_value = 0.10
+        elif "SlurryActiveFluidMat" in mat.name:
+            bsdf.inputs["Alpha"].default_value = 0.62
+            bsdf.inputs["Roughness"].default_value = 0.12
+        elif "PassiveInhibitorMat" in mat.name:
+            bsdf.inputs["Alpha"].default_value = 0.68
+            bsdf.inputs["Roughness"].default_value = 0.18
         elif "WaferSiCMat" in mat.name:
             bsdf.inputs["Alpha"].default_value = 0.82
-        elif "Slurry" in mat.name and "Tank" not in mat.name:
+        elif "Slurry" in mat.name and "Tank" not in mat.name and "Abrasive" not in mat.name:
             bsdf.inputs["Alpha"].default_value = 0.72
 
     glb_path.parent.mkdir(parents=True, exist_ok=True)
