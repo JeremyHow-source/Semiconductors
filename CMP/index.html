@@ -308,6 +308,27 @@
   body.depth-deep .sandbox-deep-card { display: block; }
   .sandbox-deep-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
   .sandbox-deep-grid .comp-block { margin-bottom: 0; }
+  .src-cite { margin-top: 6px; font-size: 0.72rem; color: var(--muted); }
+  .src-cite a { color: var(--cyan); text-decoration: none; font-weight: 600; }
+  .src-cite a:hover { text-decoration: underline; }
+  .sources-strip {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 14px;
+  }
+  .sources-strip-hdr {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 8px;
+  }
+  .sources-strip-hdr h4 { margin: 0; font-size: 0.82rem; color: var(--amber); }
+  .src-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .src-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 8px; border-radius: 7px; font-size: 0.71rem; font-weight: 600;
+    background: var(--bg2); border: 1px solid var(--border); color: var(--text);
+    text-decoration: none;
+  }
+  .src-pill:hover { border-color: var(--cyan); color: var(--cyan); }
+  .src-pill span { color: var(--muted); font-weight: 500; }
   .diag-item {
     font-size: 0.82rem; padding: 6px 10px; border-radius: 8px;
     margin-bottom: 6px; background: var(--bg2); border-left: 3px solid var(--green);
@@ -552,6 +573,7 @@
             <div class="comp-block physics">
               <div class="comp-lbl" id="sbPhysicsLbl">🔬 Verified First-Principles "Why?"</div>
               <p class="comp-txt" id="sbPhysicsTxt"></p>
+              <div class="src-cite" id="sbPhysicsRef"></div>
             </div>
           </div>
         </div>
@@ -572,6 +594,25 @@
               <select id="sweepSelect" class="stack-select" style="flex:0 1 140px;padding:3px 6px;font-size:0.72rem;" onchange="setSweepVar(this.value)"></select>
             </div>
             <canvas id="cvSweep" class="live-cv" width="320" height="240"></canvas>
+          </div>
+        </div>
+
+        <!-- PEER-REVIEWED EQUATION & MODEL SOURCES (VISIBLE ON SANDBOX) -->
+        <div class="sources-strip" aria-label="Peer-reviewed CMP equation references">
+          <div class="sources-strip-hdr">
+            <h4>📚 Peer-Reviewed Equation &amp; Physics Sources</h4>
+            <button class="chip-btn" onclick="switchMainTab('guide')">Full Bibliography (11 Papers) →</button>
+          </div>
+          <div class="src-pills">
+            <a class="src-pill" href="https://doi.org/10.1002/9783527617746" target="_blank" rel="noopener">Steigerwald et al. (1997) <span>Preston / Cu CMP</span></a>
+            <a class="src-pill" href="https://doi.org/10.1149/1.1758818" target="_blank" rel="noopener">Li &amp; Philipossian (JES 2004) <span>Stribeck / H</span></a>
+            <a class="src-pill" href="https://doi.org/10.1149/1.2085434" target="_blank" rel="noopener">Kaufman et al. (JES 1991) <span>Passivation</span></a>
+            <a class="src-pill" href="https://doi.org/10.1149/1.2905817" target="_blank" rel="noopener">Lin et al. (JES 2008) <span>Cu–BTA</span></a>
+            <a class="src-pill" href="https://doi.org/10.1149/1.1635388" target="_blank" rel="noopener">Sorooshian et al. (JES 2004) <span>Arrhenius Ea</span></a>
+            <a class="src-pill" href="https://doi.org/10.1149/1.1792240" target="_blank" rel="noopener">Sorooshian et al. (ESL 2004) <span>Pad E(T) / COF</span></a>
+            <a class="src-pill" href="https://doi.org/10.1038/125309b0" target="_blank" rel="noopener">Andrade (Nature 1930) <span>Viscosity μ(T)</span></a>
+            <a class="src-pill" href="https://doi.org/10.1021/la00101a014" target="_blank" rel="noopener">Leenaars et al. (Langmuir 1990) <span>Marangoni</span></a>
+            <a class="src-pill" href="https://doi.org/10.1143/JJAP.32.6059" target="_blank" rel="noopener">Tanaka et al. (JJAP 1993) <span>Laplace ΔP</span></a>
           </div>
         </div>
       </div>
@@ -629,6 +670,7 @@
           <div class="comp-block physics" id="vBlkPhysics">
             <div class="comp-lbl">🔬 Verified Physical Reality &amp; First-Principles "Why?"</div>
             <p class="comp-txt" id="vPhysics"></p>
+            <div class="src-cite" id="vPhysicsRef"></div>
           </div>
         </div>
 
@@ -658,6 +700,7 @@
           <li><strong>Mixed (Optimal CMP):</strong> Thin slurry film shares load; nanoscale abrasives selectively shear softened peaks.</li>
           <li><strong>Hydrodynamic (High H):</strong> Thick fluid cushion lifts wafer (aquaplaning) → MRR drops toward zero.</li>
         </ul>
+        <div class="src-cite">Sources: Preston (<em>J. Soc. Glass Technol.</em> 1927) · <a href="https://doi.org/10.1149/1.1758818" target="_blank" rel="noopener">Li &amp; Philipossian, JES 2004</a></div>
       </div>
       <div class="ref-card">
         <h3>2. Chemo-Mechanical Cu-BTA Balance</h3>
@@ -667,6 +710,7 @@
           <li><strong>Inhibitor (BTA):</strong> Adsorbs in low-pressure trenches, halting static chemical dissolution so peaks abrade selectively.</li>
           <li><strong>Galvanic Fault:</strong> Excess H₂O₂ + zero BTA drives anodic Cu dissolution at Cu/TaN interfaces (deep corrosion pits).</li>
         </ul>
+        <div class="src-cite">Sources: <a href="https://doi.org/10.1149/1.2085434" target="_blank" rel="noopener">Kaufman et al., JES 1991</a> · <a href="https://doi.org/10.1149/1.2905817" target="_blank" rel="noopener">Lin, West &amp; Wan, JES 2008</a> · <a href="https://doi.org/10.1149/1.1635388" target="_blank" rel="noopener">Sorooshian et al., JES 2004</a></div>
       </div>
       <div class="ref-card">
         <h3>3. Pattern-Density Defects (Dishing &amp; Erosion)</h3>
@@ -676,6 +720,7 @@
           <li><strong>Dense-Array Erosion (&lt;25 nm):</strong> Narrow dielectric walls bear concentrated downforce after Cu clears.</li>
           <li><strong>Controls:</strong> Eddy-Current + Optical ISRM endpointing, dummy metal fill, stiff IC1000 Platen 1, soft-land Platen 2.</li>
         </ul>
+        <div class="src-cite">Sources: Tugbawa, Park &amp; Boning (ECS PV 99-37, 1999) · <a href="https://doi.org/10.1002/9783527617746" target="_blank" rel="noopener">Steigerwald et al., Wiley 1997</a></div>
       </div>
       <div class="ref-card">
         <h3>4. Pad Glazing, LPC Scratches &amp; Vibration</h3>
@@ -684,6 +729,7 @@
           <li><strong>LPC Tail (&gt;0.5 µm):</strong> Agglomerated silica/ceria plows fatal ULK micro-scratches; stopped by 0.2 µm POU filtration.</li>
           <li><strong>Stick-Slip Chatter:</strong> Unisolated 5–80 Hz floor vibration causes periodic chatter marks → inspect 4-layer isolation in <a href="../wafer-fab/cmp-lab.html">3D OEM CMP Lab</a>.</li>
         </ul>
+        <div class="src-cite">Sources: <a href="https://doi.org/10.1149/1.1792240" target="_blank" rel="noopener">Sorooshian et al., ESL 2004</a> · <a href="https://doi.org/10.1038/125309b0" target="_blank" rel="noopener">Andrade, Nature 1930</a></div>
       </div>
       <div class="ref-card">
         <h3>5. 300mm Uniformity &amp; Post-CMP Cleaning</h3>
@@ -700,6 +746,7 @@
           <li><strong>Traditional SRD (1,500–3,000 RPM):</strong> Flings bulk water via <em>F<sub>c</sub> = mω²r</em> (weakest at center <em>r → 0</em>), then evaporates stranded droplets → precipitates coffee-ring SiO₂ watermarks, collapses high-AR fins via high Laplace pull (<em>ΔP = 2γcosθ/d</em>), and builds triboelectric ESD static.</li>
           <li><strong>IPA Marangoni Dry (Slow Lift / Low-RPM Vapor Scan):</strong> IPA+N₂ vapor dissolves into the 3-phase contact wedge, slashing local γ by 70%. The steep ∇γ gradient pulls the entire unbroken water sheet back into bulk liquid with zero wafer-surface evaporation → 0 watermarks, intact nanostructures, and minimal static.</li>
         </ul>
+        <div class="src-cite">Sources: <a href="https://doi.org/10.1021/la00101a014" target="_blank" rel="noopener">Leenaars et al., Langmuir 1990</a> · <a href="https://doi.org/10.1021/la00059a057" target="_blank" rel="noopener">Marra &amp; Huethorst, Langmuir 1991</a> · <a href="https://doi.org/10.1143/JJAP.32.6059" target="_blank" rel="noopener">Tanaka et al., JJAP 1993</a></div>
       </div>
       <div class="ref-card">
         <h3>7. Cross-Link to Failure Analysis Verification</h3>
@@ -942,7 +989,7 @@ function updateCustomVarEqBox() {
     }
   };
   const info = eqs[tgt] || eqs.all_temp;
-  box.innerHTML = `<div class="cv-eq-formula">${info.formula}</div><div class="cv-eq-desc">${info.desc}</div><div class="cv-eq-live">${info.live}</div><div style="margin-top:4px;font-size:0.67rem;color:var(--muted);">Ref: ${info.ref}</div>`;
+  box.innerHTML = `<div class="cv-eq-formula">${info.formula}</div><div class="cv-eq-desc">${info.desc}</div><div class="cv-eq-live">${info.live}</div><div class="src-cite">Source: ${info.ref}</div>`;
 }
 
 function buildControlsUI() {
@@ -1142,47 +1189,56 @@ function updateTelemetryUI() {
     golden: {
       lbl: "Mixed-Lubrication Optimal Window",
       analogy: "Like car tires on a wet highway with balanced grip—neither scraping bare rims nor hydroplaning—while wax-sealed grooves keep low valleys safe.",
-      why: "Hersey H = μV/P sits inside the Mixed window (0.28–0.65): thin slurry cushions pad asperities while BTA passivates valleys and 1.16× retaining ring pre-compresses the wafer edge for WIWNU < 3%."
+      why: "Hersey H = μV/P sits inside the Mixed window (0.28–0.65): thin slurry cushions pad asperities while BTA passivates valleys and 1.16× retaining ring pre-compresses the wafer edge for WIWNU < 3%.",
+      ref: `<a href="https://doi.org/10.1149/1.1758818" target="_blank" rel="noopener">Li &amp; Philipossian, J. Electrochem. Soc. 151, G482 (2004)</a> · <a href="https://doi.org/10.1002/9783527617746" target="_blank" rel="noopener">Steigerwald et al., Wiley (1997)</a>`
     },
     dishing: {
       lbl: "Wide-Pad Copper Dishing",
       analogy: "Sanding a wooden tabletop inlaid with soft wax pads: pressing too long with a soft sponge scoops a concave bowl out of the wide wax area.",
-      why: "During overpolish, compliant pad deflection scales with feature width and inverse pad modulus (δ ∝ P·w/E_pad). Thinning Cu cross-section raises current density J and cuts electromigration lifetime."
+      why: "During overpolish, compliant pad deflection scales with feature width and inverse pad modulus (δ ∝ P·w/E_pad). Thinning Cu cross-section raises current density J and cuts electromigration lifetime.",
+      ref: `Tugbawa, Park &amp; Boning, ECS PV 99-37 (1999) · <a href="https://doi.org/10.1002/9783527617746" target="_blank" rel="noopener">Steigerwald et al., Wiley (1997)</a>`
     },
     erosion: {
       lbl: "Dense-Array Dielectric Erosion",
       analogy: "Planarizing tightly packed narrow wooden slats between soft strips: once the soft fill clears, all downward load concentrates onto the thin remaining slats.",
-      why: "After Cu clears over dense arrays (high ρ_Cu), local dielectric pressure amplifies as P_eff = P / (1 − ρ_Cu), wearing down oxide spacers faster than isolated field regions."
+      why: "After Cu clears over dense arrays (high ρ_Cu), local dielectric pressure amplifies as P_eff = P / (1 − ρ_Cu), wearing down oxide spacers faster than isolated field regions.",
+      ref: `Tugbawa, Park &amp; Boning, ECS PV 99-37 (1999) · <a href="https://doi.org/10.1002/9783527617746" target="_blank" rel="noopener">Steigerwald et al., Wiley (1997)</a>`
     },
     scratches: {
       lbl: "LPC Micro-Scratches & Boundary Chatter",
       analogy: "Polishing a watch crystal with fine toothpaste—safe until one grain of sand sneaks in or the polisher chatters, carving a deep gouge.",
-      why: "Boundary contact (low Hersey H = μV/P) collapses fluid film thickness; >0.5 µm LPC agglomerates + unisolated 5–80 Hz chatter indent brittle porous ULK dielectrics."
+      why: "Boundary contact (low Hersey H = μV/P) collapses fluid film thickness; >0.5 µm LPC agglomerates + unisolated 5–80 Hz chatter indent brittle porous ULK dielectrics.",
+      ref: `<a href="https://doi.org/10.1149/1.1758818" target="_blank" rel="noopener">Li &amp; Philipossian, JES 151, G482 (2004)</a> · <a href="https://doi.org/10.1038/125309b0" target="_blank" rel="noopener">Andrade, Nature 125, 309 (1930)</a>`
     },
     corrosion: {
       lbl: "Galvanic Cu/TaN Corrosion Pitting",
       analogy: "Frosting a bumpy cake without wax paper sealing the low grooves—acidic oxidizer dissolves the unprotected valleys right alongside the barrier seam.",
-      why: "Low BTA + high H₂O₂ (or hotter Arrhenius kinetics) strips the Cu-BTA monolayer; electrochemical potential mismatch between Cu and Ta/TaN drives rapid anodic Cu pitting."
+      why: "Low BTA + high H₂O₂ (or hotter Arrhenius kinetics) strips the Cu-BTA monolayer; electrochemical potential mismatch between Cu and Ta/TaN drives rapid anodic Cu pitting.",
+      ref: `<a href="https://doi.org/10.1149/1.2085434" target="_blank" rel="noopener">Kaufman et al., JES 138, 3460 (1991)</a> · <a href="https://doi.org/10.1149/1.2905817" target="_blank" rel="noopener">Lin et al., JES 155, H396 (2008)</a> · <a href="https://doi.org/10.1149/1.1635388" target="_blank" rel="noopener">Sorooshian et al., JES 151, G85 (2004)</a>`
     },
     glazing: {
       lbl: "Polyurethane Pad Glazing",
       analogy: "A scouring pad clogged flat with dried batter until it skates smoothly across the counter with almost zero cleaning power.",
-      why: "Viscoelastic creep and dried slurry flatten foam asperities and seal open slurry pores, collapsing Preston Kp by 50–70% until diamond conditioning micro-cuts fresh texture."
+      why: "Viscoelastic creep and dried slurry flatten foam asperities and seal open slurry pores, collapsing Preston Kp by 50–70% until diamond conditioning micro-cuts fresh texture.",
+      ref: `<a href="https://doi.org/10.1149/1.1792240" target="_blank" rel="noopener">Sorooshian, Hetherington &amp; Philipossian, ESL 7, G222 (2004)</a>`
     },
     edge_rolloff: {
       lbl: "300mm Edge Roll-Off / WIWNU%",
       analogy: "Pressing a dinner plate onto a spring mattress: the springs bulge up hardest at the rim unless an outer guard ring pre-compresses them ahead of the plate.",
-      why: "Pad elastic rebound concentrates stress at the wafer perimeter. Tuning PEEK retaining-ring ratio near 1.12–1.22× pre-compresses incoming pad elasticity to hold WIWNU < 3%."
+      why: "Pad elastic rebound concentrates stress at the wafer perimeter. Tuning PEEK retaining-ring ratio near 1.12–1.22× pre-compresses incoming pad elasticity to hold WIWNU < 3%.",
+      ref: `<a href="https://doi.org/10.1149/1.1792240" target="_blank" rel="noopener">Sorooshian et al., ESL 7, G222 (2004)</a> · <a href="https://doi.org/10.1002/9783527617746" target="_blank" rel="noopener">Steigerwald et al., Wiley (1997)</a>`
     },
     aquaplane: {
       lbl: "Hydrodynamic Aquaplaning",
       analogy: "Driving too fast over deep rainwater: the tire floats on a fluid wedge and loses road contact completely.",
-      why: "High Hersey H = μV/P (>0.65) generates a thick hydrodynamic slurry film that lifts the wafer off pad asperities, collapsing mechanical shear and Preston MRR."
+      why: "High Hersey H = μV/P (>0.65) generates a thick hydrodynamic slurry film that lifts the wafer off pad asperities, collapsing mechanical shear and Preston MRR.",
+      ref: `<a href="https://doi.org/10.1149/1.1758818" target="_blank" rel="noopener">Li &amp; Philipossian, J. Electrochem. Soc. 151, G482 (2004)</a>`
     },
     hybrid_bond: {
       lbl: "3D-IC Direct Cu/SiO₂ Hybrid Bonding",
       analogy: "Mating two optical mirrors inlaid with slightly recessed copper pins—when warmed up, the copper expands just 1–3 nm to kiss and fuse cleanly without cracking the glass.",
-      why: "Hybrid bonding demands <0.5 nm SiO₂ roughness for spontaneous room-temp oxide bonding plus tightly bounded 1–3 nm Cu recess so CTE expansion closes Cu-to-Cu joints void-free during anneal."
+      why: "Hybrid bonding demands <0.5 nm SiO₂ roughness for spontaneous room-temp oxide bonding plus tightly bounded 1–3 nm Cu recess so CTE expansion closes Cu-to-Cu joints void-free during anneal.",
+      ref: `<a href="https://doi.org/10.1002/9783527617746" target="_blank" rel="noopener">Steigerwald et al., Wiley (1997)</a> · Tugbawa &amp; Boning, ECS PV 99-37 (1999)`
     }
   };
   const dm = deepMap[domKey] || deepMap.golden;
@@ -1190,6 +1246,7 @@ function updateTelemetryUI() {
   document.getElementById("sbAnalogyTxt").textContent = dm.analogy;
   document.getElementById("sbPhysicsLbl").textContent = `🔬 Verified First-Principles "Why?" — ${dm.lbl}`;
   document.getElementById("sbPhysicsTxt").textContent = dm.why;
+  document.getElementById("sbPhysicsRef").innerHTML = `Source: ${dm.ref}`;
 }
 
 // ===== LIVE 60 FPS RENDER LOOP =====
@@ -1257,6 +1314,18 @@ function updateVidUI(t) {
   document.getElementById("vNarration").textContent = ch.narration;
   document.getElementById("vAnalogy").textContent = ch.analogy;
   document.getElementById("vPhysics").textContent = ch.why;
+  const chRefs = [
+    `<a href="https://doi.org/10.1002/9783527617746" target="_blank" rel="noopener">Steigerwald, Murarka &amp; Gutmann, Wiley (1997)</a>`,
+    `Preston (<em>J. Soc. Glass Technol.</em> 1927) · <a href="https://doi.org/10.1149/1.1758818" target="_blank" rel="noopener">Li &amp; Philipossian, JES 151, G482 (2004)</a>`,
+    `<a href="https://doi.org/10.1149/1.2085434" target="_blank" rel="noopener">Kaufman et al., JES 138, 3460 (1991)</a> · <a href="https://doi.org/10.1149/1.2905817" target="_blank" rel="noopener">Lin et al., JES 155, H396 (2008)</a>`,
+    `Tugbawa, Park &amp; Boning, ECS PV 99-37 (1999) · <a href="https://doi.org/10.1002/9783527617746" target="_blank" rel="noopener">Steigerwald et al., Wiley (1997)</a>`,
+    `<a href="https://doi.org/10.1149/1.1792240" target="_blank" rel="noopener">Sorooshian, Hetherington &amp; Philipossian, ESL 7, G222 (2004)</a>`,
+    `<a href="https://doi.org/10.1149/1.1758818" target="_blank" rel="noopener">Li &amp; Philipossian, JES 2004</a> · <a href="https://doi.org/10.1002/9783527617746" target="_blank" rel="noopener">Steigerwald et al., Wiley (1997)</a>`,
+    `<a href="https://doi.org/10.1149/1.1792240" target="_blank" rel="noopener">Sorooshian et al., ESL 2004</a> · <a href="https://doi.org/10.1002/9783527617746" target="_blank" rel="noopener">Steigerwald et al., Wiley (1997)</a>`,
+    `<a href="https://doi.org/10.1021/la00101a014" target="_blank" rel="noopener">Leenaars et al., Langmuir 1990</a> · <a href="https://doi.org/10.1002/9783527617746" target="_blank" rel="noopener">Steigerwald et al., Wiley (1997)</a>`,
+    `<a href="https://doi.org/10.1021/la00101a014" target="_blank" rel="noopener">Leenaars et al., Langmuir 6, 1701 (1990)</a> · <a href="https://doi.org/10.1021/la00059a057" target="_blank" rel="noopener">Marra &amp; Huethorst, Langmuir 7, 2748 (1991)</a> · <a href="https://doi.org/10.1143/JJAP.32.6059" target="_blank" rel="noopener">Tanaka et al., JJAP 32, 6059 (1993)</a>`
+  ];
+  document.getElementById("vPhysicsRef").innerHTML = `Source: ${chRefs[found] || chRefs[0]}`;
   document.querySelectorAll("#vidChapterList .ch-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.idx) === found));
 }
 
