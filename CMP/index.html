@@ -321,7 +321,7 @@
   .comp-block.physics .comp-lbl { color: var(--green); }
   .comp-txt { margin: 0; font-size: 0.84rem; }
 
-  .ch-list { display: flex; flex-direction: column; gap: 7px; max-height: 56vh; overflow-y: auto; }
+  .ch-list { display: flex; flex-direction: column; gap: 7px; max-height: 760px; overflow-y: auto; }
   .ch-btn {
     width: 100%; text-align: left; cursor: pointer; border-radius: 10px;
     padding: 10px 12px; border: 1px solid var(--border); background: var(--bg2); color: var(--text);
@@ -371,7 +371,7 @@
     <a class="back-link" href="../index.html">← All Reading Notes</a>
     <div class="hdr-title">
       <h1>Semiconductor CMP — Process Physics &amp; State-Space Defect Lab</h1>
-      <p>Interactive real-time state-space parameter rendering + 8-chapter narrated physics video + engineering reference</p>
+      <p>Interactive real-time state-space parameter rendering + 9-chapter narrated physics video + engineering reference</p>
     </div>
   </div>
   <div class="hdr-right">
@@ -432,7 +432,7 @@
       <div class="mt-sub">Tune 12+ process variables, add custom variables &amp; watch wafer defects evolve in real time</div>
     </button>
     <button class="main-tab" id="mtab-video" onclick="switchMainTab('video')">
-      <div class="mt-kicker">NARRATED 24 FPS · 8 CHAPTERS · 4:06</div>
+      <div class="mt-kicker">NARRATED 24 FPS · 9 CHAPTERS · 5:11</div>
       <div class="mt-title">🎬 CMP Production Defects Video Lab</div>
       <div class="mt-sub">WebVTT captions, synced transcript, Analogies vs. Physics &amp; 1-click launch into Sandbox</div>
     </button>
@@ -593,7 +593,7 @@
         <div class="canvas-card">
           <div class="cc-hdr">
             <div>
-              <h3>CMP Production Defects — 8 Narrated Physics Chapters (4:06)</h3>
+              <h3>CMP Production Defects — 9 Narrated Physics Chapters (5:11)</h3>
               <div class="cc-sub">Each row shows duration, sensory preview &amp; 1-click Sandbox preset launch.</div>
             </div>
           </div>
@@ -652,7 +652,15 @@
         </ul>
       </div>
       <div class="ref-card">
-        <h3>6. Cross-Link to Failure Analysis Verification</h3>
+        <h3>6. IPA Marangoni Dry vs. Traditional Centrifugal SRD</h3>
+        <div class="eq-pill">τ_M = ∇γ &nbsp;|&nbsp; γ_H₂O (72.8) → γ_IPA (21.7 mN/m, −70%)</div>
+        <ul>
+          <li><strong>Traditional SRD (1,500–3,000 RPM):</strong> Flings bulk water via <em>F<sub>c</sub> = mω²r</em> (weakest at center <em>r → 0</em>), then evaporates stranded droplets → precipitates coffee-ring SiO₂ watermarks, collapses high-AR fins via high Laplace pull (<em>ΔP = 2γcosθ/d</em>), and builds triboelectric ESD static.</li>
+          <li><strong>IPA Marangoni Dry (Slow Lift / Low-RPM Vapor Scan):</strong> IPA+N₂ vapor dissolves into the 3-phase contact wedge, slashing local γ by 70%. The steep ∇γ gradient pulls the entire unbroken water sheet back into bulk liquid with zero wafer-surface evaporation → 0 watermarks, intact nanostructures, and minimal static.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>7. Cross-Link to Failure Analysis Verification</h3>
         <ul>
           <li>Verify CMP micro-scratches, residual Cu stringers, and TaN barrier integrity using <a href="../Failure/video_lab/index.html?part=part2">Part 2: DualBeam SEM &amp; FIB Video Lab</a>.</li>
           <li>Identify nanoscale CeO₂/SiO₂/BTA post-CMP residues via <a href="../AZtec_EDS_TEM/real_time_aid/index.html">Oxford AZtec EDS (TEM) Video Aid</a> &amp; Bruker QUANTAX notes.</li>
@@ -729,7 +737,11 @@ const VID_CHAPTERS = [
   { num: 8, id: "cmp_08_post_cmp_clean", start: 212.54, dur: 33.79, preset: "golden", stage: "STAGE 8 · POST-CMP CLEANING", title: "PVA Brush, Megasonics, Zeta Potential & Marangoni Dry",
     narration: "A wafer leaves Platen Three coated in billions of abrasive nanoparticles and organic inhibitors. If dried directly, capillary forces weld particles permanently onto the surface and leave silica watermarks. Integrated post-CMP cleaning combines megasonic micro-streaming, soft double-sided PVA roller brushes, and pH-tuned chemistry that drives wafer and particle zeta potentials equally negative—so loosened particles electrostatically repel and flush away. Finally, an IPA Marangoni spin-rinse-dry leaves a spotless, watermark-free wafer.",
     analogy: "Like lifting dust off a record with a velvet brush in soapy water where every dust speck acts like the same magnet pole as the record—pushing itself away until a vapor squeegee pulls the last water film cleanly off.",
-    why: "When clean-bath pH sets both wafer and silica zeta potentials strongly negative (ζ < -35 mV), DLVO electrostatic repulsion exceeds van der Waals attraction, preventing re-adsorption; IPA vapor lowers local surface tension to pull liquid off without drying watermarks." }
+    why: "When clean-bath pH sets both wafer and silica zeta potentials strongly negative (ζ < -35 mV), DLVO electrostatic repulsion exceeds van der Waals attraction, preventing re-adsorption; IPA vapor lowers local surface tension to pull liquid off without drying watermarks." },
+  { num: 9, id: "cmp_09_marangoni_vs_srd", start: 246.33, dur: 64.88, preset: "golden", stage: "STAGE 9 · MARANGONI vs. TRADITIONAL SRD", title: "IPA Marangoni Dry vs. Traditional Centrifugal Spin-Rinse-Dry",
+    narration: "Why do advanced fabs replace traditional high-speed spin-rinse-dry with IPA Marangoni drying? Conventional SRD spins wafers at two thousand five hundred RPM to fling bulk water away, then relies on evaporation to dry the remaining film. That brute-force spin weakens toward the wafer center, breaks water into stranded droplets over mixed copper and low-k surfaces, and leaves dissolved silica behind as permanent coffee-ring watermarks—while water's high seventy-three millinewton-per-meter surface tension pulls narrow nanostructures into capillary collapse. IPA Marangoni drying eliminates liquid evaporation altogether. Injecting isopropyl alcohol vapor into the receding contact wedge drops local surface tension by seventy percent, from seventy-three down to twenty-two millinewtons per meter. That steep surface-tension gradient drives Marangoni flow directly from the IPA-rich tip back into the bulk water—squeegeeing the entire liquid sheet cleanly off the wafer with zero watermarks, minimal static charge, and intact nanostructures.",
+    analogy: "Traditional SRD is like whipping a wet window with a leaf blower so stray beads dry in place and leave hard-water rings; IPA Marangoni drying is like running an invisible molecular squeegee that pulls the entire water sheet off intact so nothing ever evaporates on the glass.",
+    why: "Traditional centrifugal SRD relies on F_c = mω²r (weakest at wafer center r → 0) followed by evaporative drying of pinned droplets, which precipitates dissolved H₄SiO₄ into permanent SiO₂ watermarks and exerts high Laplace capillary collapse pressure ΔP = 2γcosθ/d (γ_H₂O = 72.8 mN/m). IPA vapor lowers local meniscus γ to 21.7 mN/m (−70%), driving Marangoni shear flow τ_M = ∇γ from low-γ tip to high-γ bulk water—removing liquid as an unbroken sheet with zero wafer-surface evaporation, ~70% lower capillary pull, and minimal triboelectric ESD." }
 ];
 
 let currentVidIdx = 0;
@@ -1115,6 +1127,19 @@ function startBreakCountdown(sec) {
   const tab = params.get("tab");
   if (tab === "video" || tab === "guide") switchMainTab(tab);
 
+  const reqChap = parseInt(params.get("chapter") || "0", 10);
+  if (reqChap >= 1 && reqChap <= VID_CHAPTERS.length) {
+    const targetSec = VID_CHAPTERS[reqChap - 1].start;
+    pendingVidSeek = targetSec;
+    updateVidUI(targetSec);
+    if (cmpVideo.readyState >= 1) { cmpVideo.currentTime = targetSec; pendingVidSeek = null; }
+    else {
+      cmpVideo.addEventListener("loadedmetadata", () => {
+        if (pendingVidSeek !== null) { cmpVideo.currentTime = pendingVidSeek; pendingVidSeek = null; }
+      }, { once: true });
+    }
+  }
+
   // Also sync exact chapter timestamps from chapters.json if served over HTTP
   fetch("chapters.json").then(r => r.ok ? r.json() : null).then(d => {
     if (!d || !d.chapters) return;
@@ -1122,7 +1147,8 @@ function startBreakCountdown(sec) {
       if (VID_CHAPTERS[i]) { VID_CHAPTERS[i].start = c.start; VID_CHAPTERS[i].dur = c.dur; }
     });
     renderVidChapters();
-    updateVidUI(cmpVideo.currentTime || 0);
+    const curT = pendingVidSeek !== null ? pendingVidSeek : (cmpVideo.currentTime || VID_CHAPTERS[currentVidIdx]?.start || 0);
+    updateVidUI(curT);
   }).catch(() => {});
 
   requestAnimationFrame(tick);

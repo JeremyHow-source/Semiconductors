@@ -9,7 +9,7 @@ A curated collection of technical reading notes on semiconductor engineering, fa
 - **[🌐 View the Interactive Notes →](https://jeremyhow-source.github.io/Semiconductors/)**
 - **[🏭 Launch the Interactive 3D Wafer Fab (OpenUSD → WebGL) →](https://jeremyhow-source.github.io/Semiconductors/wafer-fab/)**
 - **[⚙️ Launch the Hero 300mm CMP Polisher & Vibration Isolation 3D Lab →](https://jeremyhow-source.github.io/Semiconductors/wafer-fab/cmp-lab.html)**
-- **[🧪 Launch the CMP Process Physics & Real-Time Defect State-Space Lab (Sim + 4:06 Video) →](https://jeremyhow-source.github.io/Semiconductors/CMP/)**
+- **[🧪 Launch the CMP Process Physics & Real-Time Defect State-Space Lab (Sim + 5:11 Video) →](https://jeremyhow-source.github.io/Semiconductors/CMP/)**
 - **[🎬 Watch the Failure Analysis Physics Video Lab (Cross-Sectioning, SEM & FIB) →](https://jeremyhow-source.github.io/Semiconductors/Failure/video_lab/)**
 - **[🧭 Inclusive & Sensory-Aware Content Design First Principles →](CONTENT_DESIGN_PRINCIPLES.md)**
 - **[⚛️ Launch the Oxford AZtec EDS (TEM) Real-Time Video Aid →](https://jeremyhow-source.github.io/Semiconductors/AZtec_EDS_TEM/real_time_aid/)**
@@ -64,10 +64,10 @@ Every contribution helps me continue curating and expanding this semiconductor k
 │   ├── index.html                    # 60 FPS 12-variable + custom-variable CMP sandbox, 4 live canvases & adaptive video lab
 │   ├── cmp_engine.js                 # Preston MRR, Stribeck, Cu-BTA, Dishing/Erosion, Glazing, LPC, 300mm WIWNU% engine
 │   ├── CMP_Manufacturing_Defects_Guide.md # Quantitative CMP defect equations, root causes & mitigation handbook
-│   ├── chapters.json                 # Exact 8-chapter timestamps synced with narrated video
-│   ├── captions/cmp_en.vtt           # WebVTT closed captions (50 cues)
+│   ├── chapters.json                 # Exact 9-chapter timestamps synced with narrated video
+│   ├── captions/cmp_en.vtt           # WebVTT closed captions
 │   ├── posters/cmp_defects_poster.jpg # Video poster preview frame
-│   └── videos/cmp_process_defects_v1.mp4 # 8-chapter narrated 24 FPS physics video (4:06)
+│   └── videos/cmp_process_defects_v1.mp4 # 9-chapter narrated 24 FPS physics video (5:11, incl. Marangoni vs. SRD)
 ├── wafer-fab/                        # Interactive 3D 300mm Wafer Fab (WebGL + OpenUSD sources)
 │   ├── index.html          # Browser 3D walkthrough, orbit/pan & collaborative suggestion pins
 │   ├── fab.glb             # Compiled WebGL fab model (exported from fab_master.usda)

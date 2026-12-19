@@ -199,3 +199,43 @@ so loosened particles electrostatically repel and flush away.
 50
 00:04:00.964 --> 00:04:05.930
 Finally, an IPA Marangoni spin-rinse-dry leaves a spotless, watermark-free wafer.
+
+51
+00:04:06.580 --> 00:04:12.300
+Why do advanced fabs replace traditional high-speed spin-rinse-dry with IPA Marangoni drying?
+
+52
+00:04:12.350 --> 00:04:17.760
+Conventional SRD spins wafers at two thousand five hundred RPM to fling bulk water away,
+
+53
+00:04:17.810 --> 00:04:21.049
+then relies on evaporation to dry the remaining film.
+
+54
+00:04:21.099 --> 00:04:33.458
+That brute-force spin weakens toward the wafer center, breaks water into stranded droplets over mixed copper and low-k surfaces, and leaves dissolved silica behind as permanent coffee-ring watermarks—
+
+55
+00:04:33.508 --> 00:04:41.090
+while water's high seventy-three millinewton-per-meter surface tension pulls narrow nanostructures into capillary collapse.
+
+56
+00:04:41.140 --> 00:04:44.937
+IPA Marangoni drying eliminates liquid evaporation altogether.
+
+57
+00:04:44.987 --> 00:04:51.948
+Injecting isopropyl alcohol vapor into the receding contact wedge drops local surface tension by seventy percent,
+
+58
+00:04:51.998 --> 00:04:55.733
+from seventy-three down to twenty-two millinewtons per meter.
+
+59
+00:04:55.783 --> 00:05:02.806
+That steep surface-tension gradient drives Marangoni flow directly from the IPA-rich tip back into the bulk water—
+
+60
+00:05:02.856 --> 00:05:10.810
+squeegeeing the entire liquid sheet cleanly off the wafer with zero watermarks, minimal static charge, and intact nanostructures.

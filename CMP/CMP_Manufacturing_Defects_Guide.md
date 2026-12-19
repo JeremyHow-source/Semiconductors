@@ -1,6 +1,6 @@
 # Chemical Mechanical Planarization (CMP) — Process Physics, State-Space Modeling & Production Defect Control
 
-> **Interactive Sandbox & Narrated Video:** Launch the live real-time CMP state-space simulator & 8-chapter narrated physics video in [`CMP/index.html`](index.html), or inspect the 7 OEM 3D CMP tools & 4-layer vibration isolation studio in [`wafer-fab/cmp-lab.html`](../wafer-fab/cmp-lab.html).
+> **Interactive Sandbox & Narrated Video:** Launch the live real-time CMP state-space simulator & 9-chapter narrated physics video in [`CMP/index.html`](index.html), or inspect the 7 OEM 3D CMP tools & 4-layer vibration isolation studio in [`wafer-fab/cmp-lab.html`](../wafer-fab/cmp-lab.html).
 
 ---
 
@@ -72,10 +72,29 @@ $$H = \frac{\mu \cdot V}{P}$$
 
 - **Post-CMP Nanoparticle Residue & Watermarks:**
   - *Mechanism:* Slurry nanoparticles adhere via van der Waals & electrostatic attraction; drying water droplets pull silica and dissolved oxygen together into permanent **watermarks** and corrosion divots.
-  - *Fix:* **Megasonic immersion** + **Double-Sided PVA Roller Brush** + pH-tuned **Zeta-Potential repulsion** (wafer & particles both strongly negative) + **IPA Marangoni Spin-Rinse-Dry (SRD)**.
+  - *Fix:* **Megasonic immersion** + **Double-Sided PVA Roller Brush** + pH-tuned **Zeta-Potential repulsion** (wafer & particles both strongly negative) + **IPA Marangoni Dry**.
 
 ---
 
-## 4. Inclusive Learning Design
+## 4. Drying Physics Deep-Dive: IPA Marangoni Dry vs. Traditional Centrifugal SRD
 
-This entire section follows [`CONTENT_DESIGN_PRINCIPLES.md`](../CONTENT_DESIGN_PRINCIPLES.md) — supporting both **Visual-Spatial** (real-time interactive state-space canvas + holistic system map) and **Auditory-Sequential** (8-chapter narrated video + WebVTT closed captions + verbatim transcripts), plus **Calm / Low-Stimulation mode**, **Silent / Text-First captions**, **Depth toggling (`Analogy` vs. `Verified Physics`)**, and choice-based **Calm Reset Breaks**.
+Traditional centrifugal **Spin-Rinse-Dry (SRD)** and **IPA Marangoni Drying** remove rinse water by fundamentally different physics:
+
+- **Traditional Centrifugal SRD (`1,500–3,000 RPM` + heated $\text{N}_2$):**
+  - *Mechanism:* Brute-force centrifugal acceleration ($F_c = m \omega^2 r$) flings bulk water radially off the wafer, then relies on **evaporation** of the remaining thin film and stranded micro-droplets.
+  - *Center Dead Zone:* Because $F_c \propto r$, clearing force drops toward zero at the wafer center ($r \to 0$).
+  - *Evaporative Coffee-Ring Watermarks:* Across mixed hydrophilic/hydrophobic post-CMP surfaces (exposed Cu + barrier + hydrophobic porous ULK/bare Si), high-RPM films break into pinned droplets. As $\text{H}_2\text{O}$ evaporates, dissolved $\text{O}_2$ and silicic acid ($\text{H}_4\text{SiO}_4$) concentrate at the contact rim and precipitate permanent amorphous $\text{SiO}_2$ watermarks.
+  - *High-$\gamma$ Capillary Pattern Collapse:* Pure DI water has high surface tension ($\gamma_{\text{H}_2\text{O}} \approx 72.8\text{ mN/m}$ at $20^\circ\text{C}$). Inside narrow high-aspect-ratio trenches or fins, the Laplace pressure $\Delta P = \frac{2\gamma \cos\theta}{d}$ pulls adjacent nanostructures together until they stick or snap.
+  - *Splash & Static Charging:* High-velocity water/$\text{N}_2$ shear produces chamber splash-back and triboelectric ESD charging that attracts airborne particles.
+
+- **IPA Marangoni Dry (Slow Lift `1–3 mm/s` or Low-RPM `100–400 RPM` IPA/$\text{N}_2$ Vapor Scan):**
+  - *Mechanism (Zero Wafer-Surface Evaporation):* An $\text{N}_2$-carried **isopropyl alcohol (IPA) vapor** nozzle delivers IPA directly into the 3-phase air–water–wafer contact wedge (meniscus). IPA dissolves rapidly at the thin tip, dropping local surface tension by **~70%** (from $72.8\text{ mN/m}$ in bulk DI water down to $\sim 21.7\text{ mN/m}$ at the IPA-rich tip).
+  - *Marangoni Molecular Squeegee ($\tau_M = \nabla\gamma$):* The steep surface-tension gradient drives tangential **Marangoni flow** from **low $\gamma$ (IPA-rich tip)** toward **high $\gamma$ (pure bulk DI water)**, physically dragging the entire unbroken water sheet and suspended nanoparticles back into the retreating bulk liquid.
+  - *Zero Watermarks:* Because liquid is pulled off intact rather than evaporated from pinned puddles, dissolved silica and trace ions never precipitate onto the wafer.
+  - *~70% Lower Capillary Pull & Minimal Static:* Cutting $\gamma$ from $72.8 \to 21.7\text{ mN/m}$ slashes Laplace capillary force $\Delta P$ across sub-20 nm fins, while low-speed laminar retraction eliminates splashing, center dead zones, and triboelectric ESD buildup.
+
+---
+
+## 5. Inclusive Learning Design
+
+This entire section follows [`CONTENT_DESIGN_PRINCIPLES.md`](../CONTENT_DESIGN_PRINCIPLES.md) — supporting both **Visual-Spatial** (real-time interactive state-space canvas + holistic system map) and **Auditory-Sequential** (9-chapter narrated video + WebVTT closed captions + verbatim transcripts), plus **Calm / Low-Stimulation mode**, **Silent / Text-First captions**, **Depth toggling (`Analogy` vs. `Verified Physics`)**, and choice-based **Calm Reset Breaks**.

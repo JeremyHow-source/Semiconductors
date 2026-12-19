@@ -1,5 +1,5 @@
 {
-  "total": 246.33,
+  "total": 311.21,
   "chapters": [
     {
       "num": 1,
@@ -72,6 +72,15 @@
       "start": 212.54,
       "dur": 33.79,
       "narration": "A wafer leaves Platen Three coated in billions of abrasive nanoparticles and organic inhibitors. If dried directly, capillary forces weld particles permanently onto the surface and leave silica watermarks. Integrated post-CMP cleaning combines megasonic micro-streaming, soft double-sided PVA roller brushes, and pH-tuned chemistry that drives wafer and particle zeta potentials equally negative—so loosened particles electrostatically repel and flush away. Finally, an IPA Marangoni spin-rinse-dry leaves a spotless, watermark-free wafer."
+    },
+    {
+      "num": 9,
+      "id": "cmp_09_marangoni_vs_srd",
+      "stage": "STAGE 9 · MARANGONI vs. TRADITIONAL SRD",
+      "title": "IPA MARANGONI DRY vs. TRADITIONAL CENTRIFUGAL SPIN-RINSE-DRY",
+      "start": 246.33,
+      "dur": 64.88,
+      "narration": "Why do advanced fabs replace traditional high-speed spin-rinse-dry with IPA Marangoni drying? Conventional SRD spins wafers at two thousand five hundred RPM to fling bulk water away, then relies on evaporation to dry the remaining film. That brute-force spin weakens toward the wafer center, breaks water into stranded droplets over mixed copper and low-k surfaces, and leaves dissolved silica behind as permanent coffee-ring watermarks—while water's high seventy-three millinewton-per-meter surface tension pulls narrow nanostructures into capillary collapse. IPA Marangoni drying eliminates liquid evaporation altogether. Injecting isopropyl alcohol vapor into the receding contact wedge drops local surface tension by seventy percent, from seventy-three down to twenty-two millinewtons per meter. That steep surface-tension gradient drives Marangoni flow directly from the IPA-rich tip back into the bulk water—squeegeeing the entire liquid sheet cleanly off the wafer with zero watermarks, minimal static charge, and intact nanostructures."
     }
   ]
 }
