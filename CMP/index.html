@@ -708,6 +708,20 @@
           <li>Identify nanoscale CeO₂/SiO₂/BTA post-CMP residues via <a href="../AZtec_EDS_TEM/real_time_aid/index.html">Oxford AZtec EDS (TEM) Video Aid</a> &amp; Bruker QUANTAX notes.</li>
         </ul>
       </div>
+      <div class="ref-card" style="grid-column: 1 / -1;">
+        <h3>8. Verified Peer-Reviewed Literature &amp; Governing Equation Sources</h3>
+        <ul>
+          <li><strong>Preston's Equation (MRR = Kp·P·V):</strong> F. W. Preston (1927), <em>The Theory and Design of Plate Glass Polishing Machines</em>, J. Soc. Glass Technol., 11, 214–256.</li>
+          <li><strong>CMP Physics &amp; Cu-BTA Handbook:</strong> J. M. Steigerwald, S. P. Murarka &amp; R. J. Gutmann (1997), <em>Chemical Mechanical Planarization of Microelectronic Materials</em>, Wiley (<a href="https://doi.org/10.1002/9783527617746" target="_blank" rel="noopener">DOI: 10.1002/9783527617746</a>).</li>
+          <li><strong>Stribeck Tribology &amp; Thermal Attributes in Cu CMP:</strong> Z. Li, L. Borucki, I. Koshiyama &amp; A. Philipossian (2004), <em>J. Electrochem. Soc.</em>, 151(7), G482–G487 (<a href="https://doi.org/10.1149/1.1758818" target="_blank" rel="noopener">DOI: 10.1149/1.1758818</a>).</li>
+          <li><strong>Chemo-Mechanical Passivation &amp; BTA Desorption:</strong> F. B. Kaufman et al. (1991), <em>J. Electrochem. Soc.</em>, 138(11), 3460–3465 (<a href="https://doi.org/10.1149/1.2085434" target="_blank" rel="noopener">DOI: 10.1149/1.2085434</a>); J.-Y. Lin, A. C. West &amp; C.-C. Wan (2008), <em>J. Electrochem. Soc.</em>, 155, H396 (<a href="https://doi.org/10.1149/1.2905817" target="_blank" rel="noopener">DOI: 10.1149/1.2905817</a>).</li>
+          <li><strong>Arrhenius Slurry Temperature Kinetics (Cu/ILD CMP):</strong> J. Sorooshian, D. DeNardis, L. Charns, Z. Li, F. Shadman, D. Boning, D. Hetherington &amp; A. Philipossian (2004), <em>J. Electrochem. Soc.</em>, 151(2), G85–G88 (<a href="https://doi.org/10.1149/1.1635388" target="_blank" rel="noopener">DOI: 10.1149/1.1635388</a>).</li>
+          <li><strong>Polyurethane IC1000 Pad Thermal Softening &amp; COF:</strong> J. Sorooshian, D. Hetherington &amp; A. Philipossian (2004), <em>Electrochem. Solid-State Lett.</em>, 7(10), G222–G224 (<a href="https://doi.org/10.1149/1.1792240" target="_blank" rel="noopener">DOI: 10.1149/1.1792240</a>).</li>
+          <li><strong>Liquid Viscosity–Temperature Law (Andrade):</strong> E. N. da C. Andrade (1930), <em>The Viscosity of Liquids</em>, <em>Nature</em>, 125, 309–310 (<a href="https://doi.org/10.1038/125309b0" target="_blank" rel="noopener">DOI: 10.1038/125309b0</a>).</li>
+          <li><strong>Pattern-Density Cu Dishing &amp; Oxide Erosion:</strong> T. Tugbawa, T. Park, D. Boning et al. (1999), <em>A Mathematical Model of Pattern Dependencies in Cu CMP Processes</em>, Proc. ECS CMP Symp., PV 99-37, 605–615 (MIT / SEMATECH).</li>
+          <li><strong>IPA Marangoni Drying &amp; Capillary Collapse:</strong> A. F. M. Leenaars, J. A. M. Huethorst &amp; J. J. van Oekel (1990), <em>Langmuir</em>, 6(11), 1701–1703 (<a href="https://doi.org/10.1021/la00101a014" target="_blank" rel="noopener">DOI: 10.1021/la00101a014</a>); J. Marra &amp; J. A. M. Huethorst (1991), <em>Langmuir</em>, 7(11), 2748–2755 (<a href="https://doi.org/10.1021/la00059a057" target="_blank" rel="noopener">DOI: 10.1021/la00059a057</a>); T. Tanaka, M. Morigami &amp; N. Atoda (1993), <em>Jpn. J. Appl. Phys.</em>, 32, 6059–6064 (<a href="https://doi.org/10.1143/JJAP.32.6059" target="_blank" rel="noopener">DOI: 10.1143/JJAP.32.6059</a>).</li>
+        </ul>
+      </div>
     </div>
   </section>
 </div>
@@ -899,31 +913,36 @@ function updateCustomVarEqBox() {
     all_temp: {
       formula: "k(T)=k₀·e^[−Ea/R·Δ(1/T)] | μ(T)=μ₀·e^[Eμ/R·Δ(1/T)] | E_pad=E₀·e^(−βΔT)",
       desc: "Full coupled slurry temp physics (T₀ = 25°C): raises Cu/H₂O₂ kinetics & BTA desorption, thins viscosity μ (shifts Stribeck left), grows LPC gelation, and softens polyurethane pad near Tg.",
-      live: `T=${tc.T_C}°C (${sign}${tc.dT}°C) → k=${tc.kRel.toFixed(2)}× · μ=${tc.muScale.toFixed(2)}× · E_pad=${tc.ePadRel.toFixed(2)}× · ΔLPC=+${tc.dLpc.toFixed(1)}% · ΔRing=${tc.dRing >= 0 ? "+" : ""}${tc.dRing.toFixed(3)}×`
+      live: `T=${tc.T_C}°C (${sign}${tc.dT}°C) → k=${tc.kRel.toFixed(2)}× · μ=${tc.muScale.toFixed(2)}× · E_pad=${tc.ePadRel.toFixed(2)}× · ΔLPC=+${tc.dLpc.toFixed(1)}% · ΔRing=${tc.dRing >= 0 ? "+" : ""}${tc.dRing.toFixed(3)}×`,
+      ref: `<a href="https://doi.org/10.1149/1.1635388" target="_blank" rel="noopener">Sorooshian et al. (JES 2004)</a> · <a href="https://doi.org/10.1149/1.1792240" target="_blank" rel="noopener">Sorooshian et al. (ESL 2004)</a> · <a href="https://doi.org/10.1038/125309b0" target="_blank" rel="noopener">Andrade (Nature 1930)</a>`
     },
     mrr_chem: {
       formula: "k(T) = k₀·exp[−(Ea/R)·(1/T − 1/T₀)]  (Ea = 0.50 eV) · θ_BTA = e^(−0.02·ΔT)",
       desc: "Arrhenius kinetics (~1.9× rate per +10°C) accelerates Cu oxidation & static etch while thermally desorbing the BTA valley shield → higher MRR but sharp galvanic pitting risk.",
-      live: `T=${tc.T_C}°C (${sign}${tc.dT}°C) → k_rel=${tc.kRel.toFixed(2)}× · MRR chem=${Math.pow(tc.kRel, 0.55).toFixed(2)}× · BTA_eff=${(tc.btaKeep * 100).toFixed(0)}%`
+      live: `T=${tc.T_C}°C (${sign}${tc.dT}°C) → k_rel=${tc.kRel.toFixed(2)}× · MRR chem=${Math.pow(tc.kRel, 0.55).toFixed(2)}× · BTA_eff=${(tc.btaKeep * 100).toFixed(0)}%`,
+      ref: `<a href="https://doi.org/10.1149/1.1635388" target="_blank" rel="noopener">Sorooshian et al., J. Electrochem. Soc. 151, G85 (2004)</a> · <a href="https://doi.org/10.1149/1.2905817" target="_blank" rel="noopener">Lin et al., JES 155, H396 (2008)</a>`
     },
     scratch: {
       formula: "μ(T) = μ₀·exp[(Eμ/R)·(1/T − 1/T₀)] → H(T) = μ(T)·V/P · ΔLPC ∝ e^(0.032·ΔT)−1",
       desc: "Hotter slurry thins fluid viscosity μ(T), dropping Hersey H toward Boundary pad contact while accelerating H₂O₂ breakdown & silica gelation (>0.5 µm LPC scratches).",
-      live: `T=${tc.T_C}°C (${sign}${tc.dT}°C) → Viscosity μ=${tc.muScale.toFixed(2)}× (H shifts ${(100 * (tc.muScale - 1)).toFixed(0)}%) · ΔLPC=+${tc.dLpc.toFixed(1)}%`
+      live: `T=${tc.T_C}°C (${sign}${tc.dT}°C) → Viscosity μ=${tc.muScale.toFixed(2)}× (H shifts ${(100 * (tc.muScale - 1)).toFixed(0)}%) · ΔLPC=+${tc.dLpc.toFixed(1)}%`,
+      ref: `<a href="https://doi.org/10.1038/125309b0" target="_blank" rel="noopener">Andrade, Nature 125, 309 (1930)</a> · <a href="https://doi.org/10.1149/1.1758818" target="_blank" rel="noopener">Li &amp; Philipossian, JES 151, G482 (2004)</a>`
     },
     wiwnu: {
       formula: "E_pad(T) = E₀·exp(−β·ΔT) (β = 0.018 K⁻¹) · ΔT(r) ∝ COF·P·ωr",
       desc: "Outer wafer rim moves fastest (v = ωr), heating & softening the polyurethane pad near Tg (~60°C) and shifting effective retaining-ring pre-compression → edge roll-off & higher WIWNU%.",
-      live: `T=${tc.T_C}°C (${sign}${tc.dT}°C) → Pad E=${tc.ePadRel.toFixed(2)}× (${tc.dShD >= 0 ? "+" : ""}${tc.dShD.toFixed(1)} ShD) · ΔRing=${tc.dRing >= 0 ? "+" : ""}${tc.dRing.toFixed(3)}×`
+      live: `T=${tc.T_C}°C (${sign}${tc.dT}°C) → Pad E=${tc.ePadRel.toFixed(2)}× (${tc.dShD >= 0 ? "+" : ""}${tc.dShD.toFixed(1)} ShD) · ΔRing=${tc.dRing >= 0 ? "+" : ""}${tc.dRing.toFixed(3)}×`,
+      ref: `<a href="https://doi.org/10.1149/1.1792240" target="_blank" rel="noopener">Sorooshian, Hetherington &amp; Philipossian, ESL 7, G222 (2004)</a>`
     },
     dishing: {
       formula: "D(T) ≈ D₀·[E₀ / E_pad(T)] + R_etch(T)·t_over  (Pad Softening + Arrhenius Etch)",
       desc: "Thermal pad softening lets asperities bow deeper into wide (>10 µm) Cu pads while faster Arrhenius static etch & BTA desorption scoop trenches out during overpolish.",
-      live: `T=${tc.T_C}°C (${sign}${tc.dT}°C) → Compliance 1/E=${(1 / tc.ePadRel).toFixed(2)}× (${tc.dShD >= 0 ? "+" : ""}${tc.dShD.toFixed(1)} ShD) · Etch=${tc.kRel.toFixed(2)}× · BTA=${(tc.btaKeep * 100).toFixed(0)}%`
+      live: `T=${tc.T_C}°C (${sign}${tc.dT}°C) → Compliance 1/E=${(1 / tc.ePadRel).toFixed(2)}× (${tc.dShD >= 0 ? "+" : ""}${tc.dShD.toFixed(1)} ShD) · Etch=${tc.kRel.toFixed(2)}× · BTA=${(tc.btaKeep * 100).toFixed(0)}%`,
+      ref: `<a href="https://doi.org/10.1002/9783527617746" target="_blank" rel="noopener">Steigerwald et al., Wiley (1997)</a> · Tugbawa &amp; Boning, ECS PV 99-37 (1999)`
     }
   };
   const info = eqs[tgt] || eqs.all_temp;
-  box.innerHTML = `<div class="cv-eq-formula">${info.formula}</div><div class="cv-eq-desc">${info.desc}</div><div class="cv-eq-live">${info.live}</div>`;
+  box.innerHTML = `<div class="cv-eq-formula">${info.formula}</div><div class="cv-eq-desc">${info.desc}</div><div class="cv-eq-live">${info.live}</div><div style="margin-top:4px;font-size:0.67rem;color:var(--muted);">Ref: ${info.ref}</div>`;
 }
 
 function buildControlsUI() {
