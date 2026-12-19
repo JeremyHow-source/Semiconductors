@@ -298,6 +298,16 @@
     background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
     padding: 11px 14px;
   }
+  body.depth-quick .cv-eq-desc { display: none; }
+  body.depth-quick .ref-card ul { display: none; }
+  body.depth-quick #diagCard { display: none; }
+  .sandbox-deep-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 14px; display: none;
+  }
+  body.depth-deep .sandbox-deep-card { display: block; }
+  .sandbox-deep-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .sandbox-deep-grid .comp-block { margin-bottom: 0; }
   .diag-item {
     font-size: 0.82rem; padding: 6px 10px; border-radius: 8px;
     margin-bottom: 6px; background: var(--bg2); border-left: 3px solid var(--green);
@@ -411,9 +421,9 @@
       </div>
       <div class="comfort-group">
         <span class="cg-label">Depth:</span>
-        <button class="chip-btn" data-depth="quick" onclick="setDepth('quick')">Quick</button>
-        <button class="chip-btn" data-depth="standard" onclick="setDepth('standard')">Transcript</button>
-        <button class="chip-btn" data-depth="deep" onclick="setDepth('deep')">Deep "Why?" + Analogy</button>
+        <button class="chip-btn" data-depth="quick" onclick="setDepth('quick')" title="Visual cockpit only: hides diagnostics, equations prose, transcripts & analogies">Quick</button>
+        <button class="chip-btn" data-depth="standard" onclick="setDepth('standard')" title="Standard view: diagnostics, equations & video transcript">Standard</button>
+        <button class="chip-btn" data-depth="deep" onclick="setDepth('deep')" title="Full depth: adds live Mental Model Analogy & First-Principles 'Why?' across Sandbox & Video">Deep "Why?" + Analogy</button>
       </div>
       <div class="comfort-group">
         <span class="cg-label">Sensory:</span>
@@ -529,8 +539,22 @@
         <!-- LIVE DEFECT & PROCESS KPI TELEMETRY -->
         <div class="kpi-grid" id="kpiGrid"></div>
 
-        <!-- LIVE ROOT-CAUSE DIAGNOSTIC ADVISOR -->
+        <!-- LIVE ROOT-CAUSE DIAGNOSTIC ADVISOR (Standard & Deep modes) -->
         <div class="diag-card" id="diagCard"></div>
+
+        <!-- LIVE ANALOGY & FIRST-PRINCIPLES "WHY?" EXPLAINER (Deep mode) -->
+        <div class="sandbox-deep-card" id="sandboxDeepCard">
+          <div class="sandbox-deep-grid">
+            <div class="comp-block analogy">
+              <div class="comp-lbl" id="sbAnalogyLbl">💡 Mental Model / Analogy (Live State)</div>
+              <p class="comp-txt" id="sbAnalogyTxt"></p>
+            </div>
+            <div class="comp-block physics">
+              <div class="comp-lbl" id="sbPhysicsLbl">🔬 Verified First-Principles "Why?"</div>
+              <p class="comp-txt" id="sbPhysicsTxt"></p>
+            </div>
+          </div>
+        </div>
 
         <!-- BOTTOM 3 LIVE ANALYTICAL CANVASES -->
         <div class="sub-canvases">
@@ -772,6 +796,9 @@ function applyPrefs() {
   document.body.classList.toggle("calm-mode", !!prefs.calm);
   document.body.classList.toggle("style-sequential", prefs.style === "sequential");
   document.body.classList.toggle("style-visual", prefs.style === "visual");
+  document.body.classList.toggle("depth-quick", prefs.depth === "quick");
+  document.body.classList.toggle("depth-standard", prefs.depth === "standard");
+  document.body.classList.toggle("depth-deep", prefs.depth === "deep");
   document.body.classList.toggle("text-lg", prefs.textScale === 1);
   document.body.classList.toggle("text-xl", prefs.textScale === 2);
 
@@ -896,7 +923,7 @@ function updateCustomVarEqBox() {
     }
   };
   const info = eqs[tgt] || eqs.all_temp;
-  box.innerHTML = `<div class="cv-eq-formula">${info.formula}</div><div>${info.desc}</div><div class="cv-eq-live">${info.live}</div>`;
+  box.innerHTML = `<div class="cv-eq-formula">${info.formula}</div><div class="cv-eq-desc">${info.desc}</div><div class="cv-eq-live">${info.live}</div>`;
 }
 
 function buildControlsUI() {
@@ -1078,6 +1105,72 @@ function updateTelemetryUI() {
 
   const dc = document.getElementById("diagCard");
   dc.innerHTML = out.alerts.map(a => `<div class="diag-item ${a.sev}">${a.msg}</div>`).join("");
+
+  // Sync live Analogy & Verified First-Principles "Why?" card (shown in Deep mode on Sandbox tab)
+  let domKey = "golden";
+  if (activePresetKey && ["golden", "dishing", "erosion", "scratches", "corrosion", "glazing", "edge_rolloff", "aquaplane", "hybrid_bond"].includes(activePresetKey)) {
+    domKey = activePresetKey;
+  } else if (out.regimeKey === "hydro") domKey = "aquaplane";
+  else if (out.scratchIndex > 35) domKey = "scratches";
+  else if (out.corrosionIndex > 35) domKey = "corrosion";
+  else if (out.glazeLevel > 0.35) domKey = "glazing";
+  else if (out.dishingNm > st.dishLimit) domKey = "dishing";
+  else if (out.erosionNm > st.erosLimit) domKey = "erosion";
+  else if (out.wiwnuPct > 4.0) domKey = "edge_rolloff";
+  else if (eff.stack === "hybrid_bond") domKey = "hybrid_bond";
+
+  const deepMap = {
+    golden: {
+      lbl: "Mixed-Lubrication Optimal Window",
+      analogy: "Like car tires on a wet highway with balanced grip—neither scraping bare rims nor hydroplaning—while wax-sealed grooves keep low valleys safe.",
+      why: "Hersey H = μV/P sits inside the Mixed window (0.28–0.65): thin slurry cushions pad asperities while BTA passivates valleys and 1.16× retaining ring pre-compresses the wafer edge for WIWNU < 3%."
+    },
+    dishing: {
+      lbl: "Wide-Pad Copper Dishing",
+      analogy: "Sanding a wooden tabletop inlaid with soft wax pads: pressing too long with a soft sponge scoops a concave bowl out of the wide wax area.",
+      why: "During overpolish, compliant pad deflection scales with feature width and inverse pad modulus (δ ∝ P·w/E_pad). Thinning Cu cross-section raises current density J and cuts electromigration lifetime."
+    },
+    erosion: {
+      lbl: "Dense-Array Dielectric Erosion",
+      analogy: "Planarizing tightly packed narrow wooden slats between soft strips: once the soft fill clears, all downward load concentrates onto the thin remaining slats.",
+      why: "After Cu clears over dense arrays (high ρ_Cu), local dielectric pressure amplifies as P_eff = P / (1 − ρ_Cu), wearing down oxide spacers faster than isolated field regions."
+    },
+    scratches: {
+      lbl: "LPC Micro-Scratches & Boundary Chatter",
+      analogy: "Polishing a watch crystal with fine toothpaste—safe until one grain of sand sneaks in or the polisher chatters, carving a deep gouge.",
+      why: "Boundary contact (low Hersey H = μV/P) collapses fluid film thickness; >0.5 µm LPC agglomerates + unisolated 5–80 Hz chatter indent brittle porous ULK dielectrics."
+    },
+    corrosion: {
+      lbl: "Galvanic Cu/TaN Corrosion Pitting",
+      analogy: "Frosting a bumpy cake without wax paper sealing the low grooves—acidic oxidizer dissolves the unprotected valleys right alongside the barrier seam.",
+      why: "Low BTA + high H₂O₂ (or hotter Arrhenius kinetics) strips the Cu-BTA monolayer; electrochemical potential mismatch between Cu and Ta/TaN drives rapid anodic Cu pitting."
+    },
+    glazing: {
+      lbl: "Polyurethane Pad Glazing",
+      analogy: "A scouring pad clogged flat with dried batter until it skates smoothly across the counter with almost zero cleaning power.",
+      why: "Viscoelastic creep and dried slurry flatten foam asperities and seal open slurry pores, collapsing Preston Kp by 50–70% until diamond conditioning micro-cuts fresh texture."
+    },
+    edge_rolloff: {
+      lbl: "300mm Edge Roll-Off / WIWNU%",
+      analogy: "Pressing a dinner plate onto a spring mattress: the springs bulge up hardest at the rim unless an outer guard ring pre-compresses them ahead of the plate.",
+      why: "Pad elastic rebound concentrates stress at the wafer perimeter. Tuning PEEK retaining-ring ratio near 1.12–1.22× pre-compresses incoming pad elasticity to hold WIWNU < 3%."
+    },
+    aquaplane: {
+      lbl: "Hydrodynamic Aquaplaning",
+      analogy: "Driving too fast over deep rainwater: the tire floats on a fluid wedge and loses road contact completely.",
+      why: "High Hersey H = μV/P (>0.65) generates a thick hydrodynamic slurry film that lifts the wafer off pad asperities, collapsing mechanical shear and Preston MRR."
+    },
+    hybrid_bond: {
+      lbl: "3D-IC Direct Cu/SiO₂ Hybrid Bonding",
+      analogy: "Mating two optical mirrors inlaid with slightly recessed copper pins—when warmed up, the copper expands just 1–3 nm to kiss and fuse cleanly without cracking the glass.",
+      why: "Hybrid bonding demands <0.5 nm SiO₂ roughness for spontaneous room-temp oxide bonding plus tightly bounded 1–3 nm Cu recess so CTE expansion closes Cu-to-Cu joints void-free during anneal."
+    }
+  };
+  const dm = deepMap[domKey] || deepMap.golden;
+  document.getElementById("sbAnalogyLbl").textContent = `💡 Mental Model / Analogy — ${dm.lbl}`;
+  document.getElementById("sbAnalogyTxt").textContent = dm.analogy;
+  document.getElementById("sbPhysicsLbl").textContent = `🔬 Verified First-Principles "Why?" — ${dm.lbl}`;
+  document.getElementById("sbPhysicsTxt").textContent = dm.why;
 }
 
 // ===== LIVE 60 FPS RENDER LOOP =====
@@ -1206,6 +1299,7 @@ function startBreakCountdown(sec) {
     }
   });
   if (params.get("style")) prefs.style = params.get("style");
+  if (params.get("depth") && ["quick", "standard", "deep"].includes(params.get("depth"))) prefs.depth = params.get("depth");
   if (params.get("calm") === "1") prefs.calm = true;
   if (params.get("silent") === "1") prefs.silent = true;
   if (params.get("cvTarget")) {
