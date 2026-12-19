@@ -183,14 +183,14 @@
 
   .controls-panel {
     background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-    padding: 14px;
+    padding: 14px; min-width: 0; overflow: hidden;
   }
   .ctrl-top-row {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 8px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
   }
   .stack-select {
-    flex: 1 1 180px; padding: 6px 10px; border-radius: 8px;
+    flex: 1 1 180px; min-width: 0; max-width: 100%; padding: 6px 10px; border-radius: 8px;
     border: 1px solid var(--border); background: var(--bg2); color: var(--text);
     font-size: 0.8rem; font-weight: 600;
   }
@@ -225,12 +225,15 @@
   .custom-var-box {
     margin-top: 12px; padding: 10px; border-radius: 10px;
     background: var(--bg2); border: 1px dashed var(--border);
+    max-width: 100%; overflow: hidden;
   }
-  .custom-var-box h4 { margin: 0 0 6px; font-size: 0.78rem; color: var(--purple); }
-  .cv-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+  .custom-var-box h4 { margin: 0 0 8px; font-size: 0.78rem; color: var(--purple); }
+  .cv-inputs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 8px; }
   .cv-inputs input, .cv-inputs select {
-    padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border);
-    background: var(--panel); color: var(--text); font-size: 0.74rem;
+    width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+    padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--text); font-size: 0.76rem;
+    overflow: hidden; text-overflow: ellipsis;
   }
 
   /* Right Rendering Stage */
@@ -479,9 +482,9 @@
               <option value="dishing">Couples to: Wide-Pad Dishing</option>
             </select>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <input id="cvRange" type="range" min="-50" max="100" step="5" value="0" oninput="onCustomVarChange()">
-            <span id="cvVal" class="sl-val" style="min-width:52px;text-align:right;">0%</span>
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <input id="cvRange" type="range" min="-50" max="100" step="5" value="0" style="flex:1 1 auto;min-width:0;" oninput="onCustomVarChange()">
+            <span id="cvVal" class="sl-val" style="min-width:48px;flex:0 0 auto;text-align:right;">0%</span>
           </div>
           <div style="font-size:0.7rem;color:var(--muted);margin-top:3px;">Drag to inject any external fab variable (temperature drift, slurry aging, carrier wear, pad break-in) straight into the live state space.</div>
         </div>
