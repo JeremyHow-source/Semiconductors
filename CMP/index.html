@@ -1224,7 +1224,7 @@ function updateTelemetryUI() {
 
   // Sync live Analogy & Verified First-Principles "Why?" card (shown in Deep mode on Sandbox tab)
   let domKey = "golden";
-  if (activePresetKey && ["golden", "dishing", "erosion", "scratches", "corrosion", "glazing", "edge_rolloff", "aquaplane", "hybrid_bond"].includes(activePresetKey)) {
+  if (customVarDelta === 0 && activePresetKey && ["golden", "dishing", "erosion", "scratches", "corrosion", "glazing", "edge_rolloff", "aquaplane", "hybrid_bond"].includes(activePresetKey)) {
     domKey = activePresetKey;
   } else if (out.regimeKey === "hydro") domKey = "aquaplane";
   else if (out.scratchIndex > 35) domKey = "scratches";
