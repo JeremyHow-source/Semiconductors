@@ -204,6 +204,8 @@
     background: var(--bg2); border: 1px solid transparent;
   }
   .slider-row.swept { border-color: var(--cyan); }
+  .slider-row.temp-affected { border-color: var(--amber); box-shadow: inset 3px 0 0 var(--amber); }
+  .sl-eff-tag { color: var(--cyan); font-weight: 700; }
   .sl-head {
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
     font-size: 0.78rem; margin-bottom: 3px;
@@ -515,11 +517,15 @@
 
         <div id="slidersContainer"></div>
 
-        <!-- Intuitive Custom User Variable Injector -->
+        <!-- Live Slurry Temperature What-If Perturbation -->
         <div class="custom-var-box">
-          <h4>➕ Add Custom State-Space Variable (What-If Perturbation)</h4>
+          <h4>🌡️ Slurry Temperature Perturbation (What-If Coupling)</h4>
           <div class="cv-inputs">
-            <input id="cvName" type="text" placeholder="e.g. Slurry Temp ΔT (°C)" value="Slurry Temp ΔT (°C)">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <label for="cvTempNum" style="font-size:0.74rem;font-weight:700;color:var(--text);white-space:nowrap;">Slurry Temp (°C):</label>
+              <input id="cvTempNum" type="number" min="10" max="80" step="1" value="25" style="flex:1 1 68px;min-width:0;" oninput="onTempNumberInput(this.value)" aria-label="Slurry temperature in degrees Celsius">
+              <button class="chip-btn" style="padding:3px 7px;font-size:0.68rem;flex:0 0 auto;" onclick="setSlurryTempC(25)" title="Reset slurry temperature to 25°C nominal">25°C</button>
+            </div>
             <select id="cvTarget" onchange="onCustomVarChange()">
               <option value="all_temp">Couples to: All Slurry Temp Physics (Coupled)</option>
               <option value="mrr_chem">Couples to: Chemical MRR &amp; Corrosion (Arrhenius)</option>
@@ -529,7 +535,7 @@
             </select>
           </div>
           <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <input id="cvRange" type="range" min="-15" max="40" step="1" value="0" style="flex:1 1 auto;min-width:0;" oninput="onCustomVarChange()">
+            <input id="cvRange" type="range" min="10" max="80" step="1" value="25" style="flex:1 1 auto;min-width:0;" oninput="onTempSliderInput(this.value)">
             <span id="cvVal" class="sl-val" style="min-width:92px;flex:0 0 auto;text-align:right;">25°C (0°C)</span>
           </div>
           <div class="cv-eq-box" id="cvEqBox"></div>
@@ -1044,11 +1050,22 @@ function buildControlsUI() {
 
 function syncSlidersFromState() {
   document.getElementById("stackSelect").value = state.stack;
+  const eff = getEffectiveState();
   ENG.VAR_META.forEach(m => {
     const inp = document.getElementById("sinp-" + m.key);
     const val = document.getElementById("sval-" + m.key);
-    if (inp) inp.value = state[m.key];
-    if (val) val.textContent = `${Number(state[m.key]).toFixed(m.step < 0.1 ? 2 : (m.step < 1 ? 1 : 0))} ${m.unit}`;
+    const row = document.getElementById("srow-" + m.key);
+    const dec = m.step < 0.1 ? 2 : (m.step < 1 ? 1 : 0);
+    const nom = Number(state[m.key]);
+    const effVal = Number(eff[m.key]);
+    const shifted = Math.abs(effVal - nom) > 1e-4;
+    if (inp) inp.value = shifted ? effVal : nom;
+    if (row) row.classList.toggle("temp-affected", shifted);
+    if (val) {
+      val.innerHTML = shifted
+        ? `<span style="opacity:0.65;font-weight:500;">${nom.toFixed(dec)}→</span><span class="sl-eff-tag">${effVal.toFixed(dec)} ${m.unit}</span>`
+        : `${nom.toFixed(dec)} ${m.unit}`;
+    }
   });
   document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.pk === activePresetKey));
   document.getElementById("cvMainTitle").textContent = "Live Nanoscale Cross-Section — " + (ENG.STACKS[state.stack]?.name || "");
@@ -1057,18 +1074,39 @@ function syncSlidersFromState() {
   }
 }
 
+function setSlurryTempC(tempC, syncBox = true) {
+  const clampedT = Math.max(10, Math.min(80, Math.round(tempC)));
+  customVarDelta = clampedT - 25;
+  const rng = document.getElementById("cvRange");
+  const num = document.getElementById("cvTempNum");
+  if (rng) rng.value = clampedT;
+  if (syncBox && num) num.value = clampedT;
+  const sign = customVarDelta > 0 ? "+" : "";
+  document.getElementById("cvVal").textContent = `${clampedT}°C (${sign}${customVarDelta}°C)`;
+  updateCustomVarEqBox();
+  syncSlidersFromState();
+  updateTelemetryUI();
+}
+
+function onTempNumberInput(raw) {
+  const v = parseFloat(raw);
+  if (Number.isNaN(v)) return;
+  setSlurryTempC(v, false);
+}
+
+function onTempSliderInput(raw) {
+  const v = parseFloat(raw);
+  if (Number.isNaN(v)) return;
+  setSlurryTempC(v, true);
+}
+
 function applyPreset(key) {
   const info = ENG.PRESETS[key];
   if (!info) return;
   activePresetKey = key;
   state = Object.assign({}, info.params);
-  customVarDelta = 0;
-  document.getElementById("cvRange").value = 0;
-  document.getElementById("cvVal").textContent = "25°C (0°C)";
-  updateCustomVarEqBox();
+  setSlurryTempC(25, true);
   document.getElementById("presetDesc").textContent = info.desc;
-  syncSlidersFromState();
-  updateTelemetryUI();
 }
 
 function onStackChange(val) {
@@ -1079,7 +1117,22 @@ function onStackChange(val) {
 }
 
 function onSlider(key, raw) {
-  state[key] = parseFloat(raw);
+  let v = parseFloat(raw);
+  // If slurry temperature is currently shifting this slider, invert back to nominal state cleanly
+  if (customVarDelta !== 0) {
+    const tgt = document.getElementById("cvTarget").value;
+    const tc = computeTempCoupling(customVarDelta);
+    if (key === "bta" && (tgt === "all_temp" || tgt === "mrr_chem" || tgt === "dishing")) {
+      v = Math.max(0, Math.min(2.0, v / Math.max(0.05, tc.btaKeep)));
+    } else if (key === "lpc" && (tgt === "all_temp" || tgt === "scratch")) {
+      v = Math.max(0, Math.min(100, v - tc.dLpc));
+    } else if (key === "padHardness" && (tgt === "all_temp" || tgt === "wiwnu" || tgt === "dishing")) {
+      v = Math.max(42, Math.min(70, v - tc.dShD));
+    } else if (key === "ringRatio" && (tgt === "all_temp" || tgt === "wiwnu")) {
+      v = Math.max(0.80, Math.min(1.50, v - tc.dRing));
+    }
+  }
+  state[key] = v;
   activePresetKey = "";
   document.getElementById("presetDesc").textContent = "Custom live state-space point — drag any slider or sweep to inspect sensitivity.";
   syncSlidersFromState();
@@ -1087,11 +1140,8 @@ function onSlider(key, raw) {
 }
 
 function onCustomVarChange() {
-  customVarDelta = parseFloat(document.getElementById("cvRange").value) || 0;
-  const sign = customVarDelta > 0 ? "+" : "";
-  document.getElementById("cvVal").textContent = `${25 + customVarDelta}°C (${sign}${customVarDelta}°C)`;
-  updateCustomVarEqBox();
-  updateTelemetryUI();
+  const t = parseFloat(document.getElementById("cvRange").value);
+  setSlurryTempC(Number.isNaN(t) ? 25 : t, true);
 }
 
 function setSweepVar(key) {
@@ -1394,13 +1444,15 @@ function startBreakCountdown(sec) {
     const sel = document.getElementById("cvTarget");
     if ([...sel.options].some(o => o.value === params.get("cvTarget"))) sel.value = params.get("cvTarget");
   }
-  if (params.has("dT")) {
-    const dt = parseFloat(params.get("dT"));
-    if (!Number.isNaN(dt)) {
-      customVarDelta = Math.max(-15, Math.min(40, dt));
-      document.getElementById("cvRange").value = customVarDelta;
+  if (params.has("T") || params.has("dT")) {
+    const tempC = params.has("T") ? parseFloat(params.get("T")) : (25 + parseFloat(params.get("dT")));
+    if (!Number.isNaN(tempC)) {
+      const clampedT = Math.max(10, Math.min(80, Math.round(tempC)));
+      customVarDelta = clampedT - 25;
+      document.getElementById("cvRange").value = clampedT;
+      document.getElementById("cvTempNum").value = clampedT;
       const sign = customVarDelta > 0 ? "+" : "";
-      document.getElementById("cvVal").textContent = `${25 + customVarDelta}°C (${sign}${customVarDelta}°C)`;
+      document.getElementById("cvVal").textContent = `${clampedT}°C (${sign}${customVarDelta}°C)`;
     }
   }
 
