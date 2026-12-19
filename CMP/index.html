@@ -235,6 +235,20 @@
     background: var(--panel); color: var(--text); font-size: 0.76rem;
     overflow: hidden; text-overflow: ellipsis;
   }
+  .cv-eq-box {
+    margin-top: 7px; padding: 7px 9px; border-radius: 7px;
+    background: var(--panel); border: 1px solid var(--border);
+    font-size: 0.71rem; line-height: 1.45; color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .cv-eq-formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--cyan); font-weight: 700; font-size: 0.7rem; margin-bottom: 3px;
+  }
+  .cv-eq-live {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--amber); font-weight: 600; font-size: 0.7rem; margin-top: 3px;
+  }
 
   /* Right Rendering Stage */
   .render-stage { display: flex; flex-direction: column; gap: 14px; }
@@ -474,19 +488,20 @@
         <div class="custom-var-box">
           <h4>➕ Add Custom State-Space Variable (What-If Perturbation)</h4>
           <div class="cv-inputs">
-            <input id="cvName" type="text" placeholder="e.g. Slurry Temp (°C)" value="Slurry Temp ΔT (°C)">
-            <select id="cvTarget">
-              <option value="mrr_chem">Couples to: Chemical MRR &amp; Corrosion</option>
-              <option value="scratch">Couples to: Scratch &amp; Vibration Risk</option>
-              <option value="wiwnu">Couples to: Edge Roll-Off / WIWNU%</option>
-              <option value="dishing">Couples to: Wide-Pad Dishing</option>
+            <input id="cvName" type="text" placeholder="e.g. Slurry Temp ΔT (°C)" value="Slurry Temp ΔT (°C)">
+            <select id="cvTarget" onchange="onCustomVarChange()">
+              <option value="all_temp">Couples to: All Slurry Temp Physics (Coupled)</option>
+              <option value="mrr_chem">Couples to: Chemical MRR &amp; Corrosion (Arrhenius)</option>
+              <option value="scratch">Couples to: Scratch &amp; Vibration (Andrade μ + LPC)</option>
+              <option value="wiwnu">Couples to: Edge Roll-Off / WIWNU% (WLF Pad Tg)</option>
+              <option value="dishing">Couples to: Wide-Pad Dishing (Pad E(T) + Etch)</option>
             </select>
           </div>
           <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <input id="cvRange" type="range" min="-50" max="100" step="5" value="0" style="flex:1 1 auto;min-width:0;" oninput="onCustomVarChange()">
-            <span id="cvVal" class="sl-val" style="min-width:48px;flex:0 0 auto;text-align:right;">0%</span>
+            <input id="cvRange" type="range" min="-15" max="40" step="1" value="0" style="flex:1 1 auto;min-width:0;" oninput="onCustomVarChange()">
+            <span id="cvVal" class="sl-val" style="min-width:92px;flex:0 0 auto;text-align:right;">25°C (0°C)</span>
           </div>
-          <div style="font-size:0.7rem;color:var(--muted);margin-top:3px;">Drag to inject any external fab variable (temperature drift, slurry aging, carrier wear, pad break-in) straight into the live state space.</div>
+          <div class="cv-eq-box" id="cvEqBox"></div>
         </div>
       </div>
 
@@ -800,17 +815,88 @@ function loadPresetAndShow(key) {
   switchMainTab("sandbox");
 }
 
+function computeTempCoupling(dT) {
+  const T0 = 298.15; // 25°C nominal fab slurry reference
+  const T = T0 + dT;
+  const R = 8.314;
+  const Ea = 48240;  // 0.50 eV Cu/H2O2 CMP activation energy (J/mol)
+  const Emu = 16000; // Aqueous slurry viscosity activation energy (J/mol)
+  const beta = 0.018; // Polyurethane pad WLF thermal softening (K^-1)
+
+  const kRel = Math.exp((-Ea / R) * (1 / T - 1 / T0));
+  const btaKeep = Math.exp(-0.020 * Math.max(0, dT));
+  const muScale = Math.exp((Emu / R) * (1 / T - 1 / T0));
+  const ePadRel = Math.exp(-beta * dT);
+  const dShD = -0.35 * dT;
+  const dLpc = 18 * (Math.exp(0.032 * Math.max(0, dT)) - 1);
+  const dRing = -0.0055 * dT;
+  return { T0, T, T_C: 25 + dT, dT, kRel, btaKeep, muScale, ePadRel, dShD, dLpc, dRing };
+}
+
 function getEffectiveState() {
   const eff = Object.assign({}, state);
   const tgt = document.getElementById("cvTarget").value;
-  const f = customVarDelta / 100;
-  if (f !== 0) {
-    if (tgt === "mrr_chem") eff.h2o2 = Math.max(0, Math.min(8, eff.h2o2 * (1 + f)));
-    else if (tgt === "scratch") eff.lpc = Math.max(0, Math.min(100, eff.lpc + customVarDelta * 0.6));
-    else if (tgt === "wiwnu") eff.ringRatio = Math.max(0.8, Math.min(1.5, eff.ringRatio - f * 0.25));
-    else if (tgt === "dishing") eff.overpolish = Math.max(0, Math.min(60, eff.overpolish + customVarDelta * 0.35));
+  const tc = computeTempCoupling(customVarDelta);
+  if (customVarDelta !== 0) {
+    if (tgt === "all_temp" || tgt === "mrr_chem") {
+      eff.mrrTempScale = Math.pow(tc.kRel, 0.55);
+      eff.etchTempScale = tc.kRel;
+      eff.bta = Math.max(0, Math.min(2.0, eff.bta * tc.btaKeep));
+    }
+    if (tgt === "all_temp" || tgt === "scratch") {
+      eff.muScale = tc.muScale;
+      eff.lpc = Math.max(0, Math.min(100, eff.lpc + tc.dLpc));
+    }
+    if (tgt === "all_temp" || tgt === "wiwnu") {
+      eff.padHardness = Math.max(42, Math.min(70, eff.padHardness + tc.dShD));
+      eff.ringRatio = Math.max(0.80, Math.min(1.50, eff.ringRatio + tc.dRing));
+    }
+    if (tgt === "all_temp" || tgt === "dishing") {
+      eff.padHardness = Math.max(42, Math.min(70, eff.padHardness + (tgt === "dishing" ? tc.dShD : 0)));
+      if (tgt === "dishing") {
+        eff.etchTempScale = tc.kRel;
+        eff.bta = Math.max(0, Math.min(2.0, eff.bta * tc.btaKeep));
+      }
+    }
   }
   return eff;
+}
+
+function updateCustomVarEqBox() {
+  const box = document.getElementById("cvEqBox");
+  if (!box) return;
+  const tgt = document.getElementById("cvTarget").value;
+  const tc = computeTempCoupling(customVarDelta);
+  const sign = tc.dT > 0 ? "+" : "";
+  const eqs = {
+    all_temp: {
+      formula: "k(T)=k₀·e^[−Ea/R·Δ(1/T)] | μ(T)=μ₀·e^[Eμ/R·Δ(1/T)] | E_pad=E₀·e^(−βΔT)",
+      desc: "Full coupled slurry temp physics (T₀ = 25°C): raises Cu/H₂O₂ kinetics & BTA desorption, thins viscosity μ (shifts Stribeck left), grows LPC gelation, and softens polyurethane pad near Tg.",
+      live: `T=${tc.T_C}°C (${sign}${tc.dT}°C) → k=${tc.kRel.toFixed(2)}× · μ=${tc.muScale.toFixed(2)}× · E_pad=${tc.ePadRel.toFixed(2)}× · ΔLPC=+${tc.dLpc.toFixed(1)}% · ΔRing=${tc.dRing >= 0 ? "+" : ""}${tc.dRing.toFixed(3)}×`
+    },
+    mrr_chem: {
+      formula: "k(T) = k₀·exp[−(Ea/R)·(1/T − 1/T₀)]  (Ea = 0.50 eV) · θ_BTA = e^(−0.02·ΔT)",
+      desc: "Arrhenius kinetics (~1.9× rate per +10°C) accelerates Cu oxidation & static etch while thermally desorbing the BTA valley shield → higher MRR but sharp galvanic pitting risk.",
+      live: `T=${tc.T_C}°C (${sign}${tc.dT}°C) → k_rel=${tc.kRel.toFixed(2)}× · MRR chem=${Math.pow(tc.kRel, 0.55).toFixed(2)}× · BTA_eff=${(tc.btaKeep * 100).toFixed(0)}%`
+    },
+    scratch: {
+      formula: "μ(T) = μ₀·exp[(Eμ/R)·(1/T − 1/T₀)] → H(T) = μ(T)·V/P · ΔLPC ∝ e^(0.032·ΔT)−1",
+      desc: "Hotter slurry thins fluid viscosity μ(T), dropping Hersey H toward Boundary pad contact while accelerating H₂O₂ breakdown & silica gelation (>0.5 µm LPC scratches).",
+      live: `T=${tc.T_C}°C (${sign}${tc.dT}°C) → Viscosity μ=${tc.muScale.toFixed(2)}× (H shifts ${(100 * (tc.muScale - 1)).toFixed(0)}%) · ΔLPC=+${tc.dLpc.toFixed(1)}%`
+    },
+    wiwnu: {
+      formula: "E_pad(T) = E₀·exp(−β·ΔT) (β = 0.018 K⁻¹) · ΔT(r) ∝ COF·P·ωr",
+      desc: "Outer wafer rim moves fastest (v = ωr), heating & softening the polyurethane pad near Tg (~60°C) and shifting effective retaining-ring pre-compression → edge roll-off & higher WIWNU%.",
+      live: `T=${tc.T_C}°C (${sign}${tc.dT}°C) → Pad E=${tc.ePadRel.toFixed(2)}× (${tc.dShD >= 0 ? "+" : ""}${tc.dShD.toFixed(1)} ShD) · ΔRing=${tc.dRing >= 0 ? "+" : ""}${tc.dRing.toFixed(3)}×`
+    },
+    dishing: {
+      formula: "D(T) ≈ D₀·[E₀ / E_pad(T)] + R_etch(T)·t_over  (Pad Softening + Arrhenius Etch)",
+      desc: "Thermal pad softening lets asperities bow deeper into wide (>10 µm) Cu pads while faster Arrhenius static etch & BTA desorption scoop trenches out during overpolish.",
+      live: `T=${tc.T_C}°C (${sign}${tc.dT}°C) → Compliance 1/E=${(1 / tc.ePadRel).toFixed(2)}× (${tc.dShD >= 0 ? "+" : ""}${tc.dShD.toFixed(1)} ShD) · Etch=${tc.kRel.toFixed(2)}× · BTA=${(tc.btaKeep * 100).toFixed(0)}%`
+    }
+  };
+  const info = eqs[tgt] || eqs.all_temp;
+  box.innerHTML = `<div class="cv-eq-formula">${info.formula}</div><div>${info.desc}</div><div class="cv-eq-live">${info.live}</div>`;
 }
 
 function buildControlsUI() {
@@ -885,7 +971,8 @@ function applyPreset(key) {
   state = Object.assign({}, info.params);
   customVarDelta = 0;
   document.getElementById("cvRange").value = 0;
-  document.getElementById("cvVal").textContent = "0%";
+  document.getElementById("cvVal").textContent = "25°C (0°C)";
+  updateCustomVarEqBox();
   document.getElementById("presetDesc").textContent = info.desc;
   syncSlidersFromState();
   updateTelemetryUI();
@@ -908,7 +995,9 @@ function onSlider(key, raw) {
 
 function onCustomVarChange() {
   customVarDelta = parseFloat(document.getElementById("cvRange").value) || 0;
-  document.getElementById("cvVal").textContent = (customVarDelta >= 0 ? "+" : "") + customVarDelta + "%";
+  const sign = customVarDelta > 0 ? "+" : "";
+  document.getElementById("cvVal").textContent = `${25 + customVarDelta}°C (${sign}${customVarDelta}°C)`;
+  updateCustomVarEqBox();
   updateTelemetryUI();
 }
 
@@ -1119,9 +1208,23 @@ function startBreakCountdown(sec) {
   if (params.get("style")) prefs.style = params.get("style");
   if (params.get("calm") === "1") prefs.calm = true;
   if (params.get("silent") === "1") prefs.silent = true;
+  if (params.get("cvTarget")) {
+    const sel = document.getElementById("cvTarget");
+    if ([...sel.options].some(o => o.value === params.get("cvTarget"))) sel.value = params.get("cvTarget");
+  }
+  if (params.has("dT")) {
+    const dt = parseFloat(params.get("dT"));
+    if (!Number.isNaN(dt)) {
+      customVarDelta = Math.max(-15, Math.min(40, dt));
+      document.getElementById("cvRange").value = customVarDelta;
+      const sign = customVarDelta > 0 ? "+" : "";
+      document.getElementById("cvVal").textContent = `${25 + customVarDelta}°C (${sign}${customVarDelta}°C)`;
+    }
+  }
 
   buildControlsUI();
   syncSlidersFromState();
+  updateCustomVarEqBox();
   updateTelemetryUI();
   renderVidChapters();
   updateVidUI(0);

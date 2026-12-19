@@ -37,6 +37,20 @@ $$H = \frac{\mu \cdot V}{P}$$
 - **Oxidizer (`H₂O₂`, `1–5 wt%`):** Converts metallic Cu into a soft, shearable `CuO / Cu(OH)₂` passivation layer.
 - **Inhibitor (`BTA` — Benzotriazole, `0.3–1.0 mM`):** Adsorbs onto recessed Cu valleys as a protective `Cu-BTA` monolayer, halting static chemical dissolution while pad asperities mechanically abrade only high topographic peaks.
 
+### D. Slurry Temperature Perturbation Equations ($T_0 = 25^\circ\text{C} = 298.15\text{ K}$, $\Delta T = T - T_0$)
+1. **Chemical MRR & Corrosion (Arrhenius Kinetics + BTA Thermal Desorption):**
+   $$k(T) = k_0 \exp\!\left[-\frac{E_a}{R}\left(\frac{1}{T} - \frac{1}{T_0}\right)\right] \quad (E_a \approx 0.50\text{ eV} \approx 48.2\text{ kJ/mol}), \qquad \theta_{\text{BTA}}(T) = \theta_0 e^{-\alpha_{\text{BTA}} \Delta T}$$
+   Every $+10^\circ\text{C}$ nearly doubles chemical oxidation/etch rate ($\sim 1.9\times$) while desorbing the BTA valley shield → boosts Preston MRR ($\propto k^{0.55}$ under mechanical rate-limiting) while sharply driving galvanic corrosion pitting.
+2. **Scratch & Vibration Risk (Andrade Viscosity Thinning + Thermal LPC Gelation):**
+   $$\mu(T) = \mu_0 \exp\!\left[\frac{E_\mu}{R}\left(\frac{1}{T} - \frac{1}{T_0}\right)\right] \implies H(T) = \frac{\mu(T)\cdot V}{P}, \qquad \Delta\text{LPC}(T) \propto e^{0.032\Delta T} - 1$$
+   Higher $T$ thins aqueous slurry viscosity ($E_\mu \approx 16\text{ kJ/mol}$, $\sim -19\%$ per $+10^\circ\text{C}$), shifting Hersey $H$ left toward Boundary asperity scratching while accelerating $\text{H}_2\text{O}_2$ decomposition and $>0.5\,\mu\text{m}$ silica gelation.
+3. **Edge Roll-Off / WIWNU% (WLF Polyurethane Pad Softening + Radial Platen Heating):**
+   $$E_{\text{pad}}(T) = E_0 \exp(-\beta \Delta T) \quad (\beta \approx 0.018\text{ K}^{-1},\; T_g \approx 55\text{–}70^\circ\text{C}), \qquad \Delta T(r) \propto \text{COF}\cdot P\cdot \omega r$$
+   Higher outer-rim velocity ($\omega r$) heats and softens the polyurethane pad unevenly, shifting effective retaining-ring pre-compression and driving edge roll-off / higher 300mm WIWNU%.
+4. **Wide-Pad Dishing (Thermal Pad Compliance + Static Cu Etch):**
+   $$D(T) \approx D_0 \frac{E_0}{E_{\text{pad}}(T)} + R_{\text{etch}}(T)\cdot t_{\text{over}}$$
+   Softening $E_{\text{pad}}(T)$ lets pad asperities bow deeper into wide ($>10\,\mu\text{m}$) copper pads while Arrhenius static etch and BTA desorption accelerate trench recess during overpolish.
+
 ---
 
 ## 3. Production CMP Defects — State-Space Causes & Fixes

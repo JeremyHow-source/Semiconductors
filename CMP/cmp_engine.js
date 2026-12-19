@@ -155,8 +155,9 @@
   function evaluateState(p) {
     const st = STACKS[p.stack] || STACKS.cu_damascene;
 
-    // 1. Slurry viscosity & Hersey number H = (mu * V) / P
-    const mu = 1.0 + 0.085 * p.abrasive;
+    // 1. Slurry viscosity & Hersey number H = (mu * V) / P (with optional thermal Andrade muScale)
+    const muScale = p.muScale != null ? p.muScale : 1.0;
+    const mu = (1.0 + 0.085 * p.abrasive) * muScale;
     const herseyRaw = (mu * p.velocity) / Math.max(0.35, p.pressure);
     // Normalize H into [0.04, 0.96] for Stribeck plot (Mixed centered around 0.45..0.60)
     const H = clamp(herseyRaw / 2.2, 0.04, 0.96);
@@ -180,14 +181,16 @@
     const abrFactor = 0.45 + 0.80 * (p.abrasive / (p.abrasive + 2.8));
     const hydroDrop = 1.0 - 0.80 * smoothstep(0.62, 0.92, H);
 
-    // 4. Modified Preston MRR (nm/min)
-    const mrr = Math.max(12, st.baseKp * p.pressure * p.velocity * oxFactor * btaThrottle * phActivity * condFactor * abrFactor * hydroDrop);
+    // 4. Modified Preston MRR (nm/min) — with optional Arrhenius chemical kinetics multiplier
+    const mrrTempScale = p.mrrTempScale != null ? p.mrrTempScale : 1.0;
+    const mrr = Math.max(12, st.baseKp * p.pressure * p.velocity * oxFactor * btaThrottle * phActivity * condFactor * abrFactor * hydroDrop * mrrTempScale);
 
     // 5. Static chemical etch & galvanic corrosion index (0..100)
+    const etchTempScale = p.etchTempScale != null ? p.etchTempScale : 1.0;
     const phAggressiveness = p.stack === "sti"
       ? Math.max(0, (p.ph - 10.2) * 18)
       : (Math.max(0, (4.3 - p.ph) * 28) + Math.max(0, (p.ph - 8.5) * 14));
-    const staticEtch = Math.max(0, (p.h2o2 * 7.5 + phAggressiveness) / (0.18 + 2.4 * p.bta));
+    const staticEtch = Math.max(0, ((p.h2o2 * 7.5 + phAggressiveness) / (0.18 + 2.4 * p.bta)) * etchTempScale);
     const corrosionIndex = clamp(staticEtch * 2.1 + (p.h2o2 > 5.0 && p.bta < 0.25 ? 25 : 0), 0, 100);
 
     // 6. Wide-Pad Dishing (nm) — soft pad + high P + overpolish + low BTA!
