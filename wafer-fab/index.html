@@ -906,16 +906,13 @@
 <!-- TOP HUD BAR -->
 <header class="topbar" role="banner">
   <div class="brand-group">
-    <a class="back-link" href="../index.html" title="Return to Semiconductor Reading Notes">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-      Notes Library
-    </a>
-    <a class="back-link" href="./cmp-lab.html" style="background:rgba(52,211,153,0.14);border-color:rgba(52,211,153,0.45);color:#6ee7b7;" title="Inspect the Hero 300mm CMP Polisher & Vibration Isolation Lab">
-      CMP 3D Lab →
+    <div id="suite-nav-mount"></div>
+    <a class="back-link" href="./studio.html?module=euv" style="background:rgba(52,211,153,0.14);border-color:rgba(52,211,153,0.45);color:#6ee7b7;" title="Step inside live animated internal 3D equipment studios (EUV, Etch, ALD, CMP, Wet Clean, Metrology, 3DFabric)">
+      Equipment Studios →
     </a>
     <div class="brand-title">
       <strong>300mm GigaFab · TSMC N2/A16/3DFabric</strong>
-      <span>In-House vs Tier-1 Vendor Equipment · Multi-Level OHT</span>
+      <span>In-House vs Tier-1 Vendor Equipment · Click Any Tool to Enter Internal Studio</span>
     </div>
   </div>
 
@@ -1464,6 +1461,38 @@ const EQUIPMENT_ROSTER = {
   },
 };
 
+const TOOL_STUDIO_MAP = {
+  Litho_EUV_L1:     { url: './studio.html?module=euv&variant=nxe3800e',       label: 'EUV Litho Studio →' },
+  Litho_EUV_L2:     { url: './studio.html?module=euv&variant=exe5000',        label: 'High-NA EUV Studio →' },
+  Litho_EUV_R1:     { url: './studio.html?module=euv&variant=nxe3800e',       label: 'EUV Litho Studio →' },
+  Litho_EUV_R2:     { url: './studio.html?module=euv&variant=tsmc_pellicle',  label: 'CNT Pellicle Studio →' },
+  Etch_Cluster_L1:  { url: './studio.html?module=etch&variant=lam_kiyo',      label: 'GAA Etch Studio →' },
+  Etch_Cluster_L2:  { url: './studio.html?module=etch&variant=tel_cryo',      label: 'Cryo HAR Studio →' },
+  Etch_Cluster_L3:  { url: './studio.html?module=etch&variant=amat_sym3',     label: 'Dual-RF Etch Studio →' },
+  Dep_CVD_R1:       { url: './studio.html?module=dep&variant=amat_endura',    label: 'PVD / Epi Studio →' },
+  Dep_CVD_R2:       { url: './studio.html?module=dep&variant=asm_xp8',        label: 'ALD Gate Studio →' },
+  Dep_CVD_R3:       { url: './studio.html?module=dep&variant=lam_sabre',      label: 'SABRE 3D Studio →' },
+  CMP_Polisher_L1:  { url: './cmp-lab.html?oem=amat',                         label: 'CMP 3D Studio →' },
+  CMP_Polisher_L2:  { url: './cmp-lab.html?oem=ebara',                        label: 'Ebara CMP Studio →' },
+  WetClean_R1:      { url: './studio.html?module=clean&variant=screen_su3300',label: 'Wet Clean Studio →' },
+  WetClean_R2:      { url: './studio.html?module=clean&variant=scientech_tw', label: 'Scientech Studio →' },
+  Metrology_SEM_L1: { url: './studio.html?module=metro&variant=kla_3935',     label: 'KLA Optical Studio →' },
+  Metrology_SEM_L2: { url: './studio.html?module=metro&variant=hitachi_adc',  label: 'CD-SEM + AI Studio →' },
+  FOUP_Stocker_R1:  { url: './studio.html?module=metro&variant=oht_stocker',  label: 'OHT / Stocker Studio →' },
+  TSMC_SoIC_Bond_L1:{ url: './studio.html?module=packaging&variant=soic_x',   label: 'SoIC-X Studio →' },
+  TSMC_CoWoS_R1:    { url: './studio.html?module=packaging&variant=cowos_l',  label: 'CoWoS-L Studio →' },
+  TSMC_SMP_Command: { url: './studio.html?module=packaging&variant=smp_twin', label: 'SMP Twin Studio →' },
+  OHTExp_:          { url: './studio.html?module=metro&variant=oht_stocker',  label: 'Multi-OHT Studio →' },
+  OHT_:             { url: './studio.html?module=metro&variant=oht_stocker',  label: 'Multi-OHT Studio →' },
+};
+
+function getStudioLinkForPrim(primName) {
+  if (TOOL_STUDIO_MAP[primName]) return TOOL_STUDIO_MAP[primName];
+  if (primName && primName.startsWith('OHTExp_')) return TOOL_STUDIO_MAP.OHTExp_;
+  if (primName && primName.startsWith('OHT_')) return TOOL_STUDIO_MAP.OHT_;
+  return null;
+}
+
 const BENCH_HOTSPOTS = [
   { id: 'B1', label: 'Z1 · ASML NXE/EXE + TSMC CNT Pellicle', usdPos: [-2.8, -13.2, 3.6], zone: 'litho', owner: 'inhouse' },
   { id: 'B2', label: 'Z2 · GAA Nanosheet & A16 SPR (Lam/TEL/AMAT/ASM)', usdPos: [2.8, 0.0, 3.6], zone: 'etch_dep', owner: 'vendor' },
@@ -1722,7 +1751,11 @@ loader.load(
     renderEquipmentRoster();
     applyOwnershipFilter('all');
     document.getElementById('loader').classList.add('hidden');
-    showToast('TSMC-Benchmarked 300mm GigaFab ready — filter In-House vs Vendor tools or explore Zone 5 3DFabric!');
+    const urlTool = new URLSearchParams(window.location.search).get('tool');
+    if (urlTool && toolRootsByName.has(urlTool)) {
+      setTimeout(() => focusToolByName(urlTool), 160);
+    }
+    showToast('TSMC-Benchmarked 300mm GigaFab ready — click any machine to step inside its Internal Equipment Studio!');
   },
   undefined,
   (err) => {
@@ -2171,6 +2204,7 @@ function inspectTool(hitObj) {
 
   const usdPath = getUsdPrimPathForNode(tool.root);
   const m = tool.meta;
+  const studioInfo = getStudioLinkForPrim(tool.primName);
   box.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
       <div class="insp-title">${escapeHtml(m.name)}</div>
@@ -2185,9 +2219,10 @@ function inspectTool(hitObj) {
     <p class="insp-desc">${escapeHtml(m.role)}</p>
     <div class="bench-vs"><strong>TSMC Benchmark Moat:</strong> ${escapeHtml(m.moat)}</div>
     <div class="insp-cta-row">
-      <button class="btn-primary" id="btn-suggest-on-tool">Suggest Upgrade</button>
+      ${studioInfo ? `<a class="btn-primary" href="${studioInfo.url}" style="text-decoration:none;background:linear-gradient(135deg,#10b981,#34d399);color:#041d15;">🔬 ${escapeHtml(studioInfo.label)}</a>` : ''}
+      <button class="btn-secondary" id="btn-suggest-on-tool">Suggest Upgrade</button>
       <button class="btn-secondary" id="btn-step-tool">Step Closer</button>
-      ${m.repoLink ? `<a class="btn-secondary" href="${m.repoLink}" ${m.repoLink.startsWith('./cmp-lab') ? '' : 'target="_blank" rel="noopener noreferrer"'} style="text-decoration:none;border-color:rgba(52,211,153,0.6);color:#6ee7b7;">${escapeHtml(m.repoLabel || 'Research →')}</a>` : ''}
+      ${m.repoLink && !m.repoLink.startsWith('./cmp-lab') ? `<a class="btn-secondary" href="${m.repoLink}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border-color:rgba(56,189,248,0.45);color:#bae6fd;">${escapeHtml(m.repoLabel || 'Research →')}</a>` : ''}
     </div>
   `;
   box.querySelector('#btn-suggest-on-tool').addEventListener('click', () => {
@@ -2282,13 +2317,17 @@ function renderEquipmentRoster() {
     const el = document.createElement('div');
     el.className = 'equip-item';
     const displayPrim = primName === 'OHTExp_' ? 'OHTExp_01..04' : (primName === 'OHT_' ? 'OHT_01..10' : primName);
+    const studioInfo = getStudioLinkForPrim(primName);
     el.innerHTML = `
       <div class="equip-head">
         <strong>${escapeHtml(m.name)}</strong>
         <span class="own-badge ${m.owner}">${escapeHtml(m.ownerLabel)}</span>
       </div>
       <div class="equip-vendor">${escapeHtml(m.vendor)} · ${escapeHtml(displayPrim)}</div>
-      <div class="equip-role">${escapeHtml(m.nodeRole)}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px;">
+        <span class="equip-role" style="margin:0;">${escapeHtml(m.nodeRole)}</span>
+        ${studioInfo ? `<a href="${studioInfo.url}" onclick="event.stopPropagation()" style="flex-shrink:0;padding:2px 7px;border-radius:6px;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.5);color:#6ee7b7;font-size:10.5px;font-weight:700;text-decoration:none;white-space:nowrap;">Studio →</a>` : ''}
+      </div>
     `;
     el.addEventListener('click', () => focusToolByName(primName));
     list.appendChild(el);
@@ -2777,5 +2816,6 @@ buildBenchHotspots();
 loadAllSuggestions();
 animate();
 </script>
+<script src="../shared/nav.js"></script>
 </body>
 </html>

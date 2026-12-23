@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AZtec EDS (TEM) Real-Time Engineering Console Aid</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b111b' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2322c55e'/%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #0b111b;
@@ -256,9 +257,12 @@
 <body>
 
 <header>
-  <div>
-    <h1><span class="badge amber" style="vertical-align:middle; margin-right:8px;">WIP &bull; DRAFT</span>AZtec EDS (TEM) Real-Time Engineering Console Aid</h1>
-    <div class="sub">Work in progress (slated for further review &amp; refinement) &mdash; live decision triage, parameter advisors, session checklist &amp; narrated micro-videos grounded in Oxford Instruments AZtec EDS (TEM) User Guide</div>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <div id="suite-nav-mount"></div>
+    <div>
+      <h1><span class="badge amber" style="vertical-align:middle; margin-right:8px;">WIP &bull; DRAFT</span>AZtec EDS (TEM) Real-Time Engineering Console Aid</h1>
+      <div class="sub">Work in progress (slated for further review &amp; refinement) &mdash; live decision triage, parameter advisors, session checklist &amp; narrated micro-videos grounded in Oxford Instruments AZtec EDS (TEM) User Guide</div>
+    </div>
   </div>
   <div class="badge-row">
     <span class="badge green">100% Offline Ready</span>
@@ -759,5 +763,6 @@ function renderChecklist() {
 function resetChecklist() { saveChkState({}); renderChecklist(); }
 renderChecklist();
 </script>
+<script src="../../shared/nav.js"></script>
 </body>
 </html>

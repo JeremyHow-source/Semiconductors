@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Semiconductor Reading Notes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23061325' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2334d399'/%3E%3C/svg%3E">
 
 <!-- Marked.js for GFM Markdown Rendering (vendored locally: 100% offline-ready, no CDN dependency) -->
 <script src="vendor/marked/marked.min.js"></script>
@@ -67,7 +68,26 @@ body {
 .landing-header h1{font-size:2.4rem;font-weight:700;background:linear-gradient(90deg,#38bdf8,#818cf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:0.6rem;}
 .landing-header p{color:#93c5fd;font-size:1rem;max-width:600px;margin:0 auto;}
 .landing-actions{margin-top:1.1rem;display:flex;justify-content:center;align-items:center;gap:0.75rem;flex-wrap:wrap;}
-.book-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:1.8rem;padding:2rem 2rem 3rem;max-width:1200px;margin:0 auto;width:100%;}
+.hub-controls{max-width:1200px;margin:1.35rem auto 0;padding:0 2rem;width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.85rem;}
+.hub-tabs{display:flex;flex-wrap:wrap;gap:0.45rem;background:rgba(6,19,37,0.72);border:1px solid rgba(56,189,248,0.28);padding:0.35rem;border-radius:12px;}
+.hub-tab{padding:0.48rem 0.95rem;border-radius:8px;border:none;background:transparent;color:#93c5fd;font-size:0.84rem;font-weight:700;cursor:pointer;transition:all 0.16s;}
+.hub-tab:hover{color:#fff;background:rgba(56,189,248,0.14);}
+.hub-tab.active{background:linear-gradient(135deg,#0ea5e9,#34d399);color:#041b16;}
+.hub-search{min-width:240px;flex:0 1 320px;padding:0.55rem 0.9rem;border-radius:10px;border:1px solid rgba(56,189,248,0.34);background:rgba(6,19,37,0.82);color:#f8fafc;font-size:0.86rem;outline:none;}
+.hub-search:focus{border-color:#34d399;}
+.hub-section{max-width:1200px;margin:0 auto;width:100%;padding:1.4rem 2rem 0.6rem;}
+.hub-section.hidden{display:none;}
+.hub-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:0.8rem;flex-wrap:wrap;margin-bottom:1.1rem;padding-bottom:0.55rem;border-bottom:1px solid rgba(56,189,248,0.22);}
+.hub-sec-head h2{font-size:1.12rem;font-weight:800;color:#e0f2fe;letter-spacing:0.01em;}
+.hub-sec-head span{font-size:0.82rem;color:#93c5fd;}
+.book-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:1.5rem;padding:0 0 1.4rem;width:100%;}
+.card-wide{grid-column:1 / -1;}
+.studio-pills{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.9rem;margin-bottom:0.2rem;}
+.studio-pill{display:inline-flex;align-items:center;gap:0.3rem;padding:0.36rem 0.72rem;border-radius:8px;background:rgba(6,19,37,0.68);border:1px solid rgba(52,211,153,0.48);color:#a7f3d0;font-size:0.78rem;font-weight:700;text-decoration:none;transition:all 0.15s;}
+.studio-pill:hover{background:#10b981;color:#041d15;border-color:#34d399;transform:translateY(-1px);}
+.studio-pill.cmp-pill{border-color:rgba(251,191,36,0.55);color:#fde68a;}
+.studio-pill.cmp-pill:hover{background:#f59e0b;color:#1a0f02;}
+.book-card.search-hidden{display:none;}
 
 /* ===== DOCKED FOOTER UTILITY STRIP ===== */
 .landing-footer{margin-top:auto;padding:1.5rem 2rem;border-top:1px solid rgba(56,189,248,0.18);background:rgba(6,19,37,0.72);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0.9rem;color:#93c5fd;font-size:0.86rem;}
@@ -1141,6 +1161,7 @@ rt {
     <h1 id="landing-title">Semiconductor Reading Notes</h1>
     <p id="landing-subtitle">Select a literature below to explore reading notes, excerpts, figures, and key concepts.</p>
     <div class="landing-actions">
+      <div id="suite-nav-mount"></div>
       <button class="control-btn lang-toggle-btn" onclick="toggleLanguage()"><span class="lang-text">🌐 中文翻译 (Translate to Chinese)</span></button>
       <button class="dock-fb-btn" onclick="openModal(activeBook || 'fa-ic')" title="Provide Feedback, Corrections or Reader Notes">💬 <span id="fb-float-text">Feedback &amp; Notes</span></button>
     </div>
@@ -1152,143 +1173,202 @@ rt {
     <a class="kofi-btn" id="kofi-banner-btn" href="https://ko-fi.com/jeremyhow" target="_blank" rel="noopener noreferrer">☕ Buy me a Coffee</a>
   </div>
 
-  <div class="book-grid">
-    <div class="book-card card-wafer-fab" onclick="window.location.href='wafer-fab/index.html'">
-      <div class="book-icon" aria-hidden="true">🏭</div>
-      <h2 id="card8-title">300mm Semiconductor Wafer Fab — Interactive 3D Lab</h2>
-      <p id="card8-sub">Walk, fly, and orbit through a full 42m × 22m OpenUSD semiconductor cleanroom (EUV Yellow Room, Plasma Etch, CVD/ALD, CMP, Wet Clean, CD-SEM, FOUP Stocker &amp; live OHT monorail). Place 3D ghost blocks and collaborative improvement suggestions directly inside the fab.</p>
-      <div class="meta">
-        <span class="badge">3D Walkthrough (WASD)</span>
-        <span class="badge">Collaborative Pins</span>
-        <span class="badge">OpenUSD · WebGL</span>
-      </div>
-      <a class="open-btn" href="wafer-fab/index.html" onclick="event.stopPropagation()">Enter 3D Wafer Fab →</a>
+  <!-- CONSOLIDATED HUB FILTER & SEARCH -->
+  <div class="hub-controls" role="region" aria-label="Filter semiconductor labs, 3D studios, and handbooks">
+    <div class="hub-tabs" role="tablist" id="hub-tabs">
+      <button class="hub-tab active" data-hub="all" role="tab" aria-selected="true">All Resources</button>
+      <button class="hub-tab" data-hub="fab" role="tab" aria-selected="false">3D GigaFab &amp; 7 Studios</button>
+      <button class="hub-tab" data-hub="labs" role="tab" aria-selected="false">Simulators &amp; Video Labs</button>
+      <button class="hub-tab" data-hub="books" role="tab" aria-selected="false">7 Handbooks</button>
     </div>
-
-    <div class="book-card card-cmp-lab" onclick="window.location.href='wafer-fab/cmp-lab.html'">
-      <div class="book-icon" aria-hidden="true">⚙️</div>
-      <h2 id="card9-title">300mm CMP Polisher — Vibration Isolation &amp; Process 3D Lab</h2>
-      <p id="card9-sub">Inspect a live animated 3-platen rotary CMP system (Applied Materials, Ebara, Hwatsing, KC Tech, Accretech/DISCO, Axus profiles), peer into the decoupled concrete sub-fab waffle slab &amp; active pneumatic isolators, simulate floor vibration VC-curves, and explode the 5-zone carrier head.</p>
-      <div class="meta">
-        <span class="badge">Live 3-Platen CMP</span>
-        <span class="badge">Vibration Isolation Sim</span>
-        <span class="badge">OEMs · 7-Source Recipes</span>
-      </div>
-      <a class="open-btn" href="wafer-fab/cmp-lab.html" onclick="event.stopPropagation()">Launch CMP 3D Lab →</a>
-    </div>
-
-    <div class="book-card card-cmp-sim" onclick="window.location.href='CMP/index.html'">
-      <div class="book-icon" aria-hidden="true">🧪</div>
-      <h2 id="card11-title">CMP Process Physics &amp; Real-Time Defect State-Space Lab</h2>
-      <p id="card11-sub">Tune 12+ CMP process parameters (P, V, retaining ring, H₂O₂, BTA, pH, LPC tail, pad Shore D, conditioning, chatter) or inject custom state-space variables to watch Cu dishing, array erosion, micro-scratches, corrosion pits, Stribeck lubrication &amp; 300mm WIWNU% evolve at 60 FPS — paired with a 9-chapter 5:11 narrated physics video (including IPA Marangoni Dry vs. Traditional SRD).</p>
-      <div class="meta">
-        <span class="badge">Live 60 FPS State-Space Sim</span>
-        <span class="badge">9 Defect Presets + Sweeps</span>
-        <span class="badge">Narrated Video (5:11 · VTT)</span>
-      </div>
-      <a class="open-btn" href="CMP/index.html" onclick="event.stopPropagation()">Open CMP Defect Lab →</a>
-    </div>
-
-    <div class="book-card card-video-lab" onclick="window.location.href='Failure/video_lab/index.html'">
-      <div class="book-icon" aria-hidden="true">🎬</div>
-      <h2 id="card10-title">Failure Analysis Physics Video Lab — Cross-Sectioning, SEM &amp; FIB</h2>
-      <p id="card10-sub">Narrated 24 FPS physics simulations with clickable chapter navigation: Part 1 covers metallographic cross-sectioning, Sanabria 60s SiC decay, 4-pad fluids &amp; Silica CMP; Part 2 covers DualBeam 54° coincidence, Immersion vs. Gemini field-free optics, Beam Decel vs. True Deconvolution, NanoVP &amp; GIS Pt curtaining.</p>
-      <div class="meta">
-        <span class="badge">Part 1: Cross-Section (4:22)</span>
-        <span class="badge">Part 2: SEM &amp; FIB (4:59)</span>
-        <span class="badge">17 Live Physics Sims</span>
-      </div>
-      <a class="open-btn" href="Failure/video_lab/index.html" onclick="event.stopPropagation()">Watch Video Lab →</a>
-    </div>
-
-    <div class="book-card card-hitachi" onclick="openViewer('hitachi')">
-      <div class="book-icon">🔬</div>
-      <h2 id="card6-title">Hitachi Semiconductor Analysis & Characterization Handbook</h2>
-      <p id="card6-sub">Comprehensive technical knowledge source covering STEM Z-contrast imaging, EDX detector principles, low-vacuum SEM charge suppression, Cathodoluminescence (CL) defect spectroscopy, EBSD crystallography, and FIB specimen preparation with 96 tagged images.</p>
-      <div class="meta">
-        <span class="badge">Ch. 1–6</span>
-        <span class="badge">Teal / Cyan</span>
-        <span class="badge">STEM·EDX·CL·EBSD·FIB</span>
-      </div>
-      <button class="open-btn card-open-btn" onclick="event.stopPropagation(); openViewer('hitachi')">Open Notes →</button>
-    </div>
-
-
-    <div class="book-card card-fa-ic" onclick="openViewer('fa-ic')">
-      <div class="book-icon">🔬</div>
-      <h2 id="card1-title">Failure Analysis of Integrated Circuits</h2>
-      <p id="card1-sub">Tools and Techniques — covering electrical fault isolation, physical analysis, sample preparation, chemical analysis (EDS, AES, SIMS, FTIR), and future FA directions.</p>
-      <div class="meta">
-        <span class="badge">Ch. 3–15</span>
-        <span class="badge">Deep Blue</span>
-        <span class="badge">FA·SEM·FIB·TEM</span>
-      </div>
-      <button class="open-btn card-open-btn" onclick="event.stopPropagation(); openViewer('fa-ic')">Open Notes →</button>
-    </div>
-
-    <div class="book-card card-bazu" onclick="openViewer('bazu')">
-      <div class="book-icon">📖</div>
-      <h2 id="card2-title">Failure Analysis — Bâzu (2011)</h2>
-      <p id="card2-sub">Comprehensive FA theory covering why, when, and how of failure analysis, FMEA, FTA, failure mechanisms in semiconductor devices, passive components, and optoelectronics.</p>
-      <div class="meta">
-        <span class="badge">Ch. 2–5</span>
-        <span class="badge">Dark Amethyst</span>
-        <span class="badge">FMEA·FTA·HCI·EM</span>
-      </div>
-      <button class="open-btn card-open-btn" onclick="event.stopPropagation(); openViewer(this.closest('.book-card').getAttribute('onclick').match(/'([^']+)'/)[1])">Open Notes →</button>
-    </div>
-
-    <div class="book-card card-packaging" onclick="openViewer('packaging')">
-      <div class="book-icon">📦</div>
-      <h2 id="card3-title">Reliability Technology for IC Packaging</h2>
-      <p id="card3-sub">IC packaging fundamentals covering basic functions, package types, material properties (electrical, thermal, CTE), failure mechanisms, and industry statistics.</p>
-      <div class="meta">
-        <span class="badge">Ch. 1–2</span>
-        <span class="badge">Forest Dark</span>
-        <span class="badge">Ceramic·Plastic·TSV</span>
-      </div>
-      <button class="open-btn card-open-btn" onclick="event.stopPropagation(); openViewer(this.closest('.book-card').getAttribute('onclick').match(/'([^']+)'/)[1])">Open Notes →</button>
-    </div>
-
-    <div class="book-card card-3d" onclick="openViewer('3d')">
-      <div class="book-icon">🏗️</div>
-      <h2 id="card4-title">3D Microelectronic Packaging</h2>
-      <p id="card4-sub">Complete 18-chapter handbook & visual atlas (433 figures & 52 tables): 3D architectures, TSV DRIE & Cu filling, micro-Raman stress, PFC atomistics, Cu protrusion, thinning/dicing, TCB/SAB/hybrid bonding, Cu nano-sintering, underfills/NCF, Pb-free solders & IMCs, electromigration, thermal cooling, ABF substrates, warpage/CPI, and 3D fault isolation & failure analysis.</p>
-      <div class="meta">
-        <span class="badge">Ch. 1–18 Complete</span>
-        <span class="badge">433 Figs · 52 Tables</span>
-        <span class="badge">TSV·TCB·Hybrid·EM·Thermal·FA</span>
-      </div>
-      <button class="open-btn card-open-btn" onclick="event.stopPropagation(); openViewer(this.closest('.book-card').getAttribute('onclick').match(/'([^']+)'/)[1])">Open Notes →</button>
-    </div>
-
-    <div class="book-card card-bruker-eds" onclick="openViewer('bruker-eds')">
-      <div class="book-icon">⚡</div>
-      <h2 id="card5-title">Bruker QUANTAX EDS Advanced Training</h2>
-      <p id="card5-sub">Comprehensive SEM/EDS Microanalysis — covering SDD detector physics, pulse processors, beam-matter interactions, interaction volumes, specimen prep, ZAF/Phi-Rho-Z quantification, and carbon anomaly analysis.</p>
-      <div class="meta">
-        <span class="badge">Modules 1–5</span>
-        <span class="badge">Electric Cyan</span>
-        <span class="badge">EDS·SDD·ZAF·SEM</span>
-      </div>
-      <button class="open-btn card-open-btn" onclick="event.stopPropagation(); openViewer(this.closest('.book-card').getAttribute('onclick').match(/'([^']+)'/)[1])">Open Notes →</button>
-    </div>
-
-    <div class="book-card card-aztec-eds" onclick="openViewer('aztec-eds-tem')">
-      <div class="book-icon">⚛️</div>
-      <h2 id="card7-title">Oxford AZtec EDS (TEM) Complete User Guide</h2>
-      <p id="card7-sub">Complete 130-page bilingual (English &amp; 中文) handbook covering TEM/EDS hardware &amp; detector setup, AZtecLive, AutoLock drift correction, Analyzer, Mass-Thickness, Point &amp; ID, Linescan, QuantMap/AutoPhaseMap, and Optimize with all 405 embedded visuals (281 crisp white-background screenshots, diagrams &amp; UI icons).</p>
-      <div class="meta">
-        <span class="badge">Ch. 1–16 Complete</span>
-        <span class="badge">Bilingual EN / 中文</span>
-        <span class="badge">TEM·AZtecLive·QuantMap</span>
-      </div>
-      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
-        <button class="open-btn card-open-btn" onclick="event.stopPropagation(); openViewer('aztec-eds-tem')">Open Notes →</button>
-        <a class="open-btn" style="background:rgba(59,130,246,0.22);color:#bfdbfe;border:1px solid #3b82f6;text-decoration:none;" href="AZtec_EDS_TEM/real_time_aid/index.html" onclick="event.stopPropagation()">🎬 Video Aid →</a>
-      </div>
-    </div>
+    <input class="hub-search" id="hub-search" type="search" placeholder="Filter studios (EUV, Etch, ALD, CMP, 3DFabric), labs, or books…" aria-label="Search semiconductor resources">
   </div>
+
+  <!-- PILLAR 1: 3D TSMC GIGAFAB & 7 INTERNAL EQUIPMENT STUDIOS -->
+  <section class="hub-section" data-pillar="fab">
+    <div class="hub-sec-head">
+      <h2>1. 300mm TSMC GigaFab &amp; 7 Internal Equipment Studios</h2>
+      <span>Walk the full 5-zone OpenUSD cleanroom, or step directly inside any equipment module’s live animated cutaway &amp; dossier</span>
+    </div>
+    <div class="book-grid">
+      <div class="book-card card-wafer-fab card-wide" onclick="window.location.href='wafer-fab/index.html'">
+        <div class="book-icon" aria-hidden="true">🏭</div>
+        <h2 id="card8-title">300mm TSMC-Benchmarked GigaFab — Interactive 3D Walkthrough &amp; 7 Equipment Studios</h2>
+        <p id="card8-sub">Explore a 49m × 22m OpenUSD cleanroom benchmarked against TSMC N2 / A16 SPR / A14 (5 zones, 22 TSMC in-house &amp; Tier-1 vendor systems, dual-tier Multi-Level Express OHT, and Zone 5 3DFabric™). Click any machine in the fab — or pick a studio pill below — to inspect live animated internal workings, exploded sub-assemblies, and dedicated engineering dossiers.</p>
+        <div class="meta">
+          <span class="badge">5-Zone GigaFab (WASD / Orbit)</span>
+          <span class="badge">TSMC In-House vs Tier-1 Vendors</span>
+          <span class="badge">7 Internal Cutaway Studios + Dossiers</span>
+        </div>
+        <div class="studio-pills" onclick="event.stopPropagation()">
+          <a class="studio-pill" href="wafer-fab/studio.html?module=euv">Z1 · EUV &amp; CNT Pellicle</a>
+          <a class="studio-pill" href="wafer-fab/studio.html?module=etch">Z2A · GAA &amp; Cryo Etch</a>
+          <a class="studio-pill" href="wafer-fab/studio.html?module=dep">Z2B · ALD &amp; SABRE 3D</a>
+          <a class="studio-pill cmp-pill" href="wafer-fab/cmp-lab.html">Z3A · 7-OEM CMP 3D Lab</a>
+          <a class="studio-pill" href="wafer-fab/studio.html?module=clean">Z3B · Wet Clean &amp; Marangoni</a>
+          <a class="studio-pill" href="wafer-fab/studio.html?module=metro">Z4 · CD-SEM, AI ADC &amp; OHT</a>
+          <a class="studio-pill" href="wafer-fab/studio.html?module=packaging">Z5 · 3DFabric (SoIC-X / CoWoS-L)</a>
+        </div>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;align-items:center;">
+          <a class="open-btn" href="wafer-fab/index.html" onclick="event.stopPropagation()">Enter 3D GigaFab Walkthrough →</a>
+          <a class="open-btn" style="background:rgba(16,185,129,0.22);color:#a7f3d0;border:1px solid #34d399;text-decoration:none;" href="wafer-fab/studio.html?module=euv" onclick="event.stopPropagation()">Open Internal Studios →</a>
+        </div>
+      </div>
+
+      <div class="book-card card-cmp-lab" onclick="window.location.href='wafer-fab/cmp-lab.html'">
+        <div class="book-icon" aria-hidden="true">⚙️</div>
+        <h2 id="card9-title">Zone 3A Hero Studio: 300mm CMP Polisher &amp; Vibration Isolation 3D Lab</h2>
+        <p id="card9-sub">Switch live across 7 collision-verified OpenUSD OEM CMP machines (AMAT Reflexion, Ebara F-REX, Hwatsing, KC Tech, ACM Ultra SFP, ACCRETECH/DISCO, Axus SiC), explode all sub-assemblies &amp; 4-layer slurry contact stacks, test 6 slurries, and simulate sub-fab VC-curves.</p>
+        <div class="meta">
+          <span class="badge">7 Switchable OEMs</span>
+          <span class="badge">Full Exploded USD + 6 Slurries</span>
+          <span class="badge">25-Source Research Dossier</span>
+        </div>
+        <a class="open-btn" href="wafer-fab/cmp-lab.html" onclick="event.stopPropagation()">Launch CMP 3D Studio →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PILLAR 2: INTERACTIVE SIMULATORS & PHYSICS VIDEO LABS -->
+  <section class="hub-section" data-pillar="labs">
+    <div class="hub-sec-head">
+      <h2>2. Interactive Physics Simulators &amp; Video Labs</h2>
+      <span>60 FPS state-space physics sandboxes, narrated 24 FPS process/FA video labs, and real-time TEM EDS engineering console</span>
+    </div>
+    <div class="book-grid">
+      <div class="book-card card-cmp-sim" onclick="window.location.href='CMP/index.html'">
+        <div class="book-icon" aria-hidden="true">🧪</div>
+        <h2 id="card11-title">CMP Process Physics &amp; Real-Time Defect State-Space Lab</h2>
+        <p id="card11-sub">Tune 12+ CMP process parameters (P, V, retaining ring, H₂O₂, BTA, pH, LPC tail, pad Shore D, conditioning, chatter) or inject custom state-space variables to watch Cu dishing, array erosion, micro-scratches, corrosion pits, Stribeck lubrication &amp; 300mm WIWNU% evolve at 60 FPS — paired with a 9-chapter 5:11 narrated physics video (including IPA Marangoni Dry vs. Traditional SRD).</p>
+        <div class="meta">
+          <span class="badge">Live 60 FPS State-Space Sim</span>
+          <span class="badge">9 Defect Presets + Sweeps</span>
+          <span class="badge">Narrated Video (5:11 · VTT)</span>
+        </div>
+        <a class="open-btn" href="CMP/index.html" onclick="event.stopPropagation()">Open CMP Defect Lab →</a>
+      </div>
+
+      <div class="book-card card-video-lab" onclick="window.location.href='Failure/video_lab/index.html'">
+        <div class="book-icon" aria-hidden="true">🎬</div>
+        <h2 id="card10-title">Failure Analysis Physics Video Lab — Cross-Sectioning, SEM &amp; FIB</h2>
+        <p id="card10-sub">Narrated 24 FPS physics simulations with clickable chapter navigation: Part 1 covers metallographic cross-sectioning, Sanabria 60s SiC decay, 4-pad fluids &amp; Silica CMP; Part 2 covers DualBeam 54° coincidence, Immersion vs. Gemini field-free optics, Beam Decel vs. True Deconvolution, NanoVP &amp; GIS Pt curtaining.</p>
+        <div class="meta">
+          <span class="badge">Part 1: Cross-Section (4:22)</span>
+          <span class="badge">Part 2: SEM &amp; FIB (4:59)</span>
+          <span class="badge">17 Live Physics Sims</span>
+        </div>
+        <a class="open-btn" href="Failure/video_lab/index.html" onclick="event.stopPropagation()">Watch Video Lab →</a>
+      </div>
+
+      <div class="book-card card-aztec-eds" onclick="window.location.href='AZtec_EDS_TEM/real_time_aid/index.html'">
+        <div class="book-icon" aria-hidden="true">⚛️</div>
+        <h2>Oxford AZtec EDS (TEM) Real-Time Engineering Console</h2>
+        <p>Live decision triage, MiniQuant parameter advisors, pre-flight TEM session checklists, and narrated micro-videos grounded in the Oxford Instruments AZtec EDS (TEM) guide.</p>
+        <div class="meta">
+          <span class="badge">Symptom Triage</span>
+          <span class="badge">MiniQuant Advisor</span>
+          <span class="badge">100% Offline Ready</span>
+        </div>
+        <a class="open-btn" href="AZtec_EDS_TEM/real_time_aid/index.html" onclick="event.stopPropagation()">Open AZtec Console →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PILLAR 3: TECHNICAL REFERENCE HANDBOOKS (7 BOOKS) -->
+  <section class="hub-section" data-pillar="books">
+    <div class="hub-sec-head">
+      <h2>3. Technical Reference Handbooks (7 Complete Guides)</h2>
+      <span>Waterfall Markdown &amp; Snippet Card views, embedded figures, KaTeX equations, Mermaid diagrams &amp; bilingual EN/中文 toggle</span>
+    </div>
+    <div class="book-grid">
+      <div class="book-card card-3d" onclick="openViewer('3d')">
+        <div class="book-icon">🏗️</div>
+        <h2 id="card4-title">3D Microelectronic Packaging</h2>
+        <p id="card4-sub">Complete 18-chapter handbook &amp; visual atlas (433 figures &amp; 52 tables): 3D architectures, TSV DRIE &amp; Cu filling, micro-Raman stress, PFC atomistics, Cu protrusion, thinning/dicing, TCB/SAB/hybrid bonding, Cu nano-sintering, underfills/NCF, Pb-free solders &amp; IMCs, electromigration, thermal cooling, ABF substrates, warpage/CPI, and 3D fault isolation &amp; failure analysis.</p>
+        <div class="meta">
+          <span class="badge">Ch. 1–18 Complete</span>
+          <span class="badge">433 Figs · 52 Tables</span>
+          <span class="badge">TSV·TCB·Hybrid·EM·Thermal·FA</span>
+        </div>
+        <button class="open-btn card-open-btn" onclick="event.stopPropagation(); openViewer('3d')">Open Notes →</button>
+      </div>
+
+      <div class="book-card card-hitachi" onclick="openViewer('hitachi')">
+        <div class="book-icon">🔬</div>
+        <h2 id="card6-title">Hitachi Semiconductor Analysis &amp; Characterization Handbook</h2>
+        <p id="card6-sub">Comprehensive technical knowledge source covering STEM Z-contrast imaging, EDX detector principles, low-vacuum SEM charge suppression, Cathodoluminescence (CL) defect spectroscopy, EBSD crystallography, and FIB specimen preparation with 96 tagged images.</p>
+        <div class="meta">
+          <span class="badge">Ch. 1–6</span>
+          <span class="badge">Teal / Cyan</span>
+          <span class="badge">STEM·EDX·CL·EBSD·FIB</span>
+        </div>
+        <button class="open-btn card-open-btn" onclick="event.stopPropagation(); openViewer('hitachi')">Open Notes →</button>
+      </div>
+
+      <div class="book-card card-fa-ic" onclick="openViewer('fa-ic')">
+        <div class="book-icon">🔬</div>
+        <h2 id="card1-title">Failure Analysis of Integrated Circuits</h2>
+        <p id="card1-sub">Tools and Techniques — covering electrical fault isolation, physical analysis, sample preparation, chemical analysis (EDS, AES, SIMS, FTIR), and future FA directions.</p>
+        <div class="meta">
+          <span class="badge">Ch. 3–15</span>
+          <span class="badge">Deep Blue</span>
+          <span class="badge">FA·SEM·FIB·TEM</span>
+        </div>
+        <button class="open-btn card-open-btn" onclick="event.stopPropagation(); openViewer('fa-ic')">Open Notes →</button>
+      </div>
+
+      <div class="book-card card-bazu" onclick="openViewer('bazu')">
+        <div class="book-icon">📖</div>
+        <h2 id="card2-title">Failure Analysis — Bâzu (2011)</h2>
+        <p id="card2-sub">Comprehensive FA theory covering why, when, and how of failure analysis, FMEA, FTA, failure mechanisms in semiconductor devices, passive components, and optoelectronics.</p>
+        <div class="meta">
+          <span class="badge">Ch. 2–5</span>
+          <span class="badge">Dark Amethyst</span>
+          <span class="badge">FMEA·FTA·HCI·EM</span>
+        </div>
+        <button class="open-btn card-open-btn" onclick="event.stopPropagation(); openViewer('bazu')">Open Notes →</button>
+      </div>
+
+      <div class="book-card card-packaging" onclick="openViewer('packaging')">
+        <div class="book-icon">📦</div>
+        <h2 id="card3-title">Reliability Technology for IC Packaging</h2>
+        <p id="card3-sub">IC packaging fundamentals covering basic functions, package types, material properties (electrical, thermal, CTE), failure mechanisms, and industry statistics.</p>
+        <div class="meta">
+          <span class="badge">Ch. 1–2</span>
+          <span class="badge">Forest Dark</span>
+          <span class="badge">Ceramic·Plastic·TSV</span>
+        </div>
+        <button class="open-btn card-open-btn" onclick="event.stopPropagation(); openViewer('packaging')">Open Notes →</button>
+      </div>
+
+      <div class="book-card card-bruker-eds" onclick="openViewer('bruker-eds')">
+        <div class="book-icon">⚡</div>
+        <h2 id="card5-title">Bruker QUANTAX EDS Advanced Training</h2>
+        <p id="card5-sub">Comprehensive SEM/EDS Microanalysis — covering SDD detector physics, pulse processors, beam-matter interactions, interaction volumes, specimen prep, ZAF/Phi-Rho-Z quantification, and carbon anomaly analysis.</p>
+        <div class="meta">
+          <span class="badge">Modules 1–5</span>
+          <span class="badge">Electric Cyan</span>
+          <span class="badge">EDS·SDD·ZAF·SEM</span>
+        </div>
+        <button class="open-btn card-open-btn" onclick="event.stopPropagation(); openViewer('bruker-eds')">Open Notes →</button>
+      </div>
+
+      <div class="book-card card-aztec-eds" onclick="openViewer('aztec-eds-tem')">
+        <div class="book-icon">⚛️</div>
+        <h2 id="card7-title">Oxford AZtec EDS (TEM) Complete User Guide</h2>
+        <p id="card7-sub">Complete 130-page bilingual (English &amp; 中文) handbook covering TEM/EDS hardware &amp; detector setup, AZtecLive, AutoLock drift correction, Analyzer, Mass-Thickness, Point &amp; ID, Linescan, QuantMap/AutoPhaseMap, and Optimize with all 405 embedded visuals (281 crisp white-background screenshots, diagrams &amp; UI icons).</p>
+        <div class="meta">
+          <span class="badge">Ch. 1–16 Complete</span>
+          <span class="badge">Bilingual EN / 中文</span>
+          <span class="badge">TEM·AZtecLive·QuantMap</span>
+        </div>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
+          <button class="open-btn card-open-btn" onclick="event.stopPropagation(); openViewer('aztec-eds-tem')">Open Notes →</button>
+          <a class="open-btn" style="background:rgba(59,130,246,0.22);color:#bfdbfe;border:1px solid #3b82f6;text-decoration:none;" href="AZtec_EDS_TEM/real_time_aid/index.html" onclick="event.stopPropagation()">🎬 Video Aid →</a>
+        </div>
+      </div>
+    </div>
+  </section>
   <footer class="landing-footer">
     <span>Semiconductor Reading Notes · Technical Reference Library</span>
     <button class="dock-fb-btn" onclick="openModal(activeBook || 'fa-ic')" title="Provide Feedback, Corrections or Reader Notes">💬 Feedback &amp; Notes</button>
@@ -3531,7 +3611,38 @@ document.getElementById('modalOverlay').addEventListener('click', e => { if(e.ta
       }
     }
   } catch (e) { console.warn('Book deep-link init skipped:', e); }
+
+  // Consolidated Landing Hub Pillar Tabs + Instant Search
+  let activeHubPillar = 'all';
+  function applyHubFilters() {
+    const q = (document.getElementById('hub-search')?.value || '').trim().toLowerCase();
+    document.querySelectorAll('.hub-section').forEach((sec) => {
+      const pillarMatch = activeHubPillar === 'all' || sec.dataset.pillar === activeHubPillar;
+      let visibleCards = 0;
+      sec.querySelectorAll('.book-card').forEach((card) => {
+        const textMatch = !q || card.textContent.toLowerCase().includes(q);
+        const show = pillarMatch && textMatch;
+        card.classList.toggle('search-hidden', !show);
+        if (show) visibleCards++;
+      });
+      sec.classList.toggle('hidden', !pillarMatch || (q.length > 0 && visibleCards === 0));
+    });
+  }
+  document.querySelectorAll('#hub-tabs .hub-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeHubPillar = btn.dataset.hub;
+      document.querySelectorAll('#hub-tabs .hub-tab').forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      applyHubFilters();
+    });
+  });
+  const hubSearch = document.getElementById('hub-search');
+  if (hubSearch) hubSearch.addEventListener('input', applyHubFilters);
 })();
 </script>
+<script src="shared/nav.js"></script>
 </body>
 </html>

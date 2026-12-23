@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>300mm GigaFab — Interactive Internal Equipment Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23050f20' stroke='%2334d399' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2338bdf8'/%3E%3C/svg%3E">
+<script src="../vendor/marked/marked.min.js"></script>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<script defer src="../vendor/katex/contrib/auto-render.min.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/three.module.min.js",
+    "three/addons/": "../vendor/three/"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #050f20;
+    --panel: rgba(8, 19, 38, 0.92);
+    --panel-solid: #0a182f;
+    --panel-elev: #112545;
+    --border: rgba(56, 189, 248, 0.25);
+    --border-strong: rgba(56, 189, 248, 0.58);
+    --text: #e6eef8;
+    --muted: #93aac7;
+    --accent: #38bdf8;
+    --emerald: #34d399;
+    --amber: #f59e0b;
+    --violet: #a78bfa;
+    --danger: #f87171;
+    --shadow: 0 12px 32px rgba(2, 8, 20, 0.58);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    font-size: 13.5px; -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  #canvas-wrap { position: fixed; inset: 0; background: radial-gradient(circle at 42% 40%, #112645 0%, #050f20 78%); }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+  /* TOP BAR */
+  .topbar {
+    position: fixed; top: 10px; left: 10px; right: 10px; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 10px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; backdrop-filter: blur(12px); box-shadow: var(--shadow); flex-wrap: wrap;
+  }
+  .brand-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+  .nav-link {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 7px;
+    background: rgba(56, 189, 248, 0.11); border: 1px solid var(--border); color: var(--accent);
+    text-decoration: none; font-weight: 600; font-size: 11.5px; white-space: nowrap; transition: all 0.15s;
+  }
+  .nav-link:hover { background: rgba(56, 189, 248, 0.24); border-color: var(--border-strong); }
+  .nav-link.gold { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+  .brand-title { display: flex; flex-direction: column; line-height: 1.18; min-width: 0; }
+  .brand-title strong { font-size: 13px; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 440px; }
+  .brand-title span { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 440px; }
+
+  .toolbar-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .hud-btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; min-height: 32px;
+    border-radius: 7px; border: 1px solid var(--border); background: rgba(17, 37, 69, 0.78);
+    color: var(--text); font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .hud-btn:hover { background: rgba(28, 56, 100, 0.94); border-color: var(--border-strong); }
+  .hud-btn.active { background: var(--accent); color: #051122; border-color: var(--accent); }
+  .hud-btn.emerald { border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7; }
+  .hud-btn.emerald:hover { background: rgba(16, 185, 129, 0.22); }
+  .kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px;
+    padding: 1px 4px; border-radius: 4px; background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .hud-btn.active .kbd { background: rgba(0, 0, 0, 0.14); border-color: rgba(0, 0, 0, 0.24); }
+
+  /* FLOATING TOP-LEFT MECHANISM CONTROL BAR */
+  .mech-bar {
+    position: fixed; top: 64px; left: 10px; z-index: 26;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding: 6px 9px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; backdrop-filter: blur(10px); box-shadow: var(--shadow);
+    max-width: calc(100vw - 418px);
+  }
+  .variant-select {
+    padding: 5px 8px; min-height: 32px; border-radius: 7px;
+    border: 1px solid rgba(52, 211, 153, 0.52); background: rgba(6, 22, 46, 0.94);
+    color: #e0f2fe; font-size: 11.5px; font-weight: 700; cursor: pointer; max-width: 280px;
+  }
+  .explode-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; min-height: 32px;
+    border-radius: 7px; border: 1px solid rgba(245, 158, 11, 0.45);
+    background: rgba(17, 37, 69, 0.8); font-size: 11px; font-weight: 700; color: #fde68a;
+  }
+  .explode-pill input[type="range"] { width: 82px; accent-color: var(--amber); cursor: pointer; }
+  .exp-pct { font-family: ui-monospace, monospace; min-width: 32px; text-align: right; color: #fef3c7; }
+
+  /* LIVE PHYSICS BANNER (BOTTOM-LEFT) */
+  .live-banner {
+    position: fixed; left: 10px; bottom: 62px; z-index: 23;
+    width: 390px; max-width: calc(100vw - 420px);
+    padding: 9px 12px; border-radius: 11px;
+    background: rgba(7, 20, 40, 0.90); border: 1px solid var(--border);
+    backdrop-filter: blur(12px); box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .live-banner-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .live-banner-title { font-size: 11.5px; font-weight: 800; color: #f8fafc; letter-spacing: 0.02em; }
+  .live-kpi-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .kpi-chip {
+    background: rgba(12, 31, 60, 0.85); border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 7px; padding: 5px 8px; display: flex; flex-direction: column; gap: 1px;
+  }
+  .kpi-chip label { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .kpi-chip strong { font-size: 12px; font-family: ui-monospace, monospace; }
+  .kpi-chip strong.cyan { color: #7dd3fc; }
+  .kpi-chip strong.emerald { color: #6ee7b7; }
+  .kpi-chip strong.amber { color: #fcd34d; }
+
+  /* RIGHT DRAWER */
+  .drawer {
+    position: fixed; top: 64px; right: 10px; bottom: 62px; z-index: 25;
+    width: 386px; max-width: calc(100vw - 20px);
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    backdrop-filter: blur(14px); box-shadow: var(--shadow);
+    display: flex; flex-direction: column; overflow: hidden;
+    transition: transform 0.22s ease, opacity 0.22s ease;
+  }
+  .drawer.collapsed { transform: translateX(calc(100% + 16px)); opacity: 0; pointer-events: none; }
+  .drawer-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    background: rgba(5, 14, 28, 0.72); border-bottom: 1px solid var(--border);
+  }
+  .drawer-tab {
+    padding: 10px 6px; border: none; background: transparent; color: var(--muted);
+    font-size: 11.5px; font-weight: 700; cursor: pointer; border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .drawer-tab:hover { color: #e0f2fe; }
+  .drawer-tab.active { color: var(--emerald); border-bottom-color: var(--emerald); background: rgba(52, 211, 153, 0.08); }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+  /* PART CARDS & INSPECTOR */
+  .part-detail {
+    background: linear-gradient(150deg, rgba(12, 34, 58, 0.92), rgba(7, 21, 38, 0.96));
+    border: 1px solid rgba(52, 211, 153, 0.42); border-radius: 10px; padding: 11px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .part-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+  .part-detail-title { font-size: 13.5px; font-weight: 800; color: #f8fafc; line-height: 1.3; }
+  .part-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .meta-box {
+    background: rgba(5, 15, 32, 0.7); border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 7px; padding: 6px 8px;
+  }
+  .meta-box label { display: block; font-size: 9.5px; text-transform: uppercase; color: var(--muted); }
+  .meta-box strong { font-size: 11.2px; color: #e0f2fe; display: block; margin-top: 2px; line-height: 1.3; }
+  .detail-note { font-size: 11.8px; color: #cbd5e1; line-height: 1.48; }
+  .detail-callout {
+    font-size: 11.3px; line-height: 1.45; padding: 7px 9px; border-radius: 7px;
+    background: rgba(16, 185, 129, 0.1); border-left: 3px solid var(--emerald); color: #d1fae5;
+  }
+  .detail-fail {
+    font-size: 11.2px; line-height: 1.44; padding: 7px 9px; border-radius: 7px;
+    background: rgba(248, 113, 113, 0.1); border-left: 3px solid var(--danger); color: #fecaca;
+  }
+
+  .part-list { display: flex; flex-direction: column; gap: 6px; }
+  .part-item {
+    display: flex; align-items: center; gap: 8px; padding: 8px 9px; border-radius: 9px;
+    background: rgba(12, 29, 56, 0.72); border: 1px solid rgba(56, 189, 248, 0.18);
+    cursor: pointer; transition: all 0.15s; text-align: left; width: 100%; color: inherit;
+  }
+  .part-item:hover { border-color: var(--border-strong); background: rgba(18, 43, 80, 0.88); }
+  .part-item.active { border-color: var(--emerald); background: rgba(16, 185, 129, 0.14); }
+  .part-orb-sm {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #0ea5e9, #34d399); color: #041921;
+    font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 900;
+  }
+  .part-item-info { flex: 1; min-width: 0; }
+  .part-item-info strong { display: block; font-size: 12px; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .part-item-info span { display: block; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .own-badge {
+    display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+    font-size: 10px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
+  }
+  .own-badge.inhouse { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.55); }
+  .own-badge.codev { background: rgba(245, 158, 11, 0.20); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.5); }
+  .own-badge.vendor { background: rgba(56, 189, 248, 0.16); color: #93c5fd; border: 1px solid rgba(56, 189, 248, 0.42); }
+
+  /* LIVE CONTROLS TAB */
+  .ctrl-card {
+    background: rgba(11, 28, 52, 0.8); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 11px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .slider-row { display: flex; flex-direction: column; gap: 3px; }
+  .slider-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; }
+  .slider-head label { font-weight: 700; color: #e2e8f0; }
+  .slider-val { font-family: ui-monospace, monospace; font-weight: 800; color: #7dd3fc; }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--emerald); cursor: pointer; }
+  .slider-desc { font-size: 10.5px; color: var(--muted); line-height: 1.35; }
+  .cta-stack { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .btn-primary {
+    padding: 7px 11px; border-radius: 8px; border: none; font-size: 11.5px; font-weight: 800;
+    background: linear-gradient(135deg, #10b981, #34d399); color: #041d15; cursor: pointer; text-decoration: none;
+  }
+  .btn-secondary {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: rgba(17, 37, 69, 0.8); color: #bae6fd; font-size: 11.5px; font-weight: 700;
+    cursor: pointer; text-decoration: none;
+  }
+  .btn-secondary:hover { border-color: var(--accent); background: rgba(30, 58, 102, 0.9); }
+
+  /* FLOATING 3D PART CALLOUT ORBS */
+  #parts-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 16; overflow: hidden; }
+  .part-hotspot {
+    position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 3px;
+    border-radius: 999px; background: rgba(5, 18, 36, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.72); color: #e0f2fe;
+    font-size: 10.8px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); transition: transform 0.14s, border-color 0.14s;
+  }
+  .part-hotspot:hover, .part-hotspot.selected {
+    transform: translate(-50%, -55%) scale(1.06); border-color: var(--emerald);
+    background: rgba(7, 38, 52, 0.98); z-index: 20;
+  }
+  .part-hotspot.inhouse { border-color: rgba(52, 211, 153, 0.82); color: #d1fae5; }
+  .part-hotspot.codev { border-color: rgba(245, 158, 11, 0.82); color: #fef3c7; }
+  .part-orb {
+    width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #38bdf8, #34d399); color: #041822;
+    font-family: ui-monospace, monospace; font-size: 10px; font-weight: 900;
+  }
+  .part-hotspot.inhouse .part-orb { background: linear-gradient(135deg, #10b981, #34d399); }
+  .part-hotspot.codev .part-orb { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+
+  /* BOTTOM MODULE SWITCHER DOCK */
+  .bottom-dock {
+    position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 26;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none;
+  }
+  .module-strip {
+    pointer-events: auto; display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    padding: 5px 7px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; backdrop-filter: blur(12px); box-shadow: var(--shadow);
+  }
+  .mod-btn {
+    padding: 5px 9px; border-radius: 7px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 700;
+    cursor: pointer; text-decoration: none; white-space: nowrap; transition: all 0.15s;
+  }
+  .mod-btn:hover { color: #f8fafc; background: rgba(56, 189, 248, 0.14); }
+  .mod-btn.active { background: var(--emerald); color: #042016; border-color: var(--emerald); }
+  .mod-btn.cmp-link { color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.10); }
+  .mod-btn.cmp-link:hover { background: rgba(245, 158, 11, 0.24); }
+
+  .hint-pill {
+    pointer-events: auto; padding: 6px 11px; border-radius: 10px;
+    background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+    font-size: 11px; backdrop-filter: blur(10px); white-space: nowrap;
+  }
+
+  /* DOSSIER MODAL */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 60; display: none;
+    align-items: center; justify-content: center; padding: 16px;
+    background: rgba(3, 10, 22, 0.78); backdrop-filter: blur(8px);
+  }
+  .modal-backdrop.open { display: flex; }
+  .dossier-card {
+    width: 100%; max-width: 920px; height: 86vh; display: flex; flex-direction: column;
+    background: #081529; border: 1px solid var(--border-strong); border-radius: 14px;
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.78); overflow: hidden;
+  }
+  .dossier-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 13px 18px; background: #0c213f; border-bottom: 1px solid var(--border);
+  }
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); font-size: 19px; cursor: pointer;
+  }
+  .modal-close:hover { color: #fff; border-color: var(--danger); }
+  .dossier-body {
+    flex: 1; overflow-y: auto; padding: 20px 24px; color: #dbeafe; line-height: 1.65; font-size: 13.5px;
+  }
+  .dossier-body h1 { font-size: 19px; color: #f8fafc; margin-bottom: 10px; }
+  .dossier-body h2 { font-size: 15.5px; color: #6ee7b7; margin: 18px 0 8px; padding-bottom: 5px; border-bottom: 1px solid rgba(56, 189, 248, 0.22); }
+  .dossier-body p { margin-bottom: 10px; }
+  .dossier-body ul, .dossier-body ol { margin: 0 0 12px 20px; }
+  .dossier-body li { margin-bottom: 5px; }
+  .dossier-body blockquote { border-left: 3px solid var(--emerald); background: rgba(16, 185, 129, 0.08); padding: 9px 13px; border-radius: 6px; margin-bottom: 12px; color: #d1fae5; font-size: 12.5px; }
+  .dossier-body table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12.2px; }
+  .dossier-body th, .dossier-body td { border: 1px solid rgba(56, 189, 248, 0.25); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .dossier-body th { background: rgba(14, 42, 74, 0.85); color: #7dd3fc; }
+  .dossier-body code { background: rgba(56, 189, 248, 0.14); padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12px; color: #bae6fd; }
+  .dossier-body a { color: #38bdf8; }
+
+  @media (max-width: 960px) {
+    .live-banner, .hint-pill { display: none; }
+    .mech-bar { max-width: calc(100vw - 20px); }
+    .drawer { width: calc(100vw - 20px); }
+  }
+</style>
+</head>
+<body>
+
+<div id="canvas-wrap" aria-label="Interactive 3D Equipment Internal Workings Viewport"></div>
+<div id="parts-overlay" aria-label="Clickable 3D Internal Part Hotspots"></div>
+
+<!-- TOP HUD BAR -->
+<header class="topbar" role="banner">
+  <div class="brand-group">
+    <a class="nav-link gold" id="btn-back-fab" href="./index.html" title="Return to the 5-Zone 300mm GigaFab Walkthrough">← 3D GigaFab</a>
+    <div id="suite-nav-mount"></div>
+    <div class="brand-title">
+      <strong id="studio-title">Loading Equipment Studio…</strong>
+      <span id="studio-sub">Interactive Internal Cutaway · Live Process Motion · Parts Dossier</span>
+    </div>
+  </div>
+  <div class="toolbar-group">
+    <button class="hud-btn active" id="btn-cutaway" title="Toggle semi-transparent outer chassis cutaway">Cutaway <span class="kbd">C</span></button>
+    <button class="hud-btn active" id="btn-play" title="Pause or resume internal process animation">Live Motion <span class="kbd">Space</span></button>
+    <button class="hud-btn active" id="btn-labels" title="Toggle 3D internal part labels">Parts <span class="kbd">I</span></button>
+    <button class="hud-btn emerald" id="btn-dossier" title="Open engineering dossier for this module">Module Dossier <span class="kbd">D</span></button>
+    <button class="hud-btn" id="btn-reset-cam" title="Reset studio camera view">Reset View</button>
+    <button class="hud-btn" id="btn-toggle-drawer" title="Toggle parts breakdown drawer">Inspector</button>
+  </div>
+</header>
+
+<!-- FLOATING MECHANISM CONTROLS (TOP-LEFT) -->
+<div class="mech-bar" id="mech-bar">
+  <select class="variant-select" id="variant-select" aria-label="Switch OEM or TSMC proprietary equipment variant"></select>
+  <label class="explode-pill" for="explode-slider" title="Explode internal sub-assemblies along engineering axes">
+    Explode
+    <input id="explode-slider" type="range" min="0" max="100" value="0">
+    <span class="exp-pct" id="explode-pct">0%</span>
+  </label>
+</div>
+
+<!-- LIVE TELEMETRY BANNER (BOTTOM-LEFT) -->
+<div class="live-banner" id="live-banner">
+  <div class="live-banner-head">
+    <span class="live-banner-title" id="banner-variant-name">Active Variant</span>
+    <span class="own-badge vendor" id="banner-owner-badge">Tier-1 Vendor</span>
+  </div>
+  <div class="live-kpi-row" id="live-kpi-row"></div>
+</div>
+
+<!-- RIGHT INSPECTOR & PARTS DRAWER -->
+<aside class="drawer" id="drawer" aria-label="Equipment internal parts breakdown and live controls">
+  <div class="drawer-tabs" role="tablist">
+    <button class="drawer-tab active" id="tab-parts" role="tab" aria-selected="true">Parts (7)</button>
+    <button class="drawer-tab" id="tab-controls" role="tab" aria-selected="false">Live Physics</button>
+    <button class="drawer-tab" id="tab-tsmc" role="tab" aria-selected="false">Fab &amp; TSMC</button>
+  </div>
+
+  <!-- TAB 1: PARTS BREAKDOWN -->
+  <div class="drawer-body" id="panel-parts">
+    <div class="part-detail" id="part-detail-card"></div>
+    <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);margin-top:2px;">Click Any Internal Sub-Assembly to Focus</div>
+    <div class="part-list" id="part-list"></div>
+  </div>
+
+  <!-- TAB 2: LIVE PHYSICS CONTROLS -->
+  <div class="drawer-body" id="panel-controls" style="display:none;">
+    <div class="ctrl-card">
+      <div style="font-size:12px;font-weight:800;color:#6ee7b7;">Interactive Process Parameters</div>
+      <div id="sliders-container" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <div class="cta-stack">
+        <button class="btn-secondary" id="btn-quick-explode">Explode 65%</button>
+        <button class="btn-secondary" id="btn-quick-assemble">Assemble 0%</button>
+        <button class="btn-primary" id="btn-ctrl-dossier">Open Full Dossier (D)</button>
+      </div>
+    </div>
+    <div class="ctrl-card" id="variant-summary-card"></div>
+  </div>
+
+  <!-- TAB 3: TSMC & FAB CONTEXT -->
+  <div class="drawer-body" id="panel-tsmc" style="display:none;">
+    <div class="ctrl-card" id="tsmc-context-card"></div>
+    <div class="ctrl-card">
+      <div style="font-size:12px;font-weight:800;color:#7dd3fc;">Connected Repository Handbooks &amp; Labs</div>
+      <div id="related-links-list" class="cta-stack"></div>
+    </div>
+  </div>
+</aside>
+
+<!-- BOTTOM MODULE SWITCHER DOCK -->
+<div class="bottom-dock">
+  <nav class="module-strip" id="module-strip" aria-label="Switch 3D equipment studio module"></nav>
+  <div class="hint-pill">Drag: Orbit · Right-Drag: Pan · Scroll: Zoom · Click p1–p7 to inspect internals</div>
+</div>
+
+<!-- MODULE DOSSIER MODAL -->
+<div class="modal-backdrop" id="dossier-modal" role="dialog" aria-modal="true" aria-labelledby="dossier-title">
+  <div class="dossier-card">
+    <div class="dossier-head">
+      <div>
+        <h2 id="dossier-title" style="font-size:15px;color:#f8fafc;">Module Engineering Dossier</h2>
+        <span id="dossier-sub" style="font-size:11px;color:var(--muted);">Internal physics, part breakdown, TSMC benchmark &amp; failure modes</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <a class="nav-link" id="dossier-raw-link" href="./dossiers/euv_litho.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a>
+        <button class="modal-close" id="btn-dossier-close" aria-label="Close dossier">×</button>
+      </div>
+    </div>
+    <div class="dossier-body" id="dossier-body">Loading module dossier…</div>
+  </div>
+</div>
+
+<script src="../shared/nav.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { STUDIO_MODULES, STUDIO_ORDER } from './studio_data.js';
+
+// =========================================================================
+// 1. THREE.JS STUDIO STAGE & MATERIAL PALETTE
+// =========================================================================
+const wrap = document.getElementById('canvas-wrap');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050f20);
+scene.fog = new THREE.FogExp2(0x050f20, 0.022);
+
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.08, 120);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+wrap.appendChild(renderer.domElement);
+
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.enableDamping = true;
+orbit.dampingFactor = 0.075;
+orbit.screenSpacePanning = true;
+orbit.minDistance = 1.2;
+orbit.maxDistance = 18.0;
+
+// Cleanroom Lab Lighting
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.95));
+const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.35);
+keyLight.position.set(6, 10, 7);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+scene.add(keyLight);
+const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.7);
+rimLight.position.set(-7, 5, -6);
+scene.add(rimLight);
+const accentPoint = new THREE.PointLight(0x34d399, 10, 14, 1.6);
+accentPoint.position.set(0, 3.6, 1.5);
+scene.add(accentPoint);
+
+// Architectural Studio Pedestal Floor
+const floorGroup = new THREE.Group();
+const pedestal = new THREE.Mesh(
+  new THREE.CylinderGeometry(4.4, 4.7, 0.18, 48),
+  new THREE.MeshStandardMaterial({ color: 0x0b1a30, roughness: 0.55, metalness: 0.4 })
+);
+pedestal.position.y = -0.09;
+pedestal.receiveShadow = true;
+floorGroup.add(pedestal);
+const pedestalRing = new THREE.Mesh(
+  new THREE.TorusGeometry(4.42, 0.03, 12, 64),
+  new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+);
+pedestalRing.rotation.x = Math.PI / 2;
+pedestalRing.position.y = 0.01;
+floorGroup.add(pedestalRing);
+const grid = new THREE.GridHelper(16, 32, 0x1e3a5f, 0x0f223d);
+grid.position.y = -0.17;
+floorGroup.add(grid);
+scene.add(floorGroup);
+
+// Shared PBR Material Factory
+const MAT = {
+  chassis: () => new THREE.MeshPhysicalMaterial({ color: 0xd8e2ec, roughness: 0.35, metalness: 0.25, transparent: true, opacity: 0.15, depthWrite: false, side: THREE.DoubleSide }),
+  steel:   new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.28, metalness: 0.82 }),
+  dark:    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.65 }),
+  graphite:new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.55, metalness: 0.4 }),
+  ceramic: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.38, metalness: 0.08 }),
+  copper:  new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.22, metalness: 0.92 }),
+  gold:    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.18, metalness: 0.95 }),
+  wafer:   new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.14, metalness: 0.85, emissive: 0x0b1f4d, emissiveIntensity: 0.35 }),
+  emerald: new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.25, metalness: 0.35, emissive: 0x059669, emissiveIntensity: 0.4 }),
+  cyanGlow:new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.1, emissive: 0x38bdf8, emissiveIntensity: 0.85, transparent: true, opacity: 0.82 }),
+  violetGlow:new THREE.MeshStandardMaterial({ color: 0xa78bfa, roughness: 0.2, emissive: 0x8b5cf6, emissiveIntensity: 1.1, transparent: true, opacity: 0.72 }),
+  amberGlow:new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.2, emissive: 0xf59e0b, emissiveIntensity: 1.0, transparent: true, opacity: 0.78 }),
+  glass:   new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, roughness: 0.08, metalness: 0.05, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide }),
+};
+
+function makeBox(w, h, d, mat, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+function makeCyl(rt, rb, h, mat, x = 0, y = 0, z = 0, seg = 28) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+function makeWaferDisc(r = 0.42, x = 0, y = 0, z = 0) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  g.add(makeCyl(r, r, 0.024, MAT.wafer, 0, 0, 0, 36));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(r * 0.15, r * 0.94, 24), new THREE.MeshBasicMaterial({ color: 0x60a5fa, wireframe: true, transparent: true, opacity: 0.45 }));
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.014;
+  g.add(ring);
+  return g;
+}
+
+// =========================================================================
+// 2. PROCEDURAL LIVE-ANIMATED 3D INTERNAL MODULE BUILDERS (ALL 6 MODULES)
+// =========================================================================
+let activeModuleKey = 'euv';
+let activeVariantId = null;
+let activePartId = 'p1';
+let cutawayOn = true;
+let isPlaying = true;
+let showLabels = true;
+let explodeFactor = 0.0;
+let paramState = { p1: 350, p2: 33, p3: 220 };
+
+const machineRoot = new THREE.Group();
+scene.add(machineRoot);
+
+const highlightBox = new THREE.BoxHelper(new THREE.Object3D(), 0x34d399);
+highlightBox.visible = false;
+scene.add(highlightBox);
+
+let partsById = new Map();
+let chassisMeshes = [];
+let hotspotItems = [];
+let activeAnimator = () => {};
+let glideAnim = null;
+
+function registerPart(id, basePos, explodeVec, labelOffset = [0, 0.45, 0]) {
+  const g = new THREE.Group();
+  g.name = `Part_${id}`;
+  g.position.set(...basePos);
+  g.userData.basePos = new THREE.Vector3(...basePos);
+  g.userData.explodeVec = new THREE.Vector3(...explodeVec);
+  g.userData.labelOffset = new THREE.Vector3(...labelOffset);
+  machineRoot.add(g);
+  partsById.set(id, g);
+  return g;
+}
+
+function addChassisShell(w, h, d, x, y, z, colorHex = 0xd8e2ec) {
+  const mat = MAT.chassis();
+  mat.color.setHex(colorHex);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  mesh.position.set(x, y, z);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)), new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.32 }));
+  mesh.add(edges);
+  machineRoot.add(mesh);
+  chassisMeshes.push(mesh);
+  return mesh;
+}
+
+function buildModuleScene(modKey, variantId) {
+  while (machineRoot.children.length) machineRoot.remove(machineRoot.children[0]);
+  partsById.clear();
+  chassisMeshes = [];
+  highlightBox.visible = false;
+
+  if (modKey === 'euv') buildEuvStudio(variantId);
+  else if (modKey === 'etch') buildEtchStudio(variantId);
+  else if (modKey === 'dep') buildDepStudio(variantId);
+  else if (modKey === 'clean') buildCleanStudio(variantId);
+  else if (modKey === 'metro') buildMetroStudio(variantId);
+  else if (modKey === 'packaging') buildPackagingStudio(variantId);
+
+  applyCutawayState();
+  applyExplodeTransform();
+}
+
+// --- MODULE 1: EUV LITHOGRAPHY & TSMC CNT PELLICLE ---
+function buildEuvStudio(variantId) {
+  const isHighNa = variantId === 'exe5000';
+  const isPellicle = variantId === 'tsmc_pellicle';
+  addChassisShell(3.0, isHighNa ? 3.8 : 3.2, 2.3, -0.35, isHighNa ? 1.9 : 1.6, 0.0, 0xfef3c7);
+  addChassisShell(1.45, 2.3, 1.9, 1.95, 1.15, 0.0, 0xe2e8f0);
+
+  // p1: CO2 Drive Laser + Sn Droplet LPP Plasma Source
+  const p1 = registerPart('p1', [-1.45, 0.7, 0.0], [-1.3, -0.25, 0.35], [0, 0.65, 0]);
+  p1.add(makeCyl(0.45, 0.52, 0.95, MAT.dark, 0, 0, 0));
+  const collector = new THREE.Mesh(new THREE.SphereGeometry(0.42, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.45), MAT.gold);
+  collector.rotation.x = Math.PI;
+  collector.position.y = 0.25;
+  p1.add(collector);
+  const snPlasma = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 20), MAT.violetGlow.clone());
+  snPlasma.position.y = 0.16;
+  p1.add(snPlasma);
+  const co2Beam = makeCyl(0.03, 0.03, 1.1, new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.8 }), -0.45, -0.08, 0);
+  co2Beam.rotation.z = Math.PI / 2.3;
+  p1.add(co2Beam);
+  const droplets = [];
+  for (let i = 0; i < 6; i++) {
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 10), MAT.amberGlow);
+    d.position.set(0, 0.45 - i * 0.1, 0);
+    p1.add(d);
+    droplets.push(d);
+  }
+
+  // p2: Carl Zeiss Mo/Si Bragg Reflective Optics Column
+  const colH = isHighNa ? 1.65 : 1.25;
+  const p2 = registerPart('p2', [-0.2, 1.85 + (isHighNa ? 0.22 : 0), 0.0], [0.0, 0.65, -0.35], [0, 0.72, 0]);
+  p2.add(makeCyl(isHighNa ? 0.68 : 0.52, isHighNa ? 0.76 : 0.58, colH, MAT.glass, 0, 0, 0));
+  for (let i = 0; i < 4; i++) {
+    const mir = makeCyl(isHighNa ? 0.46 : 0.35, isHighNa ? 0.46 : 0.35, 0.055, MAT.gold, (i % 2 === 0 ? -0.14 : 0.14), -colH * 0.36 + i * (colH * 0.24), 0);
+    mir.rotation.z = i % 2 === 0 ? 0.24 : -0.24;
+    p2.add(mir);
+  }
+  const euvCone = makeCyl(0.28, 0.06, colH * 1.12, MAT.violetGlow.clone(), 0, -0.05, 0);
+  p2.add(euvCone);
+
+  // p3: Reflective Reticle Stage + TSMC In-House CNT EUV Pellicle
+  const p3 = registerPart('p3', [-0.2, isHighNa ? 3.15 : 2.75, 0.0], [0.0, 1.25, 0.0], [0, 0.45, 0]);
+  p3.add(makeBox(1.15, 0.14, 0.85, MAT.dark, 0, 0.08, 0));
+  const reticleCarrier = new THREE.Group();
+  reticleCarrier.add(makeBox(0.54, 0.05, 0.54, MAT.gold, 0, 0.0, 0));
+  const cntPellicle = new THREE.Mesh(
+    new THREE.BoxGeometry(0.48, 0.015, 0.48),
+    new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: isPellicle ? 1.2 : 0.65, transparent: true, opacity: 0.72 })
+  );
+  cntPellicle.position.y = -0.06;
+  reticleCarrier.add(cntPellicle);
+  p3.add(reticleCarrier);
+
+  // p4: Dual-Stage Mag-Lev Wafer Chuck
+  const p4 = registerPart('p4', [-0.2, 0.72, 0.1], [0.0, -0.2, 1.1], [0, 0.55, 0.2]);
+  p4.add(makeBox(1.55, 0.22, 1.3, MAT.graphite, 0, -0.15, 0));
+  const chuckA = new THREE.Group();
+  chuckA.add(makeBox(0.86, 0.12, 0.86, MAT.steel, 0, 0.05, 0));
+  chuckA.add(makeWaferDisc(0.38, 0, 0.13, 0));
+  p4.add(chuckA);
+  const chuckB = new THREE.Group();
+  chuckB.position.set(0.0, 0.0, -0.58);
+  chuckB.add(makeBox(0.62, 0.1, 0.56, MAT.dark, 0, 0.05, 0));
+  chuckB.add(makeWaferDisc(0.25, 0, 0.12, 0));
+  p4.add(chuckB);
+
+  // p5: Inline TEL CLEAN TRACK LITHIUS Pro Z Bridge
+  const p5 = registerPart('p5', [1.95, 1.15, 0.0], [1.25, 0.15, 0.0], [0, 0.85, 0]);
+  p5.add(makeBox(1.15, 0.26, 1.4, MAT.dark, 0, -0.75, 0));
+  p5.add(makeBox(0.95, 0.16, 0.55, MAT.steel, -0.82, -0.12, 0)); // inline bridge tunnel
+  const spinCoatWafer = makeWaferDisc(0.32, 0.0, -0.25, 0.0);
+  p5.add(spinCoatWafer);
+  for (let i = 0; i < 3; i++) {
+    p5.add(makeBox(0.92, 0.18, 0.52, i === 1 ? MAT.amberGlow : MAT.steel, 0.0, 0.18 + i * 0.28, -0.35));
+  }
+
+  // p6: Lasertec ACTIS A150 Actinic Mask Inspector
+  const p6 = registerPart('p6', [0.55, 1.65, -1.25], [0.55, 0.5, -1.15], [0, 0.65, 0]);
+  p6.add(makeBox(0.9, 1.35, 0.72, MAT.dark, 0, -0.25, 0));
+  const actisOpt = makeCyl(0.22, 0.26, 0.65, isPellicle ? MAT.emerald : MAT.gold, 0, 0.58, 0);
+  p6.add(actisOpt);
+  p6.add(makeCyl(0.14, 0.14, 0.16, MAT.cyanGlow, 0, 0.94, 0));
+
+  // p7: Gudeng EUV Dual-Pod Load Port
+  const p7 = registerPart('p7', [1.85, 0.85, 1.15], [0.95, -0.1, 1.0], [0, 0.55, 0]);
+  p7.add(makeBox(0.65, 0.95, 0.55, MAT.dark, 0, -0.2, 0));
+  const dualPod = makeBox(0.44, 0.36, 0.42, MAT.emerald, 0, 0.44, 0);
+  p7.add(dualPod);
+
+  activeAnimator = (t) => {
+    const powerScale = paramState.p1 / 350;
+    const speedScale = paramState.p3 / 200;
+    snPlasma.scale.setScalar(0.85 + Math.sin(t * 18) * 0.22 * powerScale);
+    euvCone.material.opacity = 0.42 + Math.sin(t * 12) * 0.18 * powerScale;
+    euvCone.scale.x = paramState.p2 > 45 ? 1.28 : 1.0;
+    droplets.forEach((d, i) => {
+      d.position.y = 0.52 - ((t * 1.8 + i * 0.16) % 0.85);
+    });
+    reticleCarrier.position.z = Math.sin(t * 2.2 * speedScale) * 0.22;
+    chuckA.position.x = Math.sin(t * 2.2 * speedScale) * 0.22;
+    chuckA.position.z = Math.cos(t * 1.1 * speedScale) * 0.14;
+    spinCoatWafer.rotation.y = t * 5.5;
+    dualPod.position.y = 0.44 + Math.sin(t * 2.0) * 0.025;
+  };
+}
+
+// --- MODULE 2: GAA NANOSHEET & CRYO HAR PLASMA ETCH ---
+function buildEtchStudio(variantId) {
+  const isCryo = variantId === 'tel_cryo';
+  addChassisShell(3.8, 2.75, 3.4, 0.0, 1.38, 0.0, isCryo ? 0xbae6fd : 0xe2e8f0);
+
+  // p5: Central UHV Dual-Blade Transfer Robot
+  const p5 = registerPart('p5', [0.0, 1.05, -0.45], [0.0, 0.3, -0.9], [0, 0.72, 0]);
+  p5.add(makeCyl(1.05, 1.05, 0.52, MAT.glass, 0, 0.1, 0, 6));
+  p5.add(makeCyl(1.02, 1.02, 0.14, MAT.dark, 0, -0.18, 0, 6));
+  const robotHub = new THREE.Group();
+  robotHub.add(makeCyl(0.16, 0.2, 0.35, MAT.steel, 0, 0.05, 0));
+  const arm1 = makeBox(0.88, 0.04, 0.14, MAT.steel, 0.42, 0.14, 0);
+  arm1.add(makeWaferDisc(0.24, 0.42, 0.04, 0));
+  const arm2 = makeBox(0.88, 0.04, 0.14, MAT.steel, -0.42, 0.06, 0);
+  robotHub.add(arm1, arm2);
+  p5.add(robotHub);
+
+  // Surrounding 4 rear chambers for realistic 6-chamber silhouette
+  [[-1.45, 0.95, -0.8], [1.45, 0.95, -0.8], [-1.35, 0.95, 0.55], [1.35, 0.95, 0.55]].forEach(([cx, cy, cz]) => {
+    p5.add(makeCyl(0.46, 0.48, 0.95, MAT.dark, cx, cy - 0.85, cz + 0.45, 20));
+  });
+
+  // Hero Foreground Cutaway Plasma Chamber centered at (0, *, 1.25)
+  // p1: RF Matchbox & Spiral ICP Induction Coil
+  const p1 = registerPart('p1', [0.0, 2.22, 1.25], [0.0, 1.15, 0.5], [0, 0.42, 0]);
+  p1.add(makeBox(0.55, 0.34, 0.55, MAT.steel, 0, 0.24, 0));
+  for (let r = 0; r < 3; r++) {
+    const coil = new THREE.Mesh(new THREE.TorusGeometry(0.26 + r * 0.14, 0.026, 12, 36), MAT.copper);
+    coil.rotation.x = Math.PI / 2;
+    coil.position.y = -0.02;
+    p1.add(coil);
+  }
+
+  // p2: Gas Showerhead & Y2O3 Liner
+  const p2 = registerPart('p2', [0.0, 1.88, 1.25], [0.0, 0.65, 0.45], [0.45, 0.12, 0]);
+  p2.add(makeCyl(0.68, 0.68, 0.12, MAT.ceramic, 0, 0.04, 0));
+  p2.add(makeCyl(0.72, 0.72, 0.58, MAT.glass, 0, -0.32, 0));
+
+  // p3: Plasma Sheath & OES Optical Endpoint
+  const p3 = registerPart('p3', [0.0, 1.5, 1.25], [0.0, 0.28, 0.65], [-0.55, 0.15, 0]);
+  const plasmaMat = (isCryo ? MAT.cyanGlow : MAT.violetGlow).clone();
+  const plasmaCloud = makeCyl(0.54, 0.48, 0.42, plasmaMat, 0, 0, 0);
+  p3.add(plasmaCloud);
+  const ions = [];
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2;
+    const rad = 0.12 + (i % 3) * 0.14;
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), MAT.cyanGlow);
+    dot.position.set(Math.cos(a) * rad, 0.18 - (i % 5) * 0.08, Math.sin(a) * rad);
+    p3.add(dot);
+    ions.push(dot);
+  }
+  p3.add(makeBox(0.22, 0.14, 0.14, MAT.emerald, -0.78, 0.0, 0.0)); // TSMC OES Viewport
+
+  // p4: Electrostatic Chuck (ESC) + Magnified GAA Nanosheet Fin Stack
+  const p4 = registerPart('p4', [0.0, 1.05, 1.25], [0.0, -0.1, 0.75], [0.55, 0.15, 0]);
+  const escMat = new THREE.MeshStandardMaterial({ color: isCryo ? 0x38bdf8 : 0x64748b, roughness: 0.25, metalness: 0.75 });
+  p4.add(makeCyl(0.52, 0.56, 0.2, escMat, 0, 0, 0));
+  p4.add(makeWaferDisc(0.45, 0, 0.11, 0));
+  // Magnified GAA nanosheet bars above center of wafer for visual teaching
+  for (let f = -1; f <= 1; f++) {
+    for (let s = 0; s < 3; s++) {
+      p4.add(makeBox(0.26, 0.025, 0.045, s === 1 ? MAT.emerald : MAT.cyanGlow, f * 0.12, 0.16 + s * 0.055, 0));
+    }
+  }
+
+  // p6: Symmetric Turbo-Molecular Pump
+  const p6 = registerPart('p6', [0.0, 0.45, 1.25], [0.0, -0.65, 0.6], [0, -0.15, 0.5]);
+  p6.add(makeCyl(0.38, 0.34, 0.48, MAT.dark, 0, 0, 0));
+  const turbine = new THREE.Group();
+  for (let b = 0; b < 8; b++) {
+    const blade = makeBox(0.58, 0.04, 0.06, MAT.steel, 0, 0.18, 0);
+    blade.rotation.y = (b / 8) * Math.PI;
+    turbine.add(blade);
+  }
+  p6.add(turbine);
+
+  // p7: Rear Cryo Chiller & Local Abatement
+  const p7 = registerPart('p7', [-1.25, 1.25, -1.65], [-0.95, 0.1, -0.9], [0, 0.85, 0]);
+  p7.add(makeBox(0.95, 1.95, 0.75, isCryo ? MAT.cyanGlow : MAT.dark, 0, -0.15, 0));
+  p7.add(makeCyl(0.18, 0.18, 1.4, MAT.steel, 0.58, -0.2, 0.0));
+
+  activeAnimator = (t) => {
+    const cryoNow = paramState.p2 < -30;
+    escMat.color.setHex(cryoNow ? 0x38bdf8 : 0x64748b);
+    plasmaMat.color.setHex(cryoNow ? 0x38bdf8 : 0xa78bfa);
+    plasmaMat.emissive.setHex(cryoNow ? 0x0ea5e9 : 0x8b5cf6);
+    plasmaMat.opacity = 0.35 + (paramState.p1 / 1600) * 0.45 + Math.sin(t * 14) * 0.07;
+    robotHub.rotation.y = Math.sin(t * 0.9) * 1.35;
+    turbine.rotation.y = t * 14.0;
+    ions.forEach((dot, i) => {
+      dot.position.y = 0.2 - ((t * 1.9 + i * 0.11) % 0.42);
+    });
+  };
+}
+
+// --- MODULE 3: ALD, SELECTIVE EPI & SABRE 3D ELECTROPLATING ---
+function buildDepStudio(variantId) {
+  addChassisShell(4.0, 2.7, 3.0, 0.0, 1.35, 0.0, 0xe0f2fe);
+
+  // Left: Cutaway ALD Reactor (x = -1.15, z = 0.3)
+  // p1: Fast-Switch ALD Precursor Ampoules & Valves
+  const p1 = registerPart('p1', [-1.15, 2.25, 0.3], [-0.7, 1.1, 0.2], [0, 0.45, 0]);
+  for (let i = -1; i <= 1; i++) {
+    p1.add(makeCyl(0.11, 0.11, 0.42, i === 0 ? MAT.emerald : MAT.copper, i * 0.28, 0.12, 0));
+  }
+  p1.add(makeBox(0.86, 0.12, 0.28, MAT.steel, 0, -0.1, 0));
+
+  // p2: Micro-Volume Heated Gas Showerhead
+  const p2 = registerPart('p2', [-1.15, 1.72, 0.3], [-0.6, 0.55, 0.2], [-0.55, 0.1, 0]);
+  p2.add(makeCyl(0.58, 0.58, 0.14, MAT.steel, 0, 0.05, 0));
+  p2.add(makeCyl(0.62, 0.62, 0.65, MAT.glass, 0, -0.32, 0));
+
+  // p3: 360° Nanosheet Conformal Gas-Pulse Wrap Zone
+  const p3 = registerPart('p3', [-1.15, 1.32, 0.3], [-0.55, 0.18, 0.55], [-0.55, 0.05, 0.3]);
+  const gasWaveMat = MAT.amberGlow.clone();
+  const gasWave = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.045, 12, 32), gasWaveMat);
+  gasWave.rotation.x = Math.PI / 2;
+  p3.add(gasWave);
+  const aldHalo = makeCyl(0.42, 0.42, 0.03, MAT.emerald, 0, -0.16, 0);
+  p3.add(aldHalo);
+
+  // p6: Multi-Zone Heated Susceptor Pedestal
+  const p6 = registerPart('p6', [-1.15, 0.92, 0.3], [-0.6, -0.45, 0.35], [0, -0.3, 0.5]);
+  const heaterMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 0.45 });
+  p6.add(makeCyl(0.5, 0.54, 0.22, heaterMat, 0, 0, 0));
+  p6.add(makeWaferDisc(0.42, 0, 0.13, 0));
+  p6.add(makeCyl(0.18, 0.22, 0.65, MAT.dark, 0, -0.42, 0));
+
+  // p4: Rear UHV PVD Magnetron Sputter Chamber (AMAT Endura)
+  const p4 = registerPart('p4', [-0.75, 1.45, -1.15], [-0.75, 0.45, -1.0], [0, 0.65, 0]);
+  p4.add(makeCyl(0.58, 0.58, 0.85, MAT.dark, 0, -0.15, 0));
+  const magnetPack = makeBox(0.56, 0.1, 0.2, MAT.copper, 0, 0.34, 0);
+  p4.add(magnetPack);
+  p4.add(makeCyl(0.44, 0.44, 0.06, MAT.gold, 0, 0.24, 0));
+
+  // p5: Right SABRE 3D Cu Electroplating Fountain Cell
+  const p5 = registerPart('p5', [1.35, 1.15, 0.3], [1.1, 0.15, 0.3], [0, 0.85, 0]);
+  p5.add(makeCyl(0.68, 0.62, 0.92, MAT.glass, 0, 0, 0));
+  p5.add(makeCyl(0.58, 0.54, 0.65, new THREE.MeshStandardMaterial({ color: 0x0284c7, transparent: true, opacity: 0.52 }), 0, -0.08, 0));
+  p5.add(makeCyl(0.46, 0.46, 0.1, MAT.copper, 0, -0.32, 0)); // solid Cu anode
+  const faceDownChuck = new THREE.Group();
+  faceDownChuck.position.y = 0.36;
+  faceDownChuck.add(makeCyl(0.46, 0.46, 0.12, MAT.steel, 0, 0.08, 0));
+  faceDownChuck.add(makeWaferDisc(0.4, 0, -0.01, 0));
+  p5.add(faceDownChuck);
+  const cuIons = [];
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    const ion = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), MAT.amberGlow);
+    ion.position.set(Math.cos(a) * 0.26, -0.25 + (i % 4) * 0.12, Math.sin(a) * 0.26);
+    p5.add(ion);
+    cuIons.push(ion);
+  }
+
+  // p7: Quad-Module Frame & Load Ports
+  const p7 = registerPart('p7', [0.15, 0.72, 1.38], [0.15, -0.25, 1.05], [0, 0.55, 0]);
+  p7.add(makeBox(1.85, 0.95, 0.48, MAT.dark, 0, -0.1, 0));
+  for (let f = -1; f <= 1; f++) {
+    p7.add(makeBox(0.36, 0.34, 0.32, MAT.ceramic, f * 0.55, 0.52, 0.04));
+  }
+
+  activeAnimator = (t) => {
+    const phase = (t * 0.9) % 3;
+    if (phase < 1) { gasWaveMat.color.setHex(0xf59e0b); gasWaveMat.emissive.setHex(0xf59e0b); }
+    else if (phase < 2) { gasWaveMat.color.setHex(0xe2e8f0); gasWaveMat.emissive.setHex(0x94a3b8); }
+    else { gasWaveMat.color.setHex(0x34d399); gasWaveMat.emissive.setHex(0x10b981); }
+    const frac = phase % 1;
+    gasWave.position.y = 0.28 - frac * 0.42;
+    gasWave.scale.setScalar(0.55 + frac * 0.75);
+    heaterMat.emissiveIntensity = 0.1 + (paramState.p2 / 620) * 0.85;
+    magnetPack.rotation.y = t * 3.5;
+    faceDownChuck.rotation.y = t * 2.4;
+    const ionSpeed = 0.4 + (paramState.p3 / 45) * 1.4;
+    cuIons.forEach((ion, i) => {
+      ion.position.y = -0.28 + ((t * ionSpeed + i * 0.13) % 0.56);
+    });
+  };
+}
+
+// --- MODULE 4: SINGLE-WAFER WET CLEAN & IPA MARANGONI DRY ---
+function buildCleanStudio(variantId) {
+  const isTw = variantId === 'scientech_tw';
+  addChassisShell(3.4, 2.8, 2.4, 0.0, 1.4, 0.0, isTw ? 0xfef3c7 : 0xe0f2fe);
+
+  // p1: Multi-Tier Clean Frame
+  const p1 = registerPart('p1', [0.0, 1.35, -0.65], [0.0, 0.4, -0.95], [0, 0.95, 0]);
+  for (let tier = 0; tier < 3; tier++) {
+    p1.add(makeBox(2.6, 0.1, 0.75, MAT.ceramic, 0, -0.75 + tier * 0.72, 0));
+  }
+  p1.add(makeBox(0.16, 2.2, 0.78, isTw ? MAT.amberGlow : MAT.steel, -1.25, 0, 0));
+  p1.add(makeBox(0.16, 2.2, 0.78, isTw ? MAT.amberGlow : MAT.steel, 1.25, 0, 0));
+
+  // p2: High-Speed Grip-Pin Spin Chuck + 300mm Wafer
+  const p2 = registerPart('p2', [0.0, 1.15, 0.25], [0.0, -0.1, 0.55], [-0.55, 0.2, 0.2]);
+  const spinGroup = new THREE.Group();
+  spinGroup.add(makeCyl(0.24, 0.28, 0.45, MAT.dark, 0, -0.26, 0));
+  spinGroup.add(makeCyl(0.56, 0.56, 0.07, MAT.ceramic, 0, 0, 0));
+  for (let p = 0; p < 6; p++) {
+    const a = (p / 6) * Math.PI * 2;
+    spinGroup.add(makeCyl(0.025, 0.025, 0.11, MAT.dark, Math.cos(a) * 0.49, 0.06, Math.sin(a) * 0.49));
+  }
+  spinGroup.add(makeWaferDisc(0.46, 0, 0.07, 0));
+  p2.add(spinGroup);
+
+  // p3: Oscillating PFA Multi-Chemical Dispense Arm
+  const p3 = registerPart('p3', [0.78, 1.55, 0.25], [0.95, 0.45, 0.35], [0, 0.4, 0]);
+  const armPivot = new THREE.Group();
+  armPivot.add(makeCyl(0.08, 0.1, 0.6, MAT.ceramic, 0, -0.15, 0));
+  armPivot.add(makeBox(0.86, 0.06, 0.08, MAT.ceramic, -0.4, 0.12, 0));
+  const jetStream = makeCyl(0.018, 0.045, 0.36, MAT.cyanGlow, -0.78, -0.08, 0);
+  armPivot.add(jetStream);
+  p3.add(armPivot);
+
+  // p4: 1 MHz Megasonic Transducer Arm
+  const p4 = registerPart('p4', [-0.72, 1.5, -0.05], [-0.95, 0.35, -0.35], [0, 0.38, 0]);
+  p4.add(makeCyl(0.07, 0.08, 0.52, MAT.steel, 0, -0.1, 0));
+  p4.add(makeBox(0.68, 0.07, 0.09, MAT.steel, 0.32, 0.08, 0.18));
+  const megaFan = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.32, 20, 1, true), MAT.violetGlow.clone());
+  megaFan.position.set(0.62, -0.08, 0.24);
+  p4.add(megaFan);
+
+  // p5: IPA Vapor Marangoni Dry Hood & Receding Meniscus Ring
+  const p5 = registerPart('p5', [0.0, 2.05, 0.25], [0.0, 1.05, 0.25], [0, 0.35, 0]);
+  p5.add(makeCyl(0.65, 0.72, 0.16, MAT.glass, 0, 0.15, 0));
+  const marangoniRing = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.028, 12, 36), MAT.emerald.clone());
+  marangoniRing.rotation.x = Math.PI / 2;
+  marangoniRing.position.y = -0.8;
+  p5.add(marangoniRing);
+
+  // p6: 3-Tier Segregated Chemical Splash Cup
+  const p6 = registerPart('p6', [0.0, 0.95, 0.25], [0.0, -0.55, 0.85], [0.65, -0.1, 0.35]);
+  for (let c = 0; c < 3; c++) {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.66 + c * 0.08, 0.62 + c * 0.08, 0.42, 32, 1, true), MAT.glass);
+    cup.position.y = 0.08 + c * 0.05;
+    p6.add(cup);
+  }
+  p6.add(makeCyl(0.84, 0.84, 0.14, MAT.dark, 0, -0.22, 0));
+
+  // p7: Point-of-Use Inline Heater & <5nm Filter Cabinet
+  const p7 = registerPart('p7', [-1.52, 0.92, 0.45], [-1.15, -0.15, 0.55], [0, 0.72, 0]);
+  p7.add(makeBox(0.65, 1.35, 0.75, MAT.dark, 0, 0, 0));
+  for (let i = 0; i < 3; i++) {
+    p7.add(makeCyl(0.08, 0.08, 0.55, MAT.emerald, -0.16 + i * 0.16, 0.15, 0.22));
+  }
+
+  activeAnimator = (t) => {
+    const spinRad = (paramState.p1 / 600) * 6.5;
+    spinGroup.rotation.y = t * spinRad;
+    armPivot.rotation.y = Math.sin(t * 2.1) * 0.36;
+    megaFan.visible = paramState.p3 > 0;
+    megaFan.material.opacity = paramState.p3 === 2 ? 0.78 : 0.38;
+    const ipaFrac = paramState.p2 / 100;
+    marangoniRing.visible = ipaFrac > 0.05;
+    const sweep = 0.2 + ((t * 0.55) % 0.85);
+    marangoniRing.scale.setScalar(sweep);
+    marangoniRing.material.emissiveIntensity = 0.3 + ipaFrac * 0.9;
+  };
+}
+
+// --- MODULE 5: CD-SEM, KLA OPTICAL, TSMC AI ADC & MULTI-LEVEL OHT ---
+function buildMetroStudio(variantId) {
+  addChassisShell(4.4, 2.75, 2.5, 0.0, 1.38, 0.0, 0xe2e8f0);
+
+  // Left: Hitachi CG7300 CD-SEM Column (x = -1.05, z = 0.2)
+  // p1: Schottky FEG Gun & Condenser Column
+  const p1 = registerPart('p1', [-1.05, 2.25, 0.2], [-0.7, 1.05, 0.2], [0, 0.55, 0]);
+  p1.add(makeCyl(0.18, 0.22, 0.78, MAT.steel, 0, 0.08, 0));
+  p1.add(makeCyl(0.12, 0.14, 0.28, MAT.gold, 0, 0.56, 0));
+
+  // p2: Retarding Objective Lens & Scanning e-Beam
+  const p2 = registerPart('p2', [-1.05, 1.52, 0.2], [-0.6, 0.45, 0.35], [-0.45, 0.1, 0]);
+  p2.add(makeCyl(0.32, 0.22, 0.42, MAT.dark, 0, 0.1, 0));
+  const lensRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.035, 12, 32), MAT.copper);
+  lensRing.rotation.x = Math.PI / 2;
+  lensRing.position.y = 0.1;
+  p2.add(lensRing);
+  const eBeam = makeCyl(0.014, 0.08, 0.56, MAT.cyanGlow.clone(), 0, -0.26, 0);
+  p2.add(eBeam);
+
+  // p5: Piezo Laser-Interferometer Wafer Stage
+  const p5 = registerPart('p5', [-1.05, 0.92, 0.2], [-0.55, -0.35, 0.75], [0, -0.15, 0.55]);
+  p5.add(makeBox(1.22, 0.42, 1.12, MAT.graphite, 0, -0.24, 0));
+  const semStage = new THREE.Group();
+  semStage.add(makeBox(0.88, 0.1, 0.88, MAT.ceramic, 0, 0.02, 0));
+  semStage.add(makeWaferDisc(0.38, 0, 0.09, 0));
+  p5.add(semStage);
+
+  // p3: TSMC In-House AI ADC Edge Compute Rack
+  const p3 = registerPart('p3', [0.35, 1.35, -0.65], [0.25, 0.25, -0.95], [0, 0.95, 0]);
+  p3.add(makeBox(0.85, 2.05, 0.72, MAT.graphite, 0, -0.12, 0));
+  const adcLeds = [];
+  for (let r = 0; r < 6; r++) {
+    const bar = makeBox(0.62, 0.09, 0.05, MAT.emerald.clone(), 0, 0.62 - r * 0.24, 0.37);
+    p3.add(bar);
+    adcLeds.push(bar);
+  }
+
+  // p4: KLA 3935 Broadband Plasma DUV Optical Unit
+  const p4 = registerPart('p4', [-1.85, 1.35, -0.85], [-1.15, 0.2, -0.85], [0, 0.75, 0]);
+  p4.add(makeBox(0.85, 1.45, 0.75, MAT.dark, 0, -0.2, 0));
+  const xeLamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 18), MAT.amberGlow.clone());
+  xeLamp.position.y = 0.65;
+  p4.add(xeLamp);
+
+  // p6: Overhead Dual-Tier Multi-Level Express OHT Rail & Animated Hoist
+  const p6 = registerPart('p6', [0.35, 3.25, 0.25], [0.0, 1.15, 0.0], [0, 0.45, 0]);
+  p6.add(makeBox(4.8, 0.09, 0.14, MAT.emerald, 0, 0.25, 0)); // Upper Express Rail (Z = 4.22m)
+  p6.add(makeBox(4.8, 0.08, 0.12, MAT.steel, 0, -0.22, 0.32)); // Local Rail (Z = 3.55m)
+  const ohtCar = new THREE.Group();
+  ohtCar.add(makeBox(0.75, 0.22, 0.42, MAT.emerald, 0, 0.12, 0));
+  const hoistPod = new THREE.Group();
+  hoistPod.add(makeBox(0.36, 0.32, 0.34, MAT.emerald, 0, -0.35, 0));
+  const beltL = makeCyl(0.012, 0.012, 0.6, MAT.steel, -0.12, -0.1, 0);
+  const beltR = makeCyl(0.012, 0.012, 0.6, MAT.steel, 0.12, -0.1, 0);
+  ohtCar.add(hoistPod, beltL, beltR);
+  p6.add(ohtCar);
+
+  // p7: Murata/Daifuku High-Bay N2-Purge Stocker + Gudeng EUV Dual-Pods
+  const p7 = registerPart('p7', [1.85, 1.35, 0.25], [1.15, 0.1, 0.35], [0, 1.0, 0]);
+  p7.add(makeBox(1.05, 2.25, 1.25, MAT.glass, 0, 0, 0));
+  for (let row = 0; row < 3; row++) {
+    p7.add(makeBox(0.92, 0.05, 1.1, MAT.steel, 0, -0.62 + row * 0.62, 0));
+    p7.add(makeBox(0.34, 0.3, 0.34, row === 1 ? MAT.emerald : MAT.ceramic, -0.22, -0.42 + row * 0.62, 0.25));
+    p7.add(makeBox(0.34, 0.3, 0.34, row === 2 ? MAT.emerald : MAT.ceramic, 0.22, -0.42 + row * 0.62, -0.22));
+  }
+
+  activeAnimator = (t) => {
+    eBeam.scale.x = 0.7 + (paramState.p1 / 1500) * 0.9;
+    eBeam.material.opacity = 0.45 + Math.sin(t * 20) * 0.22;
+    semStage.position.x = Math.sin(t * 1.4) * 0.14;
+    semStage.position.z = Math.cos(t * 1.8) * 0.12;
+    xeLamp.scale.setScalar(0.92 + Math.sin(t * 9) * 0.12);
+    adcLeds.forEach((bar, i) => {
+      bar.material.emissiveIntensity = 0.25 + (Math.sin(t * 6 + i * 1.1) * 0.5 + 0.5) * (paramState.p3 / 90);
+    });
+    const ohtSpd = paramState.p2 / 40;
+    const cycle = (t * 0.35 * ohtSpd) % 2;
+    if (cycle < 1.2) {
+      ohtCar.position.x = -1.6 + (cycle / 1.2) * 3.1;
+      hoistPod.position.y = 0;
+      beltL.scale.y = beltR.scale.y = 0.45;
+    } else {
+      ohtCar.position.x = 1.5;
+      const drop = Math.sin(((cycle - 1.2) / 0.8) * Math.PI) * 0.95;
+      hoistPod.position.y = -drop;
+      beltL.scale.y = beltR.scale.y = 0.45 + drop * 1.6;
+      beltL.position.y = beltR.position.y = -0.1 - drop * 0.48;
+    }
+  };
+}
+
+// --- MODULE 6: TSMC 3DFABRIC (SoIC-X, CoWoS-L 5.5x) & SMP DIGITAL TWIN ---
+function buildPackagingStudio(variantId) {
+  addChassisShell(4.5, 2.75, 3.0, 0.0, 1.38, 0.0, 0xd1fae5);
+
+  // p1: TSMC Vacuum Plasma Activation Chamber (left)
+  const p1 = registerPart('p1', [-1.55, 1.18, 0.25], [-1.15, 0.2, 0.35], [0, 0.68, 0]);
+  p1.add(makeCyl(0.56, 0.58, 0.78, MAT.glass, 0, 0.15, 0));
+  const actPlasma = makeCyl(0.46, 0.46, 0.36, MAT.violetGlow.clone(), 0, 0.18, 0);
+  p1.add(actPlasma);
+  p1.add(makeWaferDisc(0.38, 0, -0.12, 0));
+  p1.add(makeCyl(0.58, 0.6, 0.25, MAT.dark, 0, -0.35, 0));
+
+  // p2: Sub-100nm Optical Bond Gantry (BESI 8800)
+  const p2 = registerPart('p2', [-0.28, 1.92, 0.25], [-0.2, 0.95, 0.2], [0, 0.52, 0]);
+  p2.add(makeBox(1.35, 0.18, 0.38, MAT.graphite, 0, 0.28, 0)); // granite bridge
+  const bondHead = new THREE.Group();
+  bondHead.add(makeBox(0.32, 0.46, 0.32, MAT.steel, 0, -0.08, 0));
+  bondHead.add(makeBox(0.18, 0.06, 0.18, MAT.copper, 0, -0.34, 0)); // held chiplet
+  p2.add(bondHead);
+
+  // p3: Bumpless SoIC-X Carrier Wafer & Cu-Cu Fusion Bond Wave
+  const p3 = registerPart('p3', [-0.28, 0.98, 0.25], [-0.25, -0.35, 0.8], [0, -0.18, 0.58]);
+  p3.add(makeBox(1.05, 0.24, 1.05, MAT.dark, 0, -0.15, 0));
+  p3.add(makeWaferDisc(0.45, 0, 0.0, 0));
+  for (let gx = -1; gx <= 1; gx++) {
+    for (let gz = -1; gz <= 1; gz++) {
+      p3.add(makeBox(0.14, 0.04, 0.14, MAT.copper, gx * 0.2, 0.045, gz * 0.2));
+    }
+  }
+  const bondWave = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.024, 12, 36), MAT.emerald.clone());
+  bondWave.rotation.x = Math.PI / 2;
+  bondWave.position.y = 0.065;
+  p3.add(bondWave);
+
+  // p4: CoWoS-L 5.5x Organic RDL + Embedded LSI Silicon Bridges (right)
+  const p4 = registerPart('p4', [1.42, 0.95, 0.32], [1.1, -0.25, 0.55], [0, -0.22, 0.65]);
+  const cowosBase = new THREE.Group();
+  cowosBase.add(makeBox(1.35, 0.12, 1.15, new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.4, metalness: 0.25 }), 0, 0, 0)); // ABF substrate
+  cowosBase.add(makeBox(1.18, 0.06, 0.98, MAT.dark, 0, 0.09, 0)); // Organic RDL mold
+  // Embedded LSI high-density silicon bridges
+  for (let b = -1; b <= 1; b++) {
+    cowosBase.add(makeBox(0.14, 0.07, 0.24, MAT.cyanGlow, 0, 0.11, b * 0.28));
+  }
+  p4.add(cowosBase);
+
+  // p5: Dual AI GPU + 8x HBM4 Memory Stacks
+  const p5 = registerPart('p5', [1.42, 1.18, 0.32], [1.15, 0.52, 0.45], [0, 0.42, 0]);
+  const dieGroup = new THREE.Group();
+  // Dual massive AI GPU dies
+  dieGroup.add(makeBox(0.36, 0.09, 0.58, MAT.steel, -0.22, 0, 0));
+  dieGroup.add(makeBox(0.36, 0.09, 0.58, MAT.steel, 0.22, 0, 0));
+  // 8x HBM4 memory cubes flanking left & right
+  for (let h = 0; h < 4; h++) {
+    const hz = -0.34 + h * 0.225;
+    dieGroup.add(makeBox(0.15, 0.16, 0.16, MAT.emerald, -0.52, 0.03, hz));
+    dieGroup.add(makeBox(0.15, 0.16, 0.16, MAT.emerald, 0.52, 0.03, hz));
+  }
+  p5.add(dieGroup);
+
+  // p6: Laser Shadow-Moire Warpage & Acoustic Void Scanner
+  const p6 = registerPart('p6', [1.42, 1.85, -0.25], [1.05, 0.95, -0.75], [0, 0.42, 0]);
+  p6.add(makeBox(0.85, 0.16, 0.28, MAT.dark, 0, 0.12, 0));
+  const laserLine = makeBox(0.95, 0.58, 0.02, MAT.cyanGlow.clone(), 0, -0.26, 0.35);
+  p6.add(laserLine);
+
+  // p7: TSMC SMP Virtual GigaFab Command Console (rear center)
+  const p7 = registerPart('p7', [0.0, 1.38, -1.35], [0.0, 0.35, -1.1], [0, 0.95, 0]);
+  p7.add(makeBox(2.25, 0.92, 0.55, MAT.graphite, 0, -0.52, 0));
+  const scrL = makeBox(0.98, 0.85, 0.06, MAT.cyanGlow.clone(), -0.55, 0.42, 0.05);
+  const scrR = makeBox(0.98, 0.85, 0.06, MAT.emerald.clone(), 0.55, 0.42, 0.05);
+  p7.add(scrL, scrR);
+
+  activeAnimator = (t) => {
+    actPlasma.material.opacity = 0.42 + Math.sin(t * 10) * 0.2;
+    const dropCycle = (t * 0.65) % 2;
+    bondHead.position.y = dropCycle < 1 ? -Math.sin(dropCycle * Math.PI) * 0.54 : 0;
+    bondHead.position.x = Math.sin(t * 0.45) * 0.22;
+    const waveFrac = (t * 0.8) % 1;
+    bondWave.scale.setScalar(0.3 + waveFrac * 1.15);
+    bondWave.material.emissiveIntensity = 0.35 + (paramState.p2 / 350) * 0.95;
+    const scaleRet = 0.82 + ((paramState.p3 - 33) / 62) * 0.36;
+    cowosBase.scale.set(scaleRet, 1, scaleRet);
+    dieGroup.scale.set(scaleRet, 1, scaleRet);
+    laserLine.position.z = 0.1 + Math.sin(t * 2.2) * 0.45;
+    scrL.material.emissiveIntensity = 0.55 + Math.sin(t * 3.1) * 0.2;
+    scrR.material.emissiveIntensity = 0.55 + Math.cos(t * 2.6) * 0.2;
+  };
+}
+
+// =========================================================================
+// 3. CUTAWAY, EXPLODE, CAMERA GLIDE & HOTSPOTS
+// =========================================================================
+function applyCutawayState() {
+  for (const m of chassisMeshes) {
+    m.material.opacity = cutawayOn ? 0.14 : 0.82;
+    m.material.transparent = true;
+    m.material.depthWrite = !cutawayOn;
+  }
+  document.getElementById('btn-cutaway').classList.toggle('active', cutawayOn);
+}
+
+function applyExplodeTransform() {
+  for (const [, g] of partsById.entries()) {
+    g.position.copy(g.userData.basePos).addScaledVector(g.userData.explodeVec, explodeFactor);
+  }
+  if (highlightBox.visible && partsById.has(activePartId)) {
+    highlightBox.setFromObject(partsById.get(activePartId));
+  }
+}
+
+function startGlide(toEye, toTarget, duration = 680) {
+  glideAnim = {
+    start: performance.now(),
+    duration,
+    fromEye: camera.position.clone(),
+    toEye: new THREE.Vector3(...toEye),
+    fromTarget: orbit.target.clone(),
+    toTarget: new THREE.Vector3(...toTarget),
+  };
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// =========================================================================
+// 4. UI RENDERING, MODULE SWITCHING & DOSSIER LOADER
+// =========================================================================
+function renderModuleStrip() {
+  const strip = document.getElementById('module-strip');
+  strip.innerHTML = '';
+  for (const key of STUDIO_ORDER) {
+    if (key === 'cmp') {
+      const a = document.createElement('a');
+      a.className = 'mod-btn cmp-link';
+      a.href = './cmp-lab.html';
+      a.textContent = 'Z3A · CMP 3D Lab ↗';
+      a.title = 'Open the dedicated 7-OEM OpenUSD CMP Polisher & Vibration Isolation Studio';
+      strip.appendChild(a);
+      continue;
+    }
+    const mod = STUDIO_MODULES[key];
+    const btn = document.createElement('button');
+    btn.className = `mod-btn${key === activeModuleKey ? ' active' : ''}`;
+    btn.dataset.mod = key;
+    btn.textContent = mod.shortLabel;
+    btn.addEventListener('click', () => loadModule(key, null, true));
+    strip.appendChild(btn);
+  }
+}
+
+function renderKpisAndBanner() {
+  const mod = STUDIO_MODULES[activeModuleKey];
+  const variant = mod.variants.find((v) => v.id === activeVariantId) || mod.variants[0];
+  document.getElementById('banner-variant-name').textContent = variant.name;
+  const badge = document.getElementById('banner-owner-badge');
+  badge.className = `own-badge ${variant.owner}`;
+  badge.textContent = variant.ownerLabel;
+
+  const kpis = mod.computeKpis(paramState);
+  document.getElementById('live-kpi-row').innerHTML = kpis.map((k) =>
+    `<div class="kpi-chip"><label>${escapeHtml(k.label)}</label><strong class="${k.tone}">${escapeHtml(k.value)}</strong></div>`
+  ).join('');
+}
+
+function renderPartInspector(partId, doFly = false) {
+  activePartId = partId;
+  const mod = STUDIO_MODULES[activeModuleKey];
+  const part = mod.parts.find((p) => p.id === partId) || mod.parts[0];
+  const card = document.getElementById('part-detail-card');
+  card.innerHTML = `
+    <div class="part-detail-head">
+      <div class="part-detail-title">${part.id.toUpperCase()} · ${escapeHtml(part.name)}</div>
+      <span class="own-badge ${part.owner}">${escapeHtml(part.ownerLabel)}</span>
+    </div>
+    <div class="part-meta-grid">
+      <div class="meta-box"><label>Vendor / Origin</label><strong>${escapeHtml(part.vendor)}</strong></div>
+      <div class="meta-box"><label>Material / Physics</label><strong>${escapeHtml(part.material)}</strong></div>
+    </div>
+    <p class="detail-note"><strong>How It Works:</strong> ${escapeHtml(part.how)}</p>
+    <div class="detail-callout"><strong>TSMC N2/A16 Role:</strong> ${escapeHtml(part.tsmcRole)}</div>
+    <div class="detail-fail"><strong>Failure Mode:</strong> ${escapeHtml(part.failure)}</div>
+  `;
+
+  document.querySelectorAll('.part-item').forEach((el) => el.classList.toggle('active', el.dataset.part === part.id));
+  document.querySelectorAll('.part-hotspot').forEach((el) => el.classList.toggle('selected', el.dataset.part === part.id));
+
+  const grp = partsById.get(part.id);
+  if (grp) {
+    highlightBox.setFromObject(grp);
+    highlightBox.visible = true;
+    if (doFly) {
+      const offset = grp.userData.explodeVec.clone().multiplyScalar(explodeFactor);
+      const tgt = new THREE.Vector3(...part.target).add(offset);
+      const eye = new THREE.Vector3(...part.eye).add(offset);
+      startGlide([eye.x, eye.y, eye.z], [tgt.x, tgt.y, tgt.z]);
+    }
+  }
+}
+
+function renderPartsListAndHotspots() {
+  const mod = STUDIO_MODULES[activeModuleKey];
+  const list = document.getElementById('part-list');
+  const overlay = document.getElementById('parts-overlay');
+  list.innerHTML = '';
+  overlay.innerHTML = '';
+  hotspotItems = [];
+
+  for (const p of mod.parts) {
+    const btn = document.createElement('button');
+    btn.className = 'part-item';
+    btn.dataset.part = p.id;
+    btn.innerHTML = `
+      <span class="part-orb-sm">${p.id}</span>
+      <span class="part-item-info">
+        <strong>${escapeHtml(p.name)}</strong>
+        <span>${escapeHtml(p.vendor)}</span>
+      </span>
+      <span class="own-badge ${p.owner}">${escapeHtml(p.ownerLabel)}</span>
+    `;
+    btn.addEventListener('click', () => {
+      switchTab('parts');
+      renderPartInspector(p.id, true);
+    });
+    list.appendChild(btn);
+
+    const hs = document.createElement('button');
+    hs.type = 'button';
+    hs.className = `part-hotspot ${p.owner}`;
+    hs.dataset.part = p.id;
+    hs.innerHTML = `<span class="part-orb">${p.id}</span><span>${escapeHtml(p.name.split('(')[0].trim())}</span>`;
+    hs.addEventListener('click', (e) => {
+      e.stopPropagation();
+      switchTab('parts');
+      document.getElementById('drawer').classList.remove('collapsed');
+      renderPartInspector(p.id, true);
+    });
+    overlay.appendChild(hs);
+    hotspotItems.push({ id: p.id, el: hs });
+  }
+}
+
+function renderSlidersAndContext() {
+  const mod = STUDIO_MODULES[activeModuleKey];
+  const variant = mod.variants.find((v) => v.id === activeVariantId) || mod.variants[0];
+
+  const sc = document.getElementById('sliders-container');
+  sc.innerHTML = '';
+  for (const c of mod.controls) {
+    const row = document.createElement('div');
+    row.className = 'slider-row';
+    row.innerHTML = `
+      <div class="slider-head">
+        <label for="ctrl-${c.id}">${escapeHtml(c.label)}</label>
+        <span class="slider-val" id="val-${c.id}">${paramState[c.id]} ${escapeHtml(c.unit)}</span>
+      </div>
+      <input id="ctrl-${c.id}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${paramState[c.id]}">
+      <div class="slider-desc">${escapeHtml(c.desc)}</div>
+    `;
+    row.querySelector('input').addEventListener('input', (e) => {
+      paramState[c.id] = Number(e.target.value);
+      row.querySelector(`#val-${c.id}`).textContent = `${paramState[c.id]} ${c.unit}`;
+      renderKpisAndBanner();
+    });
+    sc.appendChild(row);
+  }
+
+  document.getElementById('variant-summary-card').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <strong style="font-size:12.5px;color:#f8fafc;">${escapeHtml(variant.name)}</strong>
+      <span class="own-badge ${variant.owner}">${escapeHtml(variant.ownerLabel)}</span>
+    </div>
+    <div style="font-size:11px;color:#7dd3fc;">${escapeHtml(variant.vendor)}</div>
+    <p class="detail-note">${escapeHtml(variant.summary)}</p>
+  `;
+
+  document.getElementById('tsmc-context-card').innerHTML = `
+    <div style="font-size:12px;font-weight:800;color:#6ee7b7;">${escapeHtml(mod.zoneTag)}</div>
+    <p class="detail-note">${escapeHtml(mod.moat)}</p>
+    <div class="meta-box">
+      <label>3D GigaFab Prim Reference</label>
+      <strong>/World/Equipment/${escapeHtml(variant.fabPrim)}</strong>
+    </div>
+    <div class="cta-stack">
+      <a class="btn-primary" href="./index.html?tool=${encodeURIComponent(variant.fabPrim)}">Locate in 3D GigaFab →</a>
+      <button class="btn-secondary" id="btn-tsmc-dossier">Read Module Dossier (D)</button>
+    </div>
+  `;
+  document.getElementById('btn-tsmc-dossier').addEventListener('click', openDossierModal);
+
+  document.getElementById('related-links-list').innerHTML = mod.relatedLinks.map((l) =>
+    `<a class="btn-secondary" href="${l.href}" ${l.external ? 'target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(l.label)}</a>`
+  ).join('');
+}
+
+let cachedDossierMod = null;
+async function openDossierModal() {
+  const mod = STUDIO_MODULES[activeModuleKey];
+  const modal = document.getElementById('dossier-modal');
+  document.getElementById('dossier-title').textContent = mod.dossierTitle;
+  document.getElementById('dossier-raw-link').href = mod.dossierFile;
+  modal.classList.add('open');
+  if (cachedDossierMod === activeModuleKey) return;
+  const body = document.getElementById('dossier-body');
+  body.innerHTML = 'Loading module engineering dossier…';
+  try {
+    const res = await fetch(mod.dossierFile, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const md = await res.text();
+    body.innerHTML = window.marked ? window.marked.parse(md) : `<pre>${escapeHtml(md)}</pre>`;
+    if (window.renderMathInElement) {
+      window.renderMathInElement(body, {
+        delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+        throwOnError: false,
+      });
+    }
+    cachedDossierMod = activeModuleKey;
+  } catch (err) {
+    body.innerHTML = `<p style="color:#fca5a5;">Failed to load ${escapeHtml(mod.dossierFile)} (${escapeHtml(err.message)})</p>`;
+  }
+}
+
+function switchTab(tabName) {
+  ['parts', 'controls', 'tsmc'].forEach((t) => {
+    document.getElementById(`tab-${t}`).classList.toggle('active', t === tabName);
+    document.getElementById(`tab-${t}`).setAttribute('aria-selected', t === tabName ? 'true' : 'false');
+    document.getElementById(`panel-${t}`).style.display = t === tabName ? 'flex' : 'none';
+  });
+}
+
+function loadModule(modKey, variantId = null, pushUrl = false) {
+  if (!STUDIO_MODULES[modKey]) modKey = 'euv';
+  activeModuleKey = modKey;
+  cachedDossierMod = null;
+  const mod = STUDIO_MODULES[modKey];
+  const variant = mod.variants.find((v) => v.id === variantId) || mod.variants[0];
+  activeVariantId = variant.id;
+  paramState = { ...variant.defaults };
+
+  document.title = `${mod.title} — 300mm GigaFab Studio`;
+  document.getElementById('studio-title').textContent = mod.title;
+  document.getElementById('studio-sub').textContent = mod.subtitle;
+  document.getElementById('btn-back-fab').href = `./index.html?tool=${encodeURIComponent(variant.fabPrim)}`;
+
+  pedestalRing.material.color.set(mod.accent);
+  accentPoint.color.set(mod.accent);
+
+  const sel = document.getElementById('variant-select');
+  sel.innerHTML = mod.variants.map((v) => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
+  sel.value = activeVariantId;
+
+  explodeFactor = 0;
+  document.getElementById('explode-slider').value = '0';
+  document.getElementById('explode-pct').textContent = '0%';
+
+  buildModuleScene(activeModuleKey, activeVariantId);
+  renderModuleStrip();
+  renderPartsListAndHotspots();
+  renderSlidersAndContext();
+  renderKpisAndBanner();
+  renderPartInspector('p1', false);
+
+  camera.position.set(...mod.defaultEye);
+  orbit.target.set(...mod.defaultTarget);
+  orbit.update();
+
+  if (pushUrl && window.history.replaceState) {
+    const u = new URL(window.location.href);
+    u.searchParams.set('module', activeModuleKey);
+    u.searchParams.set('variant', activeVariantId);
+    window.history.replaceState({}, '', u.toString());
+  }
+  syncHudLayout();
+}
+
+// =========================================================================
+// 5. EVENT BINDINGS & ANIMATION LOOP
+// =========================================================================
+document.getElementById('variant-select').addEventListener('change', (e) => {
+  loadModule(activeModuleKey, e.target.value, true);
+});
+document.getElementById('explode-slider').addEventListener('input', (e) => {
+  explodeFactor = Number(e.target.value) / 100;
+  document.getElementById('explode-pct').textContent = `${e.target.value}%`;
+  applyExplodeTransform();
+});
+document.getElementById('btn-quick-explode').addEventListener('click', () => {
+  document.getElementById('explode-slider').value = '65';
+  explodeFactor = 0.65;
+  document.getElementById('explode-pct').textContent = '65%';
+  applyExplodeTransform();
+});
+document.getElementById('btn-quick-assemble').addEventListener('click', () => {
+  document.getElementById('explode-slider').value = '0';
+  explodeFactor = 0;
+  document.getElementById('explode-pct').textContent = '0%';
+  applyExplodeTransform();
+});
+
+document.getElementById('btn-cutaway').addEventListener('click', () => {
+  cutawayOn = !cutawayOn;
+  applyCutawayState();
+});
+document.getElementById('btn-play').addEventListener('click', (e) => {
+  isPlaying = !isPlaying;
+  e.currentTarget.classList.toggle('active', isPlaying);
+});
+document.getElementById('btn-labels').addEventListener('click', (e) => {
+  showLabels = !showLabels;
+  e.currentTarget.classList.toggle('active', showLabels);
+  document.getElementById('parts-overlay').style.display = showLabels ? 'block' : 'none';
+});
+document.getElementById('btn-dossier').addEventListener('click', openDossierModal);
+document.getElementById('btn-ctrl-dossier').addEventListener('click', openDossierModal);
+document.getElementById('btn-dossier-close').addEventListener('click', () => document.getElementById('dossier-modal').classList.remove('open'));
+document.getElementById('dossier-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'dossier-modal') e.target.classList.remove('open');
+});
+document.getElementById('btn-reset-cam').addEventListener('click', () => {
+  const mod = STUDIO_MODULES[activeModuleKey];
+  startGlide(mod.defaultEye, mod.defaultTarget);
+});
+document.getElementById('btn-toggle-drawer').addEventListener('click', () => {
+  document.getElementById('drawer').classList.toggle('collapsed');
+});
+['parts', 'controls', 'tsmc'].forEach((t) => {
+  document.getElementById(`tab-${t}`).addEventListener('click', () => switchTab(t));
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  if (e.key === 'Escape') document.getElementById('dossier-modal').classList.remove('open');
+  else if (e.code === 'KeyC') { cutawayOn = !cutawayOn; applyCutawayState(); }
+  else if (e.code === 'Space') { e.preventDefault(); document.getElementById('btn-play').click(); }
+  else if (e.code === 'KeyI') document.getElementById('btn-labels').click();
+  else if (e.code === 'KeyD') openDossierModal();
+  else if (e.code === 'KeyE') {
+    const next = explodeFactor > 0.3 ? 0 : 65;
+    document.getElementById('explode-slider').value = String(next);
+    explodeFactor = next / 100;
+    document.getElementById('explode-pct').textContent = `${next}%`;
+    applyExplodeTransform();
+  }
+});
+
+function syncHudLayout() {
+  const tb = document.querySelector('.topbar');
+  if (!tb) return;
+  const topPx = Math.ceil(tb.getBoundingClientRect().bottom + 10);
+  document.getElementById('drawer').style.top = `${topPx}px`;
+  document.getElementById('mech-bar').style.top = `${topPx}px`;
+}
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  syncHudLayout();
+});
+
+const tmpV = new THREE.Vector3();
+function updateHotspotPositions() {
+  if (!showLabels) return;
+  const w = window.innerWidth, h = window.innerHeight;
+  const drawerEl = document.getElementById('drawer');
+  const rightLimit = drawerEl && !drawerEl.classList.contains('collapsed')
+    ? Math.max(260, drawerEl.getBoundingClientRect().left - 12)
+    : w - 18;
+  for (const item of hotspotItems) {
+    const grp = partsById.get(item.id);
+    if (!grp) { item.el.style.display = 'none'; continue; }
+    tmpV.copy(grp.position).add(grp.userData.labelOffset);
+    tmpV.project(camera);
+    if (tmpV.z < -1 || tmpV.z > 1) { item.el.style.display = 'none'; continue; }
+    const sx = (tmpV.x * 0.5 + 0.5) * w;
+    const sy = (-tmpV.y * 0.5 + 0.5) * h;
+    if (sx < 18 || sx > rightLimit || sy < 56 || sy > h - 62) { item.el.style.display = 'none'; continue; }
+    item.el.style.display = 'inline-flex';
+    const halfW = Math.min(140, (item.el.offsetWidth || 160) * 0.5);
+    const clampedX = Math.min(rightLimit - halfW, Math.max(18 + halfW, sx));
+    item.el.style.left = `${clampedX}px`;
+    item.el.style.top = `${sy}px`;
+  }
+}
+
+const clock = new THREE.Clock();
+let simTime = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (isPlaying) simTime += dt;
+  activeAnimator(simTime);
+
+  if (glideAnim) {
+    const u = Math.min(1, (performance.now() - glideAnim.start) / glideAnim.duration);
+    const ease = 1 - Math.pow(1 - u, 3);
+    camera.position.lerpVectors(glideAnim.fromEye, glideAnim.toEye, ease);
+    orbit.target.lerpVectors(glideAnim.fromTarget, glideAnim.toTarget, ease);
+    if (u >= 1) glideAnim = null;
+  }
+  orbit.update();
+  updateHotspotPositions();
+  renderer.render(scene, camera);
+}
+
+// Parse URL params (?module=euv&variant=exe5000)
+const urlParams = new URLSearchParams(window.location.search);
+loadModule(urlParams.get('module') || 'euv', urlParams.get('variant'));
+if (window.innerWidth < 920) document.getElementById('drawer').classList.add('collapsed');
+syncHudLayout();
+animate();
+</script>
+</body>
+</html>

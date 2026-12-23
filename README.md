@@ -4,15 +4,18 @@
 
 A curated collection of technical reading notes on semiconductor engineering, failure analysis, IC packaging, and advanced 3D microelectronic packaging.
 
-## 📖 Live Site
+## 📖 Live Site (Consolidated Hub)
 
-- **[🌐 View the Interactive Notes →](https://jeremyhow-source.github.io/Semiconductors/)**
-- **[🏭 Launch the Interactive 3D Wafer Fab (OpenUSD → WebGL) →](https://jeremyhow-source.github.io/Semiconductors/wafer-fab/)**
-- **[⚙️ Launch the Hero 300mm CMP Polisher & Vibration Isolation 3D Lab →](https://jeremyhow-source.github.io/Semiconductors/wafer-fab/cmp-lab.html)**
-- **[🧪 Launch the CMP Process Physics & Real-Time Defect State-Space Lab (Sim + 5:11 Video) →](https://jeremyhow-source.github.io/Semiconductors/CMP/)**
-- **[🎬 Watch the Failure Analysis Physics Video Lab (Cross-Sectioning, SEM & FIB) →](https://jeremyhow-source.github.io/Semiconductors/Failure/video_lab/)**
+- **[🌐 Semiconductors Command Hub (3D Fab, 7 Studios, Labs & 7 Handbooks) →](https://jeremyhow-source.github.io/Semiconductors/)**
+- **3D GigaFab & 7 Internal Equipment Studios:**
+  - **[🏭 300mm TSMC-Benchmarked GigaFab Walkthrough (5 Zones · 22 Tools) →](https://jeremyhow-source.github.io/Semiconductors/wafer-fab/)**
+  - **[🔬 Interactive Internal Equipment Studios (EUV · GAA Etch · ALD/SABRE · Wet Clean · CD-SEM/OHT · 3DFabric) →](https://jeremyhow-source.github.io/Semiconductors/wafer-fab/studio.html?module=euv)**
+  - **[⚙️ Zone 3A Hero Studio: 7-OEM 300mm CMP Polisher & Vibration Isolation Lab →](https://jeremyhow-source.github.io/Semiconductors/wafer-fab/cmp-lab.html)**
+- **Interactive Physics Simulators & Video Labs:**
+  - **[🧪 CMP Process Physics & Real-Time Defect State-Space Lab (Sim + 5:11 Video) →](https://jeremyhow-source.github.io/Semiconductors/CMP/)**
+  - **[🎬 Failure Analysis Physics Video Lab (Cross-Sectioning, SEM & FIB) →](https://jeremyhow-source.github.io/Semiconductors/Failure/video_lab/)**
+  - **[⚛️ Oxford AZtec EDS (TEM) Real-Time Engineering Console →](https://jeremyhow-source.github.io/Semiconductors/AZtec_EDS_TEM/real_time_aid/)**
 - **[🧭 Inclusive & Sensory-Aware Content Design First Principles →](CONTENT_DESIGN_PRINCIPLES.md)**
-- **[⚛️ Launch the Oxford AZtec EDS (TEM) Real-Time Video Aid →](https://jeremyhow-source.github.io/Semiconductors/AZtec_EDS_TEM/real_time_aid/)**
 
 ## 🏭 OpenUSD 300mm Semiconductor Wafer Fab Model
 
@@ -24,7 +27,9 @@ A modular, `usdchecker`-validated **OpenUSD** (`Z-up`, meters) **TSMC GigaFab-be
 - **Composed USD Layers (5):** [`wafer-fab/layers/`](wafer-fab/layers) (`overrides.usda`, `lighting.usda`, `materials.usda`, `layout.usda`, `architecture.usda`)
 - **Parametric Spec & Tooling:** [`wafer-fab/config.py`](wafer-fab/config.py), [`wafer-fab/scripts/`](wafer-fab/scripts) (OpenUSD builder, Blender ↔ USD two-way sync, GLB exporter, and GitHub Issue → USD importer)
 - **Hero 300mm CMP Cutaway & 7-OEM Live Architecture Lab:** [`wafer-fab/cmp-lab.html`](wafer-fab/cmp-lab.html), [`wafer-fab/subfab_pit.usda`](wafer-fab/subfab_pit.usda), [`wafer-fab/assets/oems/`](wafer-fab/assets/oems) (7 collision-verified switchable OpenUSD OEM machines: AMAT Reflexion 4-pad/6-head, Ebara F-REX dual-module swing-arm, Hwatsing Universal-300, KC Tech Ventus enclosed chambers, ACM Ultra SFP non-contact electrolyte bowls, ACCRETECH/DISCO 3-chuck cup-wheel grinder + TAIKO CMP, and Axus Capstone dual 150/200mm SiC), plus [`wafer-fab/CMP_Research_and_Architecture.md`](wafer-fab/CMP_Research_and_Architecture.md) (25 cited sources & 4-layer vibration isolation simulator)
-- **Web Walkthrough & Collaborative Pins:** [`wafer-fab/index.html`](wafer-fab/index.html) + [`wafer-fab/fab.glb`](wafer-fab/fab.glb) (WASD walkthrough, Orbit/Pan, and Minecraft-style 3D suggestion pins backed by GitHub Issues labeled `fab-suggestion`)
+- **Interactive Internal Equipment Studios (6 Modules + 6 Engineering Dossiers):** [`wafer-fab/studio.html`](wafer-fab/studio.html), [`wafer-fab/studio_data.js`](wafer-fab/studio_data.js), [`wafer-fab/dossiers/`](wafer-fab/dossiers) (live animated cutaways, 0–100% exploded sub-assemblies, clickable `p1`–`p7` internal parts breakdown, live physics sliders, and KaTeX-rendered dossiers for Zone 1 EUV & TSMC CNT Pellicle, Zone 2A GAA/Cryo Etch, Zone 2B ALD/SABRE 3D, Zone 3B Wet Clean/Marangoni, Zone 4 CD-SEM/AI ADC/Multi-OHT, and Zone 5 3DFabric SoIC-X/CoWoS-L/SMP)
+- **Unified Repo Suite Navigator:** [`shared/nav.js`](shared/nav.js) (`Explore Hub ⌘K` consolidated launcher embedded across all pages)
+- **Web Walkthrough & Collaborative Pins:** [`wafer-fab/index.html`](wafer-fab/index.html) + [`wafer-fab/fab.glb`](wafer-fab/fab.glb) (WASD walkthrough, Orbit/Pan, 1-click entry into every tool's Internal Studio, and Minecraft-style 3D suggestion pins backed by GitHub Issues labeled `fab-suggestion`)
 
 ## 📘 Books Covered
 

@@ -556,11 +556,12 @@
 <!-- TOP HUD -->
 <header class="topbar">
   <div class="brand-group">
-    <a class="nav-link" href="../index.html">← Notes</a>
-    <a class="nav-link gold" href="./index.html">← Full Wafer Fab</a>
+    <div id="suite-nav-mount"></div>
+    <a class="nav-link gold" href="./index.html">← 3D GigaFab</a>
+    <a class="nav-link" href="./studio.html?module=euv" style="background:rgba(52,211,153,0.14);border-color:rgba(52,211,153,0.45);color:#6ee7b7;">All 7 Studios →</a>
     <div class="brand-title">
-      <strong>300mm CMP Polisher · Vibration Isolation &amp; Process Lab</strong>
-      <span>Interactive OpenUSD Hero Model · Mass-Customizable across OEMs &amp; 7 Technical Sources</span>
+      <strong>300mm CMP Polisher · Vibration Isolation &amp; Process Studio (Zone 3A)</strong>
+      <span>7 Switchable OpenUSD OEMs · Exploded Sub-Assemblies · 6 Slurries · 25-Source Dossier</span>
     </div>
   </div>
 
@@ -2108,6 +2109,8 @@ async function initModels() {
       else if (n === 'DecoupledRaisedFloor') pitExplodeItems.push({ obj: child, basePos: child.userData.basePos.clone(), offset: new THREE.Vector3(0, -0.14, 0) });
     });
     scene.add(pitRoot);
+    const urlOem = new URLSearchParams(window.location.search).get('oem');
+    if (urlOem && OEM_PROFILES[urlOem]) currentOem = urlOem;
     await selectOem(currentOem, { silent: true });
     document.getElementById('loader').classList.add('hidden');
     showToast('7 OEM CMP 3D Models ready — switch OEMs above or in OEMs & Chain to inspect wafer contact!');
@@ -3164,5 +3167,6 @@ if (window.location.hash === '#research') openResearchReader('sec-references');
 else if (/^#info-[1-7]$/.test(window.location.hash)) openInfoPoint(Number(window.location.hash.slice(-1)) - 1);
 animate();
 </script>
+<script src="../shared/nav.js"></script>
 </body>
 </html>
