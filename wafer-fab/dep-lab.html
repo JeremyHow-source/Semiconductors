@@ -54,6 +54,11 @@
   .kpi .unit{font-size:10px;color:var(--dim);font-weight:400}
   .note{font-size:11.5px;line-height:1.55;color:var(--dim);margin-top:9px}
   .note strong{color:#a7f3d0}
+  .tier2-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+  .t2{border:1px solid rgba(96,165,250,0.18);border-radius:8px;padding:6px 8px;background:rgba(6,14,28,0.55)}
+  .t2.dim{opacity:0.45}
+  .t2 b{display:block;font-size:10.5px;color:#93c5fd;font-weight:600;letter-spacing:0.02em}
+  .t2 span{font-size:10px;color:var(--dim);line-height:1.45;display:block;margin-top:2px}
   #xsec{width:100%;border:1px solid rgba(96,165,250,0.14);border-radius:9px;background:#050d1c;display:block}
 
   .run-row{display:flex;gap:8px}
@@ -168,6 +173,26 @@
   </div>
 
   <div class="card">
+    <div class="card-title"><span>Supply Chain · Tier 1–3</span><span style="font-size:10px;color:var(--dim)">OEM → SUBSYSTEMS → MATERIALS</span></div>
+    <div class="field">
+      <label for="sel-oem"><span>Tier-1 Equipment OEM</span></label>
+      <select id="sel-oem" aria-label="Tier-1 equipment OEM">
+        <option value="amat_producer">Applied Materials — Producer PECVD (USA)</option>
+        <option value="asm_xp8">ASM International — XP8 / Q8 ALD-CVD (Netherlands)</option>
+        <option value="kokusai">Kokusai Electric — Batch Vertical CVD (Japan)</option>
+        <option value="aixtron">AIXTRON — MOCVD (Germany)</option>
+        <option value="amat_endura">Applied Materials — Endura / Centura PVD (USA)</option>
+        <option value="ulvac">ULVAC — PVD &amp; Targets (Japan)</option>
+        <option value="evatec">Evatec — Batch PVD (Switzerland)</option>
+        <option value="veeco">Veeco — Ion-Beam / E-Beam PVD (USA)</option>
+      </select>
+    </div>
+    <div class="note" id="oem-note"></div>
+    <div class="tier2-grid" id="tier2-grid"></div>
+    <div class="note" id="tier3-note" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
     <div class="card-title"><span>Live Telemetry</span><span id="live-dot" style="width:9px;height:9px;border-radius:50%;background:#475569"></span></div>
     <div class="kpi-grid">
       <div class="kpi"><label>Pressure</label><strong id="k-pres">760 Torr</strong></div>
@@ -232,6 +257,7 @@ const params = {
   presIdx: 72, temp: 400, rpm: 120, time: 120,
   rf: 500, flow: 250, precursor: 'teos',
   target: 'Cu', dc: 2000, ar: 40, bias: 60,
+  oem: 'amat_producer',
 };
 
 const PRECURSORS = {
@@ -246,18 +272,59 @@ const TARGETS = {
   TaN: { name: 'TaN', film: 'TaN',     color: 0x6a7480, rateK: 0.55, refl: 22, stress: 900 },
 };
 
+const OEM_PROFILES = {
+  amat_producer: { name: 'Producer PECVD', mode: 'CVD', rateMult: 1.00, uniBonus: 0.05,
+    note: '<strong>AMAT Producer:</strong> the 300 mm volume PECVD workhorse for ILD, SiN and passivation — dual-chamber, high throughput, deepest recipe library.' },
+  asm_xp8: { name: 'XP8 / Q8', mode: 'CVD', rateMult: 0.85, uniBonus: 0.15,
+    note: '<strong>ASM XP8/Q8:</strong> ALD-grade pulse discipline and selective epi; the gate-stack / SiGe favorite behind TSMC NanoFlex (see Zone 2B dossier).' },
+  kokusai: { name: 'Batch CVD', mode: 'CVD', rateMult: 1.35, uniBonus: -0.10,
+    note: '<strong>Kokusai:</strong> vertical batch furnaces coat 50+ wafers per run — unmatched throughput for thick films, at the cost of single-wafer uniformity tuning.' },
+  aixtron: { name: 'MOCVD', mode: 'CVD', rateMult: 0.70, uniBonus: 0.10,
+    note: '<strong>AIXTRON:</strong> compound-semiconductor MOCVD (GaN, SiC epi) — slow, chemistry-critical growth for power/RF devices.' },
+  amat_endura: { name: 'Endura / Centura', mode: 'PVD', rateMult: 1.00, uniBonus: 0.05,
+    note: '<strong>AMAT Endura:</strong> the PVD barrier/seed standard — rotatable targets, UHV epi variants; TaN/Cu damascene stacks run here (see Zone 2B).' },
+  ulvac: { name: 'ULVAC PVD', mode: 'PVD', rateMult: 0.90, uniBonus: 0.05,
+    note: '<strong>ULVAC:</strong> Japan\'s PVD + target vertically-integrated champion — sputter systems and the ultra-pure metals that feed them.' },
+  evatec: { name: 'Evatec BATCH', mode: 'PVD', rateMult: 0.85, uniBonus: 0.10,
+    note: '<strong>Evatec (Switzerland):</strong> precision batch PVD for optical filters, power and MEMS metallization.' },
+  veeco: { name: 'Veeco IBD', mode: 'PVD', rateMult: 0.80, uniBonus: 0.00,
+    note: '<strong>Veeco:</strong> ion-beam and e-beam evaporation PVD for specialty, RF and photonic stacks.' },
+};
+
+const TIER2 = [
+  { id: 'rf',   label: 'RF / DC Plasma Power', modes: ['CVD', 'PVD'], who: 'Advanced Energy (US) · Daihen (JP) · COMET (CH) · TRUMPF Hüttinger (DE)' },
+  { id: 'pump', label: 'Vacuum Pumps & Abatement', modes: ['CVD', 'PVD'], who: 'Edwards (UK) · Ebara (JP) · Pfeiffer (DE) · Kashiyama (JP)' },
+  { id: 'mfc',  label: 'Gas Delivery & MFC', modes: ['CVD'], who: 'Horiba (JP) · Brooks (US) · MKS (US) · Fujikin (JP)' },
+  { id: 'esc',  label: 'Electrostatic Chucks', modes: ['CVD', 'PVD'], who: 'Shinko Electric (JP) · Tsukuba Seiko (JP) · Kyocera (JP)' },
+  { id: 'gauge',label: 'Gauges & Plasma Diagnostics', modes: ['CVD', 'PVD'], who: 'MKS (US) · Inficon (CH) · Hiden (UK)' },
+  { id: 'robot',label: 'Wafer Robotics', modes: ['CVD', 'PVD'], who: 'Azenta/Brooks (US) · Hirata (JP) · Kawada (JP)' },
+  { id: 'ceramic', label: 'Ceramics & Quartz', modes: ['CVD', 'PVD'], who: 'Kyocera (JP) · CoorsTek (US) · Tosoh (JP)' },
+  { id: 'remote', label: 'Remote Plasma Sources', modes: ['CVD'], who: 'MKS (US) · Advanced Energy (US)' },
+  { id: 'cool', label: 'Target Cooling & Rotors', modes: ['PVD'], who: 'Ferrotec (JP/US) · ULVAC (JP) · OEM-integrated magnetron bars' },
+];
+
+const TIER3 = {
+  teos: 'TEOS / silane chemistry: Air Liquide (FR) · Linde (DE) · Merck EMD-Versum (US/DE) · Shin-Etsu (JP)',
+  lowk: 'OMCTS & porogen chemistries: Merck EMD-Versum (US/DE) · Air Liquide (FR) · KMG (US)',
+  hfo2: 'Hf metal-organic precursors: Merck EMD-Versum (US/DE) · Air Liquide (FR) · Nippon Chemical Industrial (JP)',
+  Cu:  'Cu sputter targets: Heraeus (DE) · Honeywell FMS (US) · Sumitomo (JP) · PND (KR)',
+  Al:  'Al-0.5%Cu targets: Honeywell FMS (US) · Sumitomo (JP) · Vital Materials (CN)',
+  Ti:  'Ti targets: Honeywell FMS (US) · Heraeus (DE) · PND (KR)',
+  TaN: 'TaN / Ta targets: Honeywell FMS (US) · Heraeus (DE) · Vital Materials (CN) · PND (KR)',
+};
+
 const RECIPES = {
-  'teos-ild': { mode:'CVD', pres:72, temp:400, rf:500, flow:250, precursor:'teos',
+  'teos-ild': { mode:'CVD', oem:'amat_producer', pres:72, temp:400, rf:500, flow:250, precursor:'teos',
     note:'<strong>ILD PECVD TEOS:</strong> the classic inter-layer dielectric. Conformal SiO₂ at ~400 °C plugs sub-0.2 µm gaps between metal lines (see Packaging / Bâzu interconnect chapters).' },
-  'lowk':     { mode:'CVD', pres:78, temp:380, rf:650, flow:180, precursor:'lowk',
+  'lowk':     { mode:'CVD', oem:'amat_producer', pres:78, temp:380, rf:650, flow:180, precursor:'lowk',
     note:'<strong>Low-k SiOC:</strong> porogen PECVD leaves nanoscale pores, cutting κ to ≈2.5 for BEOL capacitance. Fragile — CMP polish pressure must be gentle (see CMP Lab).' },
-  'hfo2':     { mode:'CVD', pres:64, temp:300, rf:350, flow:90, precursor:'hfo2',
+  'hfo2':     { mode:'CVD', oem:'asm_xp8', pres:64, temp:300, rf:350, flow:90, precursor:'hfo2',
     note:'<strong>High-k HfO₂:</strong> pulsed MOCVD-style gate dielectric replacing SiO₂ since the 45 nm node. Slow, particle-sensitive, ALD-like pulse discipline.' },
-  'tan':      { mode:'PVD', pres:8, temp:120, dc:3000, ar:40, bias:60, target:'TaN',
+  'tan':      { mode:'PVD', oem:'amat_endura', pres:8, temp:120, dc:3000, ar:40, bias:60, target:'TaN',
     note:'<strong>TaN barrier:</strong> sputtered TaN blocks Cu diffusion into the dielectric. Nitrogen is co-sputtered with Ta from the rotatable target; ~10 nm is enough (see Damascene flow).' },
-  'cuseed':   { mode:'PVD', pres:8, temp:120, dc:2000, ar:40, bias:60, target:'Cu',
+  'cuseed':   { mode:'PVD', oem:'amat_endura', pres:8, temp:120, dc:2000, ar:40, bias:60, target:'Cu',
     note:'<strong>Cu seed PVD:</strong> a ~100 nm sputtered Cu seed makes the wafer conductive so electroplating (ECD) can fill the trench. Seed continuity is make-or-break for damascene.' },
-  'al':       { mode:'PVD', pres:10, temp:150, dc:2500, ar:50, bias:40, target:'Al',
+  'al':       { mode:'PVD', oem:'ulvac', pres:10, temp:150, dc:2500, ar:50, bias:40, target:'Al',
     note:'<strong>Al metallization:</strong> the pre-damascene workhorse. Al-0.5%Cu sputtered hot for reflectivity and low electromigration (see Bâzu EM chapter).' },
 };
 
@@ -266,6 +333,7 @@ const presFromIdx = (i) => 0.1 * Math.pow(10, i / 100 * 5.3);   // 0.1 mTorr .. 
 const presLabel = (torr) => torr >= 1 ? `${torr.toFixed(1)} Torr` : `${(torr * 1000).toFixed(0)} mTorr`;
 
 /* ============================ physics model ============================ */
+const oem = () => OEM_PROFILES[params.oem] || OEM_PROFILES.amat_producer;
 function cvdRate() {
   const p = PRECURSORS[params.precursor];
   const torr = presFromIdx(params.presIdx);
@@ -273,21 +341,22 @@ function cvdRate() {
   const rfF = Math.pow(params.rf / 500, 0.45);
   const flowF = Math.pow(params.flow / 250, 0.6);
   const presF = Math.pow(torr / 2.0, 0.15);
-  return 42 * p.k * arrh * rfF * flowF * presF;   // Å/min
+  return 42 * p.k * arrh * rfF * flowF * presF * oem().rateMult;   // Å/min
 }
 function pvdRate() {
   const t = TARGETS[params.target];
   const torr = presFromIdx(params.presIdx);
   const presF = clamp(Math.pow(torr / 0.008, 0.12), 0.5, 1.6);
-  return 58 * t.rateK * Math.pow(params.dc / 2000, 0.85) * Math.pow(params.ar / 40, 0.3) * presF;
+  return 58 * t.rateK * Math.pow(params.dc / 2000, 0.85) * Math.pow(params.ar / 40, 0.3) * presF * oem().rateMult;
 }
 function currentRate() { return mode === MODES.CVD ? cvdRate() : pvdRate(); }
 function uniformity() {
+  const ob = oem().uniBonus;
   if (mode === MODES.CVD) {
-    const u = 99.85 - Math.abs(params.flow - 220) / 55 - Math.max(0, params.rf - 620) / 90 - (params.temp > 420 ? 0.15 : 0);
+    const u = 99.85 - Math.abs(params.flow - 220) / 55 - Math.max(0, params.rf - 620) / 90 - (params.temp > 420 ? 0.15 : 0) + ob;
     return clamp(u, 92, 99.95);
   }
-  const u = 99.2 - Math.abs(params.ar - 42) / 30 - Math.max(0, params.dc - 4200) / 500 + (params.rpm > 300 ? 0.2 : 0);
+  const u = 99.2 - Math.abs(params.ar - 42) / 30 - Math.max(0, params.dc - 4200) / 500 + (params.rpm > 300 ? 0.2 : 0) + ob;
   return clamp(u, 90, 99.8);
 }
 function stepCoverage() {
@@ -474,10 +543,39 @@ $('sel-target').addEventListener('change', (e) => {
   params.target = e.target.value;
   $('o-target').textContent = TARGETS[params.target].name;
   updateNotes();
+  renderSupplyChain();
+});
+
+/* ============================ supply chain (Tier 1-3) ============================ */
+function renderSupplyChain() {
+  const prof = oem();
+  $('oem-note').innerHTML = prof.note;
+  $('sel-oem').value = params.oem;
+  const grid = $('tier2-grid');
+  grid.innerHTML = '';
+  for (const t of TIER2) {
+    const active = t.modes.includes(mode);
+    const div = document.createElement('div');
+    div.className = 't2' + (active ? '' : ' dim');
+    div.innerHTML = `<b>${t.label}</b><span>${t.who}</span>`;
+    grid.appendChild(div);
+  }
+  const t3key = mode === MODES.CVD ? params.precursor : params.target;
+  $('tier3-note').innerHTML = `<strong>Tier-3 materials:</strong> ${TIER3[t3key] || ''}`;
+}
+
+$('sel-oem').addEventListener('change', (e) => {
+  params.oem = e.target.value;
+  renderSupplyChain();
+  refreshKpis();
 });
 
 function setMode(m, silent) {
   mode = m;
+  // keep the Tier-1 OEM consistent with the mode
+  if (oem().mode !== m) {
+    params.oem = m === MODES.CVD ? 'amat_producer' : 'amat_endura';
+  }
   $('mode-cvd').classList.toggle('active', m === MODES.CVD);
   $('mode-pvd').classList.toggle('active', m === MODES.PVD);
   $('card-cvd').style.display = m === MODES.CVD ? '' : 'none';
@@ -485,6 +583,7 @@ function setMode(m, silent) {
   applyModeVisibility();
   pMat.color.setHex(m === MODES.CVD ? 0x7fd8ff : 0xc060ff);
   if (plasmaMesh) plasmaMesh.material.color.setHex(m === MODES.CVD ? 0x7040ff : 0xb040ff);
+  renderSupplyChain();
   if (!silent) updateNotes();
   refreshKpis();
 }
@@ -495,6 +594,7 @@ function applyRecipe(key) {
   const r = RECIPES[key];
   if (!r) return;
   setMode(r.mode, true);
+  if (r.oem) params.oem = r.oem;
   $('p-pres')._sync(r.pres);
   $('p-temp')._sync(r.temp);
   if (r.mode === MODES.CVD) {
@@ -510,6 +610,7 @@ function applyRecipe(key) {
     $('p-bias')._sync(r.bias);
   }
   updateNotes();
+  renderSupplyChain();
   refreshKpis();
 }
 $('sel-recipe').addEventListener('change', (e) => applyRecipe(e.target.value));
