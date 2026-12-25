@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CVD &amp; PVD Process Lab — Interactive Deposition Chamber</title>
+<style>
+  :root{
+    --bg:#061224; --panel:rgba(10,24,44,0.92); --line:rgba(96,165,250,0.22);
+    --amber:#f59e0b; --amber-soft:#fbbf24; --emerald:#34d399; --rose:#fb7185;
+    --text:#e2e8f0; --dim:#94a3b8; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px}
+  #scene{position:fixed;inset:0;display:block}
+  #scene canvas{display:block}
+
+  .title-chip{position:fixed;top:14px;left:14px;z-index:20;background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;padding:10px 16px;backdrop-filter:blur(8px);box-shadow:0 8px 30px rgba(0,0,0,0.45)}
+  .title-chip h1{font-size:15px;font-weight:700;color:#fde68a;letter-spacing:0.02em}
+  .title-chip p{font-size:11px;color:var(--dim);margin-top:2px}
+  .title-chip a{color:var(--amber-soft);text-decoration:none;font-size:11px}
+  .title-chip a:hover{text-decoration:underline}
+
+  .mode-pill{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:0;
+    background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;backdrop-filter:blur(8px)}
+  .mode-pill button{border:0;background:transparent;color:var(--dim);padding:7px 18px;border-radius:999px;
+    font-size:13px;font-weight:600;cursor:pointer;transition:all .18s}
+  .mode-pill button.active{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#1c1004}
+
+  /* Right sidebar */
+  #sidebar{position:fixed;top:0;right:0;bottom:0;width:372px;z-index:15;background:var(--panel);
+    border-left:1px solid var(--line);backdrop-filter:blur(10px);overflow-y:auto;padding:14px 14px 90px}
+  #sidebar::-webkit-scrollbar{width:8px}
+  #sidebar::-webkit-scrollbar-thumb{background:rgba(96,165,250,0.25);border-radius:4px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:rgba(8,18,36,0.55)}
+  .card-title{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;
+    color:#93c5fd;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px}
+  .field{margin-bottom:10px}
+  .field label{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:4px}
+  .field label output{font-family:var(--mono);color:#fde68a;font-size:12px}
+  .field input[type=range]{width:100%;accent-color:var(--amber);cursor:pointer;height:22px}
+  .field select{width:100%;background:#0b1c33;color:var(--text);border:1px solid var(--line);border-radius:8px;
+    padding:7px 9px;font-size:12.5px;outline:none}
+  .seg-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .seg-btn{border:1px solid var(--line);background:rgba(15,32,58,0.6);color:var(--dim);border-radius:9px;
+    padding:8px 6px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s}
+  .seg-btn.active{border-color:var(--amber);background:rgba(245,158,11,0.14);color:#fde68a}
+  .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .kpi{border:1px solid rgba(96,165,250,0.14);border-radius:9px;padding:8px;background:rgba(6,14,28,0.6)}
+  .kpi label{display:block;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:0.05em}
+  .kpi strong{font-family:var(--mono);font-size:15px;color:#e2e8f0;font-weight:600}
+  .kpi .unit{font-size:10px;color:var(--dim);font-weight:400}
+  .note{font-size:11.5px;line-height:1.55;color:var(--dim);margin-top:9px}
+  .note strong{color:#a7f3d0}
+  #xsec{width:100%;border:1px solid rgba(96,165,250,0.14);border-radius:9px;background:#050d1c;display:block}
+
+  .run-row{display:flex;gap:8px}
+  .btn{flex:1;border:0;border-radius:10px;padding:11px 0;font-size:13.5px;font-weight:700;cursor:pointer;transition:all .15s}
+  .btn-primary{background:linear-gradient(135deg,#10b981,#34d399);color:#03210f}
+  .btn-primary:hover{filter:brightness(1.1)}
+  .btn-danger{background:rgba(251,113,133,0.16);color:#fda4af;border:1px solid rgba(251,113,133,0.45)}
+  .btn:disabled{opacity:0.45;cursor:not-allowed}
+
+  /* Bottom state machine bar */
+  #statebar{position:fixed;left:14px;right:400px;bottom:14px;z-index:20;background:var(--panel);
+    border:1px solid var(--line);border-radius:12px;padding:10px 16px;backdrop-filter:blur(8px);
+    display:flex;align-items:center;gap:14px}
+  #phase-label{font-family:var(--mono);font-size:13px;color:#fde68a;min-width:96px;font-weight:600}
+  #phase-track{flex:1;height:8px;border-radius:99px;background:rgba(96,165,250,0.12);overflow:hidden}
+  #phase-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#10b981,#34d399);transition:width .2s linear}
+  #clock{font-family:var(--mono);font-size:12px;color:var(--dim);min-width:110px;text-align:right}
+  .phase-steps{display:flex;gap:4px}
+  .pstep{width:26px;height:5px;border-radius:3px;background:rgba(96,165,250,0.18)}
+  .pstep.done{background:var(--emerald)}
+  .pstep.now{background:var(--amber-soft)}
+
+  .loader-overlay{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:14px;transition:opacity .5s}
+  .loader-overlay.hide{opacity:0;pointer-events:none}
+  .spinner{width:44px;height:44px;border:3px solid rgba(96,165,250,0.2);border-top-color:var(--amber);
+    border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loader-overlay p{color:var(--dim);font-size:13px}
+
+  @media (max-width:900px){
+    #sidebar{width:100%;top:auto;height:46%;border-left:0;border-top:1px solid var(--line)}
+    #statebar{right:14px}
+    .mode-pill{top:auto;bottom:calc(46% + 60px)}
+  }
+</style>
+</head>
+<body>
+
+<div class="loader-overlay" id="loader">
+  <div class="spinner"></div>
+  <p>Loading deposition chamber model…</p>
+</div>
+
+<canvas id="scene"></canvas>
+
+<div class="title-chip">
+  <h1>CVD &amp; PVD Process Lab</h1>
+  <p>Interactive deposition chamber · configure parameters, run the process live</p>
+  <a href="index.html">← Wafer-Fab Hub</a> · <a href="studio.html?module=dep">Static Studio</a> · <a href="cmp-lab.html">CMP Lab</a>
+</div>
+
+<div class="mode-pill" role="group" aria-label="Process mode">
+  <button id="mode-cvd" class="active">⚡ PECVD · Plasma-Enhanced</button>
+  <button id="mode-pvd">🎯 PVD · Magnetron Sputter</button>
+</div>
+
+<div id="sidebar">
+
+  <div class="card">
+    <div class="card-title"><span>Recipe Preset</span></div>
+    <div class="field">
+      <select id="sel-recipe" aria-label="Process recipe preset">
+        <option value="teos-ild">ILD · PECVD TEOS + O₂ → SiO₂</option>
+        <option value="lowk">Low-k SiOC PECVD (ULK dielectric)</option>
+        <option value="hfo2">High-k HfO₂ MOCVD gate dielectric</option>
+        <option value="tan">Damascene · TaN barrier / liner PVD</option>
+        <option value="cuseed">Damascene · Cu seed PVD</option>
+        <option value="al">Al interconnect metallization PVD</option>
+      </select>
+    </div>
+    <div class="note" id="recipe-note"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>Chamber Conditions</span></div>
+    <div class="field"><label>Chamber Pressure <output id="o-pres">2.0 Torr</output></label>
+      <input type="range" id="p-pres" min="0" max="100" value="72" aria-label="Chamber pressure"></div>
+    <div class="field"><label>Wafer Temperature <output id="o-temp">400 °C</output></label>
+      <input type="range" id="p-temp" min="20" max="450" value="400" aria-label="Wafer temperature"></div>
+    <div class="field"><label>Wafer Rotation <output id="o-rpm">120 rpm</output></label>
+      <input type="range" id="p-rpm" min="0" max="1200" value="120" step="10" aria-label="Wafer rotation"></div>
+    <div class="field"><label>Process Time <output id="o-time">120 s</output></label>
+      <input type="range" id="p-time" min="10" max="300" value="120" step="5" aria-label="Process time"></div>
+  </div>
+
+  <div class="card" id="card-cvd">
+    <div class="card-title"><span>PECVD Chemistry</span><span style="color:var(--emerald);font-size:10px">GAS PHASE</span></div>
+    <div class="field"><label>RF Plasma Power (13.56 MHz) <output id="o-rf">500 W</output></label>
+      <input type="range" id="p-rf" min="0" max="800" value="500" step="10" aria-label="RF power"></div>
+    <div class="field"><label>Precursor Flow <output id="o-flow">250 sccm</output></label>
+      <input type="range" id="p-flow" min="20" max="400" value="250" step="5" aria-label="Precursor flow"></div>
+    <div class="note" id="cvd-note"><strong>TEOS + O₂:</strong> liquid TEOS vapor is metered with O₂ and dissociated in the 13.56 MHz glow above the showerhead. SiO₂ films are conformal, plug 0.18 µm gaps, and are used for ILD and passivation.</div>
+  </div>
+
+  <div class="card" id="card-pvd" style="display:none">
+    <div class="card-title"><span>Sputter Chemistry</span><span style="color:var(--emerald);font-size:10px">PHYSICAL</span></div>
+    <div class="field"><label>Target Material <output id="o-target">Cu</output></label>
+      <select id="sel-target" aria-label="Sputter target material">
+        <option value="Cu">Cu — damascene seed (Ø 300 mm rotatable)</option>
+        <option value="Al">Al — 0.5% Cu legacy interconnect</option>
+        <option value="Ti">Ti — adhesion / salicide</option>
+        <option value="TaN">TaN — Cu diffusion barrier</option>
+      </select></div>
+    <div class="field"><label>DC Magnetron Power <output id="o-dc">2.0 kW</output></label>
+      <input type="range" id="p-dc" min="200" max="6000" value="2000" step="100" aria-label="DC magnetron power"></div>
+    <div class="field"><label>Ar Flow <output id="o-ar">40 sccm</output></label>
+      <input type="range" id="p-ar" min="10" max="100" value="40" step="2" aria-label="Argon flow"></div>
+    <div class="field"><label>Substrate Bias <output id="o-bias">60 V</output></label>
+      <input type="range" id="p-bias" min="0" max="200" value="60" step="5" aria-label="Substrate bias"></div>
+    <div class="note" id="pvd-note"><strong>Cu seed:</strong> Ar⁺ ions bombard the rotatable Cu target; momentum transfer ejects Cu atoms that ballistically coat the wafer. Seed ~100 nm for ECD fill (see Bâzu ch. 4 / Packaging Cu-Sn stacks).</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>Live Telemetry</span><span id="live-dot" style="width:9px;height:9px;border-radius:50%;background:#475569"></span></div>
+    <div class="kpi-grid">
+      <div class="kpi"><label>Pressure</label><strong id="k-pres">760 Torr</strong></div>
+      <div class="kpi"><label>Film Thickness</label><strong id="k-thick">0 <span class="unit">Å</span></strong></div>
+      <div class="kpi"><label>Dep Rate</label><strong id="k-rate">— <span class="unit">Å/min</span></strong></div>
+      <div class="kpi"><label>Uniformity</label><strong id="k-uni">— <span class="unit">%</span></strong></div>
+      <div class="kpi"><label>Step Coverage</label><strong id="k-step">— <span class="unit">%</span></strong></div>
+      <div class="kpi"><label id="k-x-label">Refractive Index</label><strong id="k-x">—</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>Trench Cross-Section</span><span style="font-size:10px;color:var(--dim)">CONFORMALITY VIEW</span></div>
+    <canvas id="xsec" width="336" height="150" aria-label="Live trench cross-section film growth"></canvas>
+  </div>
+
+  <div class="card">
+    <div class="run-row">
+      <button class="btn btn-primary" id="btn-run">▶ Start Process Run</button>
+      <button class="btn btn-danger" id="btn-abort" disabled>■ Abort</button>
+    </div>
+    <div class="note">Run cycles through <strong>Pump-down → Stabilize → Process → Cool</strong> at 8× speed. Watch the plasma ignite, particles shower the wafer, and the film grow in real time.</div>
+  </div>
+
+</div>
+
+<div id="statebar">
+  <span id="phase-label">VENTED</span>
+  <div class="phase-steps" id="phase-steps">
+    <div class="pstep" title="Pump-down"></div><div class="pstep" title="Stabilize"></div>
+    <div class="pstep" title="Process"></div><div class="pstep" title="Cool"></div>
+  </div>
+  <div id="phase-track"><div id="phase-fill"></div></div>
+  <span id="clock">t = 0.0 s</span>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/three.module.min.js", "three/addons/": "../vendor/three/" } }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/OrbitControls.js';
+
+/* ============================ helpers & state ============================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+const MODES = { CVD: 'CVD', PVD: 'PVD' };
+let mode = MODES.CVD;
+
+const PHASES = ['IDLE', 'PUMPDOWN', 'STABILIZE', 'PROCESS', 'COOL', 'VENTING'];
+let phase = 'IDLE';
+let phaseT = 0;            // seconds in current phase
+let processClock = 0;      // process-time accumulator (recipe seconds)
+let thickness = 0;         // Angstrom
+let rateNow = 0;
+
+const params = {
+  presIdx: 72, temp: 400, rpm: 120, time: 120,
+  rf: 500, flow: 250, precursor: 'teos',
+  target: 'Cu', dc: 2000, ar: 40, bias: 60,
+};
+
+const PRECURSORS = {
+  teos:  { name: 'TEOS + O₂',    film: 'SiO₂', color: 0xd8e8f0, k: 1.0,  Ea: 0.80, ri: 1.46 },
+  lowk:  { name: 'OMCTS + porogen', film: 'SiOC(k≈2.5)', color: 0xcfd8e2, k: 0.72, Ea: 0.95, ri: 1.38 },
+  hfo2:  { name: 'Hf(Cp)₂ + O₂', film: 'HfO₂', color: 0xc8b8d8, k: 0.45, Ea: 1.10, ri: 1.95 },
+};
+const TARGETS = {
+  Cu:  { name: 'Cu',  film: 'Cu seed', color: 0xe08a4e, rateK: 1.0,  refl: 78, stress: -180 },
+  Al:  { name: 'Al',  film: 'Al-Cu',   color: 0xd8dde2, rateK: 1.25, refl: 82, stress: 120 },
+  Ti:  { name: 'Ti',  film: 'Ti',      color: 0xb8bec4, rateK: 0.80, refl: 48, stress: 350 },
+  TaN: { name: 'TaN', film: 'TaN',     color: 0x6a7480, rateK: 0.55, refl: 22, stress: 900 },
+};
+
+const RECIPES = {
+  'teos-ild': { mode:'CVD', pres:72, temp:400, rf:500, flow:250, precursor:'teos',
+    note:'<strong>ILD PECVD TEOS:</strong> the classic inter-layer dielectric. Conformal SiO₂ at ~400 °C plugs sub-0.2 µm gaps between metal lines (see Packaging / Bâzu interconnect chapters).' },
+  'lowk':     { mode:'CVD', pres:78, temp:380, rf:650, flow:180, precursor:'lowk',
+    note:'<strong>Low-k SiOC:</strong> porogen PECVD leaves nanoscale pores, cutting κ to ≈2.5 for BEOL capacitance. Fragile — CMP polish pressure must be gentle (see CMP Lab).' },
+  'hfo2':     { mode:'CVD', pres:64, temp:300, rf:350, flow:90, precursor:'hfo2',
+    note:'<strong>High-k HfO₂:</strong> pulsed MOCVD-style gate dielectric replacing SiO₂ since the 45 nm node. Slow, particle-sensitive, ALD-like pulse discipline.' },
+  'tan':      { mode:'PVD', pres:8, temp:120, dc:3000, ar:40, bias:60, target:'TaN',
+    note:'<strong>TaN barrier:</strong> sputtered TaN blocks Cu diffusion into the dielectric. Nitrogen is co-sputtered with Ta from the rotatable target; ~10 nm is enough (see Damascene flow).' },
+  'cuseed':   { mode:'PVD', pres:8, temp:120, dc:2000, ar:40, bias:60, target:'Cu',
+    note:'<strong>Cu seed PVD:</strong> a ~100 nm sputtered Cu seed makes the wafer conductive so electroplating (ECD) can fill the trench. Seed continuity is make-or-break for damascene.' },
+  'al':       { mode:'PVD', pres:10, temp:150, dc:2500, ar:50, bias:40, target:'Al',
+    note:'<strong>Al metallization:</strong> the pre-damascene workhorse. Al-0.5%Cu sputtered hot for reflectivity and low electromigration (see Bâzu EM chapter).' },
+};
+
+/* pressure slider (log scale): idx 0..100 -> 0.1 mTorr .. 20 Torr */
+const presFromIdx = (i) => 0.1 * Math.pow(10, i / 100 * 5.3);   // 0.1 mTorr .. ~20 Torr
+const presLabel = (torr) => torr >= 1 ? `${torr.toFixed(1)} Torr` : `${(torr * 1000).toFixed(0)} mTorr`;
+
+/* ============================ physics model ============================ */
+function cvdRate() {
+  const p = PRECURSORS[params.precursor];
+  const torr = presFromIdx(params.presIdx);
+  const arrh = Math.exp((params.temp - 400) / 85 * p.Ea);
+  const rfF = Math.pow(params.rf / 500, 0.45);
+  const flowF = Math.pow(params.flow / 250, 0.6);
+  const presF = Math.pow(torr / 2.0, 0.15);
+  return 42 * p.k * arrh * rfF * flowF * presF;   // Å/min
+}
+function pvdRate() {
+  const t = TARGETS[params.target];
+  const torr = presFromIdx(params.presIdx);
+  const presF = clamp(Math.pow(torr / 0.008, 0.12), 0.5, 1.6);
+  return 58 * t.rateK * Math.pow(params.dc / 2000, 0.85) * Math.pow(params.ar / 40, 0.3) * presF;
+}
+function currentRate() { return mode === MODES.CVD ? cvdRate() : pvdRate(); }
+function uniformity() {
+  if (mode === MODES.CVD) {
+    const u = 99.85 - Math.abs(params.flow - 220) / 55 - Math.max(0, params.rf - 620) / 90 - (params.temp > 420 ? 0.15 : 0);
+    return clamp(u, 92, 99.95);
+  }
+  const u = 99.2 - Math.abs(params.ar - 42) / 30 - Math.max(0, params.dc - 4200) / 500 + (params.rpm > 300 ? 0.2 : 0);
+  return clamp(u, 90, 99.8);
+}
+function stepCoverage() {
+  if (mode === MODES.CVD) return clamp(94 - Math.max(0, params.rf - 500) / 40 + (params.temp - 350) / 60, 70, 97);
+  return clamp(48 - params.bias * 0.12 + params.rpm / 40 + (params.dc < 3000 ? 6 : 0), 25, 72);
+}
+
+/* ============================ three.js scene ============================ */
+const canvas = $('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x061224);
+scene.fog = new THREE.FogExp2(0x061224, 0.055);
+
+const camera = new THREE.PerspectiveCamera(46, 1, 0.05, 60);
+camera.position.set(1.55, 0.95, 1.75);
+
+const orbit = new OrbitControls(camera, canvas);
+orbit.target.set(0, 0.34, 0);
+orbit.enableDamping = true;
+orbit.dampingFactor = 0.08;
+orbit.minDistance = 0.6;
+orbit.maxDistance = 6;
+orbit.maxPolarAngle = Math.PI * 0.52;
+
+scene.add(new THREE.AmbientLight(0x33445f, 1.4));
+const keyLight = new THREE.DirectionalLight(0xbfd8ff, 2.2);
+keyLight.position.set(2.5, 3.5, 2);
+scene.add(keyLight);
+const rimLight = new THREE.DirectionalLight(0xf59e0b, 0.7);
+rimLight.position.set(-2.5, 1.2, -2);
+scene.add(rimLight);
+
+const plasmaLight = new THREE.PointLight(0x7040ff, 0, 3.2, 1.6);
+plasmaLight.position.set(0, 0.42, 0);
+scene.add(plasmaLight);
+
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(4.2, 48),
+  new THREE.MeshStandardMaterial({ color: 0x0a1628, roughness: 0.9, metalness: 0.1 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -0.02;
+scene.add(floor);
+
+const grid = new THREE.GridHelper(8, 32, 0x1c3a5e, 0x122840);
+grid.position.y = -0.015;
+scene.add(grid);
+
+/* --- model --- */
+let rig = {};            // named parts
+let plasmaMesh = null;
+let filmMesh = null;
+let waferMat = null;
+const spinGroup = new THREE.Group();   // wafer + plinth rotate together
+scene.add(spinGroup);
+
+function wireModel(gltf) {
+  const root = gltf.scene;
+  scene.add(root);
+  const find = (n) => root.getObjectByName(n);
+  rig.chamber = find('Chamber_Shell');
+  rig.viewport = find('Viewport_Glass');
+  rig.showerhead = find('Showerhead_Plate');
+  rig.injectors = [];
+  root.traverse(o => { if (o.name.startsWith('Injector_')) rig.injectors.push(o); });
+  rig.target = find('Target_PVD');
+  rig.magnetron = find('Magnetron_Body');
+  rig.targetRim = find('Target_Rim');
+  rig.plinth = find('Plinth');
+  rig.spindle = find('Spindle');
+  rig.heater = find('Heater_Ring');
+  rig.wafer = find('Wafer');
+  filmMesh = find('Film_Growth');
+  plasmaMesh = find('Plasma_Volume');
+
+  // spin group: wafer stack
+  for (const k of ['plinth', 'spindle', 'heater', 'wafer']) {
+    if (rig[k]) { spinGroup.attach(rig[k]); }
+  }
+
+  // plasma volume -> animated glow shell
+  if (plasmaMesh) {
+    plasmaMesh.material = new THREE.MeshStandardMaterial({
+      color: 0x7040ff, emissive: 0x7040ff, emissiveIntensity: 0,
+      transparent: true, opacity: 0.30, depthWrite: false, side: THREE.DoubleSide,
+    });
+  }
+  if (filmMesh) {
+    filmMesh.material = filmMesh.material.clone();
+    filmMesh.visible = false;
+  }
+  if (rig.wafer) {
+    waferMat = rig.wafer.material.clone();
+    rig.wafer.material = waferMat;
+  }
+  applyModeVisibility();
+  updateNotes();
+  refreshKpis();
+  $('loader').classList.add('hide');
+}
+
+new GLTFLoader().load('./dep_lab.glb', wireModel, undefined,
+  (err) => { $('loader').querySelector('p').textContent = 'Model failed to load: ' + err; });
+
+function applyModeVisibility() {
+  if (!rig.chamber) return;   // model not loaded yet
+  const cvd = mode === MODES.CVD;
+  if (rig.showerhead) rig.showerhead.visible = cvd;
+  for (const inj of rig.injectors) inj.visible = cvd;
+  for (const k of ['target', 'magnetron', 'targetRim']) {
+    if (rig[k]) rig[k].visible = !cvd;
+  }
+}
+
+/* --- particles --- */
+const N_PART = 700;
+const pGeo = new THREE.BufferGeometry();
+const pPos = new Float32Array(N_PART * 3);
+const pVel = new Float32Array(N_PART * 3);
+const pLife = new Float32Array(N_PART);
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+const pMat = new THREE.PointsMaterial({
+  color: 0x7fd8ff, size: 0.016, transparent: true, opacity: 0.85,
+  blending: THREE.AdditiveBlending, depthWrite: false,
+});
+const points = new THREE.Points(pGeo, pMat);
+points.visible = false;
+scene.add(points);
+
+function spawnParticle(i) {
+  const y0 = 0.545, y1 = 0.31;
+  if (mode === MODES.CVD) {
+    // jets: hex-ish ring positions matching the injector array
+    const ring = i % 4;
+    const rad = ring === 0 ? 0 : (ring === 1 ? 0.10 : ring === 2 ? 0.20 : 0.30);
+    const a = Math.random() * Math.PI * 2;
+    pPos[i * 3] = rad * Math.cos(a) + (Math.random() - 0.5) * 0.02;
+    pPos[i * 3 + 1] = y0 - Math.random() * 0.02;
+    pPos[i * 3 + 2] = rad * Math.sin(a) + (Math.random() - 0.5) * 0.02;
+    pVel[i * 3] = (Math.random() - 0.5) * 0.04;
+    pVel[i * 3 + 1] = -(0.16 + Math.random() * 0.10);
+    pVel[i * 3 + 2] = (Math.random() - 0.5) * 0.04;
+  } else {
+    // sputter ejecta cone from target toward wafer
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.random() * 0.26;
+    pPos[i * 3] = r * Math.cos(a);
+    pPos[i * 3 + 1] = y0 - 0.03 - Math.random() * 0.02;
+    pPos[i * 3 + 2] = r * Math.sin(a);
+    const spread = 0.55;
+    const dx = -r * Math.cos(a) * 0.35 + (Math.random() - 0.5) * spread;
+    const dz = -r * Math.sin(a) * 0.35 + (Math.random() - 0.5) * spread;
+    const n = Math.hypot(dx, 0.9, dz);
+    const spd = 0.35 + Math.random() * 0.25;
+    pVel[i * 3] = dx / n * spd;
+    pVel[i * 3 + 1] = 0.9 / n * spd * -1;
+    pVel[i * 3 + 2] = dz / n * spd;
+  }
+  pLife[i] = 1.0 + Math.random() * 0.8;
+}
+for (let i = 0; i < N_PART; i++) { spawnParticle(i); pLife[i] = Math.random() * 1.8; }
+
+/* ============================ UI wiring ============================ */
+function bindRange(id, out, key, fmt) {
+  const el = $(id);
+  const apply = () => { params[key] = Number(el.value); $(out).textContent = fmt(params[key]); };
+  el.addEventListener('input', apply);
+  el._sync = (v) => { el.value = v; apply(); };
+  apply();
+}
+bindRange('p-pres', 'o-pres', 'presIdx', (v) => presLabel(presFromIdx(v)));
+bindRange('p-temp', 'o-temp', 'temp', (v) => `${v} °C`);
+bindRange('p-rpm', 'o-rpm', 'rpm', (v) => `${v} rpm`);
+bindRange('p-time', 'o-time', 'time', (v) => `${v} s`);
+bindRange('p-rf', 'o-rf', 'rf', (v) => `${v} W`);
+bindRange('p-flow', 'o-flow', 'flow', (v) => `${v} sccm`);
+bindRange('p-dc', 'o-dc', 'dc', (v) => `${(v / 1000).toFixed(1)} kW`);
+bindRange('p-ar', 'o-ar', 'ar', (v) => `${v} sccm`);
+bindRange('p-bias', 'o-bias', 'bias', (v) => `${v} V`);
+
+$('sel-target').addEventListener('change', (e) => {
+  params.target = e.target.value;
+  $('o-target').textContent = TARGETS[params.target].name;
+  updateNotes();
+});
+
+function setMode(m, silent) {
+  mode = m;
+  $('mode-cvd').classList.toggle('active', m === MODES.CVD);
+  $('mode-pvd').classList.toggle('active', m === MODES.PVD);
+  $('card-cvd').style.display = m === MODES.CVD ? '' : 'none';
+  $('card-pvd').style.display = m === MODES.PVD ? '' : 'none';
+  applyModeVisibility();
+  pMat.color.setHex(m === MODES.CVD ? 0x7fd8ff : 0xc060ff);
+  if (plasmaMesh) plasmaMesh.material.color.setHex(m === MODES.CVD ? 0x7040ff : 0xb040ff);
+  if (!silent) updateNotes();
+  refreshKpis();
+}
+$('mode-cvd').addEventListener('click', () => setMode(MODES.CVD));
+$('mode-pvd').addEventListener('click', () => setMode(MODES.PVD));
+
+function applyRecipe(key) {
+  const r = RECIPES[key];
+  if (!r) return;
+  setMode(r.mode, true);
+  $('p-pres')._sync(r.pres);
+  $('p-temp')._sync(r.temp);
+  if (r.mode === MODES.CVD) {
+    params.precursor = r.precursor;
+    $('p-rf')._sync(r.rf);
+    $('p-flow')._sync(r.flow);
+  } else {
+    params.target = r.target;
+    $('sel-target').value = r.target;
+    $('o-target').textContent = TARGETS[r.target].name;
+    $('p-dc')._sync(r.dc);
+    $('p-ar')._sync(r.ar);
+    $('p-bias')._sync(r.bias);
+  }
+  updateNotes();
+  refreshKpis();
+}
+$('sel-recipe').addEventListener('change', (e) => applyRecipe(e.target.value));
+
+function updateNotes() {
+  if (mode === MODES.CVD) {
+    const p = PRECURSORS[params.precursor];
+    $('cvd-note').innerHTML = `<strong>${p.name}:</strong> precursor is metered through the showerhead and dissociated in the 13.56 MHz glow. Grows ${p.film} — RI ≈ ${p.ri}, used per the selected recipe.`;
+  } else {
+    const t = TARGETS[params.target];
+    $('pvd-note').innerHTML = `<strong>${t.name} target:</strong> Ar⁺ ions eject ${t.name} atoms that coat the wafer ballistically. Film ${t.film}, reflectivity ≈ ${t.refl}%, film stress ≈ ${t.stress} MPa.`;
+  }
+  const key = $('sel-recipe').value;
+  if (RECIPES[key]) $('recipe-note').innerHTML = RECIPES[key].note;
+}
+
+/* ============================ run state machine ============================ */
+const btnRun = $('btn-run'), btnAbort = $('btn-abort');
+btnRun.addEventListener('click', () => {
+  if (phase !== 'IDLE') return;
+  phase = 'PUMPDOWN'; phaseT = 0; processClock = 0; thickness = 0;
+  btnRun.disabled = true; btnAbort.disabled = false;
+});
+btnAbort.addEventListener('click', () => {
+  phase = 'COOL'; phaseT = 0;
+  btnAbort.disabled = true;
+});
+
+const PHASE_DUR = { PUMPDOWN: 4, STABILIZE: 3, COOL: 3, VENTING: 4 };
+function processDuration() { return Math.max(4, params.time / 8); }
+
+function setPhaseUI() {
+  const steps = $('phase-steps').children;
+  const order = ['PUMPDOWN', 'STABILIZE', 'PROCESS', 'COOL'];
+  order.forEach((p, i) => {
+    steps[i].className = 'pstep' + (phase === p ? ' now' : '');
+  });
+  $('phase-label').textContent = phase === 'IDLE' ? 'VENTED' : phase;
+  const dot = $('live-dot');
+  dot.style.background = phase === 'PROCESS' ? 'var(--emerald)' :
+    (phase === 'IDLE' ? '#475569' : 'var(--amber-soft)');
+  dot.style.boxShadow = phase === 'PROCESS' ? '0 0 8px var(--emerald)' : 'none';
+}
+
+/* ============================ telemetry & KPIs ============================ */
+let displayedPressure = 760;   // Torr, animated
+function refreshKpis() {
+  const r = currentRate();
+  $('k-rate').innerHTML = `${r.toFixed(1)} <span class="unit">Å/min</span>`;
+  $('k-uni').innerHTML = `${uniformity().toFixed(2)} <span class="unit">%</span>`;
+  $('k-step').innerHTML = `${stepCoverage().toFixed(0)} <span class="unit">%</span>`;
+  $('k-thick').innerHTML = `${thickness.toFixed(0)} <span class="unit">Å</span>`;
+  if (mode === MODES.CVD) {
+    $('k-x-label').textContent = 'Refractive Index';
+    const p = PRECURSORS[params.precursor];
+    $('k-x').textContent = thickness > 5 ? (p.ri + (Math.random() - 0.5) * 0.01).toFixed(3) : '—';
+  } else {
+    $('k-x-label').textContent = 'Reflectivity';
+    const t = TARGETS[params.target];
+    $('k-x').textContent = thickness > 5 ? `${(t.refl + (Math.random() - 0.5) * 2).toFixed(0)}%` : '—';
+  }
+}
+
+/* ============================ 2D cross-section ============================ */
+const xsec = $('xsec');
+const xg = xsec.getContext('2d');
+function drawXsec(t) {
+  const W = xsec.width, H = xsec.height;
+  xg.clearRect(0, 0, W, H);
+  // substrate
+  xg.fillStyle = '#1a2534';
+  xg.fillRect(0, 62, W, H - 62);
+  // trench
+  const tx0 = 118, tx1 = 218, trenchDepth = 46;
+  xg.fillStyle = '#0b1420';
+  xg.beginPath();
+  xg.moveTo(tx0, 62); xg.lineTo(tx1, 62); xg.lineTo(tx1, 62 + trenchDepth); xg.lineTo(tx0, 62 + trenchDepth);
+  xg.closePath(); xg.fill();
+  // growing film (conformal)
+  const cov = stepCoverage() / 100;
+  const grow = clamp(thickness / 400, 0, 26);
+  const filmColor = mode === MODES.CVD ? PRECURSORS[params.precursor].color : TARGETS[params.target].color;
+  xg.fillStyle = '#' + filmColor.toString(16).padStart(6, '0');
+  xg.globalAlpha = 0.9;
+  // top surface film
+  xg.fillRect(0, 62 - grow, W, grow);
+  // sidewalls + bottom (coverage-limited)
+  const side = grow * cov;
+  xg.fillRect(tx0 - side, 62, side, trenchDepth);
+  xg.fillRect(tx1, 62, side, trenchDepth);
+  xg.fillRect(tx0, 62 + trenchDepth - side * 0.9, tx1 - tx0, side * 0.9);
+  xg.globalAlpha = 1;
+  // sheath / plasma line
+  if (phase === 'PROCESS' || phase === 'STABILIZE') {
+    xg.strokeStyle = mode === MODES.CVD ? 'rgba(112,64,255,0.85)' : 'rgba(192,96,255,0.85)';
+    xg.lineWidth = 2;
+    xg.beginPath();
+    for (let x = 0; x <= W; x += 4) {
+      const y = 44 + Math.sin(x / 26 + t * 5) * 3.5;
+      x === 0 ? xg.moveTo(x, y) : xg.lineTo(x, y);
+    }
+    xg.stroke();
+  }
+  // labels
+  xg.fillStyle = '#64748b'; xg.font = '9px ui-monospace,monospace';
+  xg.fillText('sheath', 6, 40);
+  xg.fillText('trench', tx0 + 22, 62 + trenchDepth - 6);
+  xg.fillStyle = '#93c5fd';
+  xg.fillText(`film ${thickness.toFixed(0)} Å · coverage ${(cov * 100).toFixed(0)}%`, 8, 14);
+}
+
+/* ============================ animation loop ============================ */
+const clock = new THREE.Clock();
+let kpiTimer = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+  orbit.update();
+
+  /* --- phase machine --- */
+  if (phase !== 'IDLE') {
+    phaseT += dt;
+    const dur = phase === 'PROCESS' ? processDuration() : PHASE_DUR[phase];
+    if (phaseT >= dur) {
+      phaseT = 0;
+      phase = phase === 'PUMPDOWN' ? 'STABILIZE'
+        : phase === 'STABILIZE' ? 'PROCESS'
+        : phase === 'PROCESS' ? 'COOL'
+        : phase === 'COOL' ? 'VENTING' : 'IDLE';
+      if (phase === 'IDLE') { btnRun.disabled = false; btnAbort.disabled = true; }
+    }
+  }
+  setPhaseUI();
+
+  /* --- pressure animation (log decay / recovery) --- */
+  const setTorr = presFromIdx(params.presIdx);
+  let targetP = 760;
+  if (phase === 'PUMPDOWN') targetP = 760 * Math.pow(setTorr / 760, phaseT / PHASE_DUR.PUMPDOWN);
+  else if (phase === 'STABILIZE' || phase === 'PROCESS') targetP = setTorr;
+  else if (phase === 'COOL') targetP = setTorr;
+  else if (phase === 'VENTING') targetP = setTorr * Math.pow(760 / Math.max(setTorr, 0.01), phaseT / PHASE_DUR.VENTING);
+  displayedPressure = Math.exp(lerp(Math.log(Math.max(displayedPressure, 1e-4)), Math.log(Math.max(targetP, 1e-4)), dt * 3));
+  $('k-pres').textContent = displayedPressure >= 1 ? `${displayedPressure.toFixed(displayedPressure > 100 ? 0 : 1)} Torr`
+    : `${(displayedPressure * 1000).toFixed(1)} mTorr`;
+
+  /* --- plasma visuals --- */
+  const plasmaOn = (phase === 'STABILIZE' || phase === 'PROCESS');
+  const powerFrac = mode === MODES.CVD ? params.rf / 800 : params.dc / 6000;
+  if (plasmaMesh) {
+    const glow = plasmaOn ? (0.6 + powerFrac * 2.4) * (0.85 + Math.sin(t * 17) * 0.08 + Math.sin(t * 41) * 0.05) : 0;
+    plasmaMesh.material.emissiveIntensity = glow;
+    plasmaMesh.material.opacity = plasmaOn ? 0.26 + powerFrac * 0.30 : 0.0;
+  }
+  plasmaLight.intensity = plasmaOn ? (1.1 + powerFrac * 4.2) * (0.9 + Math.sin(t * 23) * 0.1) : 0;
+
+  /* --- particles --- */
+  const emitting = plasmaOn;
+  points.visible = emitting;
+  if (emitting) {
+    for (let i = 0; i < N_PART; i++) {
+      pLife[i] -= dt;
+      if (pLife[i] <= 0) { spawnParticle(i); continue; }
+      pPos[i * 3] += pVel[i * 3] * dt;
+      pPos[i * 3 + 1] += pVel[i * 3 + 1] * dt;
+      pPos[i * 3 + 2] += pVel[i * 3 + 2] * dt;
+      if (pPos[i * 3 + 1] < 0.315) spawnParticle(i);
+    }
+    pGeo.attributes.position.needsUpdate = true;
+  }
+
+  /* --- wafer spin + temp glow --- */
+  const omega = params.rpm * Math.PI * 2 / 60;
+  spinGroup.rotation.y += omega * dt;
+  if (waferMat) {
+    const heat = clamp((params.temp - 100) / 350, 0, 1);
+    waferMat.emissive.setHex(0xff5a00);
+    waferMat.emissiveIntensity = heat * 0.55;
+  }
+
+  /* --- film growth --- */
+  if (phase === 'PROCESS') {
+    rateNow = currentRate();
+    const realSeconds = params.time;                 // recipe seconds
+    const dRecipe = (dt / processDuration()) * realSeconds;
+    processClock += dRecipe;
+    thickness += rateNow * (dRecipe / 60);
+  }
+  if (filmMesh) {
+    const f = clamp(thickness / 1200, 0, 1);
+    filmMesh.visible = thickness > 1;
+    filmMesh.scale.set(1, 1 + f * 14, 1);
+    const col = mode === MODES.CVD ? PRECURSORS[params.precursor].color : TARGETS[params.target].color;
+    filmMesh.material.color.setHex(col);
+    filmMesh.material.emissive.setHex(col);
+    filmMesh.material.emissiveIntensity = 0.08;
+  }
+
+  /* --- KPIs + 2D view --- */
+  kpiTimer += dt;
+  if (kpiTimer > 0.2) { kpiTimer = 0; refreshKpis(); }
+  $('clock').textContent = `t = ${processClock.toFixed(1)} s`;
+  drawXsec(t);
+
+  renderer.render(scene, camera);
+}
+
+function onResize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', onResize);
+onResize();
+
+/* boot */
+applyRecipe('teos-ild');
+setPhaseUI();
+animate();
+</script>
+
+<script src="../shared/nav.js"></script>
+</body>
+</html>
