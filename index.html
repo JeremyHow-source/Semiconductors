@@ -3190,6 +3190,10 @@ function renderMarkdownContent(container, mdText) {
         resolvedSrc = 'AZtec_EDS_TEM/' + resolvedSrc;
       } else if (resolvedSrc.startsWith('./images/tem_guide/')) {
         resolvedSrc = 'AZtec_EDS_TEM/' + resolvedSrc.substring(2);
+      } else if (resolvedSrc.startsWith('extracted_assets/')) {
+        resolvedSrc = 'Failure/' + resolvedSrc;
+      } else if (resolvedSrc.startsWith('./extracted_assets/')) {
+        resolvedSrc = 'Failure/' + resolvedSrc.substring(2);
       }
       
       const altEscaped = escapeHtml(altText || 'Technical Figure');
