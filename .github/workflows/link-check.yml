@@ -1,0 +1,27 @@
+name: Link Health CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-links:
+    name: Static & Browser Link Health
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Static link audit (HTML, JS & Markdown)
+        run: python3 scripts/check_links.py
+
+      - name: Headless Chrome E2E dossier & routing check
+        run: python3 scripts/check_links.py --browser-only

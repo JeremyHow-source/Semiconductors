@@ -1,6 +1,7 @@
 # 📚 Semiconductor Reading Notes
 
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Me%20☕-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/jeremyhow)
+[![Link Health CI](https://github.com/JeremyHow-source/Semiconductors/actions/workflows/link-check.yml/badge.svg)](https://github.com/JeremyHow-source/Semiconductors/actions/workflows/link-check.yml)
 
 A curated collection of technical reading notes on semiconductor engineering, failure analysis, IC packaging, and advanced 3D microelectronic packaging.
 
@@ -53,6 +54,7 @@ Every contribution helps me continue curating and expanding this semiconductor k
 
 ## 📝 Features
 
+- **Automated Link Health CI ([`.github/workflows/link-check.yml`](.github/workflows/link-check.yml))** — Zero-dependency static + headless Chrome E2E verifier ([`scripts/check_links.py`](scripts/check_links.py)) auditing all links, dossiers, studios, and handbooks under `/Semiconductors/` on every push and weekly
 - **3D Interactive Wafer Fab (`wafer-fab/`)** — First-person WASD walkthrough, orbit/pan viewer, live animated OHT shuttles, and collaborative Minecraft-style 3D suggestion pins synced via GitHub Issues (`fab-suggestion`) back to OpenUSD
 - **Waterfall Markdown View** — Full-length, continuous reading with embedded figures, tables, and Mermaid diagrams
 - **Snippet Card View** — Quick-reference cards with search and section filtering

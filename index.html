@@ -97,6 +97,9 @@ body {
 .dock-kofi-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(255,36,0,0.45);}
 .dock-fb-btn{display:inline-flex;align-items:center;gap:0.45rem;padding:0.5rem 1.1rem;border-radius:999px;background:linear-gradient(135deg,#0284c7 0%,#1d4ed8 100%);color:#fff;font-weight:700;font-size:0.84rem;border:1px solid rgba(255,255,255,0.25);cursor:pointer;box-shadow:0 4px 14px rgba(2,132,199,0.3);transition:transform 0.2s,box-shadow 0.2s;}
 .dock-fb-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(2,132,199,0.45);}
+.dock-ci-btn{display:inline-flex;align-items:center;gap:0.45rem;padding:0.5rem 1.05rem;border-radius:999px;background:rgba(6,78,59,0.72);color:#d1fae5 !important;text-decoration:none !important;font-weight:700;font-size:0.82rem;border:1px solid rgba(52,211,153,0.45);box-shadow:0 4px 14px rgba(16,185,129,0.18);transition:transform 0.2s,box-shadow 0.2s,border-color 0.2s;}
+.dock-ci-btn:hover{transform:translateY(-2px);border-color:#34d399;box-shadow:0 6px 20px rgba(16,185,129,0.35);}
+.dock-ci-btn .ci-dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399;flex-shrink:0;}
 
 /* ===== KO-FI LANDING BANNER ===== */
 .kofi-banner{display:flex;align-items:center;justify-content:center;gap:1rem;padding:0.9rem 1.5rem;margin:1.2rem auto 0;max-width:540px;border-radius:14px;background:linear-gradient(135deg,rgba(255,94,91,0.12) 0%,rgba(255,36,0,0.08) 100%);border:1px solid rgba(255,94,91,0.25);backdrop-filter:blur(8px);width:90%;}
@@ -1386,6 +1389,7 @@ rt {
   </section>
   <footer class="landing-footer">
     <span>Semiconductor Reading Notes · Technical Reference Library</span>
+    <a class="dock-ci-btn" href="https://github.com/JeremyHow-source/Semiconductors/actions/workflows/link-check.yml" target="_blank" rel="noopener noreferrer" title="Observe automated GitHub Actions static &amp; headless Chrome link verification runs"><span class="ci-dot" aria-hidden="true"></span>✓ Link Health CI</a>
     <button class="dock-fb-btn" onclick="openModal(activeBook || 'fa-ic')" title="Provide Feedback, Corrections or Reader Notes">💬 Feedback &amp; Notes</button>
     <a class="dock-kofi-btn" href="https://ko-fi.com/jeremyhow" target="_blank" rel="noopener noreferrer">☕ <span id="kofi-float-text">Support on Ko-fi</span></a>
   </footer>
