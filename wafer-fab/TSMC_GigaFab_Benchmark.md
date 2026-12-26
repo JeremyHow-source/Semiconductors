@@ -63,7 +63,7 @@ While TSMC buys core front-end patterning and etch engines from Tier-1 global ve
 - **Interactive Internal Equipment Studios & Dossiers (All 5 Zones):**
   - Zone 1 EUV & CNT Pellicle: [Launch Studio](./studio.html?module=euv) · [Zone 1 Dossier](./dossiers/euv_litho.md)
   - Zone 2A GAA & Cryo HAR Etch: [Launch Studio](./studio.html?module=etch) · [Zone 2A Dossier](./dossiers/plasma_etch.md)
-  - Zone 2B ALD Gate-Wrap & SABRE 3D: [Launch Studio](./studio.html?module=dep) · [Zone 2B Dossier](./dossiers/deposition_ald.md)
+  - Zone 2B ALD Gate-Wrap & SABRE 3D: [Launch Studio](./studio.html?module=dep) · [Live CVD & PVD Process Lab](./dep-lab.html) · [Zone 2B Dossier](./dossiers/deposition_ald.md)
   - Zone 3A 7-OEM 300mm CMP Polisher: [Launch 3D CMP Studio](./cmp-lab.html) · [25-Source CMP Architecture Dossier](./CMP_Research_and_Architecture.md) · [CMP 60 FPS Defect Lab](../CMP/index.html)
   - Zone 3B Wet Clean & Marangoni Dry: [Launch Studio](./studio.html?module=clean) · [Zone 3B Dossier](./dossiers/wet_clean.md)
   - Zone 4 CD-SEM, AI ADC & Multi-Level OHT: [Launch Studio](./studio.html?module=metro) · [Zone 4 Dossier](./dossiers/metrology_amhs.md)

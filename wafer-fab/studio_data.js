@@ -267,6 +267,7 @@ export const STUDIO_MODULES = {
     fabPrim: 'Dep_CVD_R2',
     accent: '#38bdf8',
     relatedLinks: [
+      { label: 'Live CVD & PVD Process Lab →', href: './dep-lab.html' },
       { label: 'Bâzu EM Reliability →', href: '../index.html?book=bazu' },
       { label: 'Bruker QUANTAX EDS →', href: '../index.html?book=bruker-eds' },
       { label: 'Oxford AZtec TEM →', href: '../index.html?book=aztec-eds-tem' },

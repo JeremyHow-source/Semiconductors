@@ -422,11 +422,11 @@
   </div>
 </div>
 
-<script src="../shared/nav.js"></script>
+<script src="../shared/nav.js?v=20261226"></script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
-import { STUDIO_MODULES, STUDIO_ORDER } from './studio_data.js';
+import { STUDIO_MODULES, STUDIO_ORDER } from './studio_data.js?v=20261226';
 
 // =========================================================================
 // 1. THREE.JS STUDIO STAGE & MATERIAL PALETTE
@@ -1372,6 +1372,18 @@ async function openDossierModal() {
       window.SemiDossier.rebaseLinks(body, mod.dossierFile);
     } else {
       body.innerHTML = window.marked ? window.marked.parse(md) : `<pre>${escapeHtml(md)}</pre>`;
+      const baseUrl = new URL(mod.dossierFile, window.location.href);
+      body.querySelectorAll('a[href]').forEach((a) => {
+        const raw = (a.getAttribute('href') || '').trim();
+        if (!raw || raw.startsWith('#') || /^(https?:|mailto:|javascript:)/i.test(raw)) return;
+        try { a.href = new URL(raw, baseUrl).href; } catch (_) {}
+      });
+      if (window.renderMathInElement) {
+        window.renderMathInElement(body, {
+          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+          throwOnError: false,
+        });
+      }
     }
     cachedDossierMod = activeModuleKey;
   } catch (err) {

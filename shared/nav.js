@@ -6,27 +6,30 @@
   if (window.__semiSuiteNavLoaded) return;
   window.__semiSuiteNavLoaded = true;
 
-  // Detect relative root prefix cleanly (works on localhost AND GitHub Pages /Semiconductors/)
+  // Resolve exact absolute repository root URL from this script's own resolved .src
+  // Works reliably at ANY folder depth, with/without trailing slashes, locally and on GitHub Pages.
   let rootPrefix = './';
-  const scripts = document.querySelectorAll('script[src]');
-  for (const s of scripts) {
-    const src = s.getAttribute('src') || '';
-    const idx = src.indexOf('shared/nav.js');
-    if (idx !== -1) {
-      rootPrefix = src.slice(0, idx) || './';
-      break;
+  const curScript = document.currentScript || Array.from(document.querySelectorAll('script[src]')).find((s) => (s.getAttribute('src') || '').includes('shared/nav.js'));
+  if (curScript && curScript.src) {
+    try {
+      rootPrefix = new URL('../', curScript.src).href;
+    } catch (_) {
+      const rawSrc = curScript.getAttribute('src') || '';
+      const idx = rawSrc.indexOf('shared/nav.js');
+      if (idx !== -1) rootPrefix = rawSrc.slice(0, idx) || './';
     }
   }
 
   const SECTIONS = [
     {
-      title: '3D GigaFab & 7 Equipment Studios',
+      title: '3D GigaFab & 8 Equipment Studios',
       accent: '#34d399',
       items: [
         { label: '300mm TSMC GigaFab Walkthrough', desc: '5-Zone Cleanroom · 22 Tools · Multi-OHT · Pins', path: 'wafer-fab/index.html', tag: '3D Fab' },
         { label: 'Z1 · EUV Litho & CNT Pellicle Studio', desc: 'ASML NXE/EXE · Zeiss Optics · TSMC Fab 3 Pellicle', path: 'wafer-fab/studio.html?module=euv', tag: 'Studio' },
         { label: 'Z2A · GAA & Cryo HAR Etch Studio', desc: 'Lam Kiyo · TEL Cryo (-60°C) · AMAT Sym3', path: 'wafer-fab/studio.html?module=etch', tag: 'Studio' },
         { label: 'Z2B · ALD Gate-Wrap & SABRE 3D Studio', desc: 'ASM XP8 ALD · AMAT Endura · Lam Cu Superfill', path: 'wafer-fab/studio.html?module=dep', tag: 'Studio' },
+        { label: 'Z2B Live · CVD & PVD Process Lab', desc: 'Interactive PECVD / Magnetron PVD + Tier 1–3 Supply Chain', path: 'wafer-fab/dep-lab.html', tag: 'Live Lab' },
         { label: 'Z3A · 300mm CMP Polisher 3D Studio', desc: '7 Switchable OpenUSD OEMs · Exploded · 6 Slurries', path: 'wafer-fab/cmp-lab.html', tag: '7 OEMs' },
         { label: 'Z3B · Wet Clean & Marangoni Dry Studio', desc: 'SCREEN SU-3300 · Scientech TW · Zero-Collapse Dry', path: 'wafer-fab/studio.html?module=clean', tag: 'Studio' },
         { label: 'Z4 · CD-SEM, AI ADC & Multi-OHT Studio', desc: 'Hitachi CG7300 · KLA 3935 · Express OHT & Gudeng', path: 'wafer-fab/studio.html?module=metro', tag: 'Studio' },
@@ -41,6 +44,7 @@
         { label: 'CMP 60 FPS Defect State-Space Lab', desc: '12+ Coupled Variables · 9 Presets · 5:11 Video', path: 'CMP/index.html', tag: 'Sim + Vid' },
         { label: 'Failure Analysis Physics Video Lab', desc: 'Part 1 Cross-Section (4:22) · Part 2 SEM/FIB (4:59)', path: 'Failure/video_lab/index.html', tag: 'Video Lab' },
         { label: 'Oxford AZtec EDS (TEM) Real-Time Aid', desc: 'Live Detector Console & Heuristic Guide', path: 'AZtec_EDS_TEM/real_time_aid/index.html', tag: 'Console' },
+        { label: 'Dragonfly Eyes & RRAM Reading List', desc: 'Dec 2026 Nature Memristive Cognitive-Map Chip & RRAM Papers', path: 'Research/Dragonfly_RRAM_Reading_List.md', tag: 'Research' },
       ],
     },
     {
@@ -215,7 +219,7 @@
       </div>
       <div class="semi-nav-grid" id="semi-nav-grid"></div>
       <div class="semi-nav-foot">
-        <span>Consolidated Repo Navigator · 19 destinations in 3 pillars</span>
+        <span>Consolidated Repo Navigator · 21 destinations in 3 pillars</span>
         <span>Shortcut: Ctrl+K / ⌘K · ESC to close</span>
       </div>
     </div>

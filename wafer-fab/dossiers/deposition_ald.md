@@ -38,4 +38,4 @@ Once Zone 2A suspends N2 silicon nanosheets and opens deep BEOL/backside trenche
 ## 3. TSMC Foundry Benchmark Context
 
 - **NanoFlex & A16 Backside Metallurgy:** TSMC's N2 *NanoFlex* design-technology co-optimization relies on angstrom-controlled multi-work-function ALD stacks (`ASM XP8`), while A16 *Super Power Rail* relies on low-resistance Ru/W/Cu gapfill (`AMAT Endura` + `Lam SABRE 3D`) to cut IR drop by 15–20%.
-- **Related Repository Handbooks:** [TSMC GigaFab Benchmark](../TSMC_GigaFab_Benchmark.md) · [Bâzu Reliability & Electromigration](../../index.html?book=bazu) · [Bruker QUANTAX EDS Analysis](../../index.html?book=bruker-eds) · [Oxford AZtec TEM EDS](../../index.html?book=aztec-eds-tem)
+- **Related Repository Handbooks & Live Labs:** [Live Interactive CVD & PVD Process Lab](../dep-lab.html) · [TSMC GigaFab Benchmark](../TSMC_GigaFab_Benchmark.md) · [Bâzu Reliability & Electromigration](../../index.html?book=bazu) · [Bruker QUANTAX EDS Analysis](../../index.html?book=bruker-eds) · [Oxford AZtec TEM EDS](../../index.html?book=aztec-eds-tem)
