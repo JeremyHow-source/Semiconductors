@@ -414,7 +414,7 @@
         <span id="dossier-sub" style="font-size:11px;color:var(--muted);">Internal physics, part breakdown, TSMC benchmark &amp; failure modes</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
-        <a class="nav-link" id="dossier-raw-link" href="./dossiers/euv_litho.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a>
+        <a class="nav-link" id="dossier-raw-link" data-raw-md="1" href="./dossiers/euv_litho.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a>
         <button class="modal-close" id="btn-dossier-close" aria-label="Close dossier">×</button>
       </div>
     </div>
@@ -1344,9 +1344,11 @@ function renderSlidersAndContext() {
   `;
   document.getElementById('btn-tsmc-dossier').addEventListener('click', openDossierModal);
 
-  document.getElementById('related-links-list').innerHTML = mod.relatedLinks.map((l) =>
-    `<a class="btn-secondary" href="${l.href}" ${l.external ? 'target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(l.label)}</a>`
-  ).join('');
+  document.getElementById('related-links-list').innerHTML = mod.relatedLinks.map((l) => {
+    const isMd = /\.md($|[?#])/i.test(l.href);
+    const extAttrs = (l.external && !isMd) ? 'target="_blank" rel="noopener noreferrer"' : '';
+    return `<a class="btn-secondary" href="${l.href}" ${extAttrs}>${escapeHtml(l.label)}</a>`;
+  }).join('');
 }
 
 let cachedDossierMod = null;
@@ -1363,12 +1365,13 @@ async function openDossierModal() {
     const res = await fetch(mod.dossierFile, { cache: 'no-cache' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const md = await res.text();
-    body.innerHTML = window.marked ? window.marked.parse(md) : `<pre>${escapeHtml(md)}</pre>`;
-    if (window.renderMathInElement) {
-      window.renderMathInElement(body, {
-        delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
-        throwOnError: false,
-      });
+    if (window.SemiDossier) {
+      const { html, headingIds } = window.SemiDossier.renderMdWithAnchors(md);
+      body.innerHTML = html;
+      window.SemiDossier.applyHeadingIdsAndMath(body, headingIds);
+      window.SemiDossier.rebaseLinks(body, mod.dossierFile);
+    } else {
+      body.innerHTML = window.marked ? window.marked.parse(md) : `<pre>${escapeHtml(md)}</pre>`;
     }
     cachedDossierMod = activeModuleKey;
   } catch (err) {

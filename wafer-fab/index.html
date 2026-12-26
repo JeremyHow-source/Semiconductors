@@ -1088,7 +1088,7 @@
         <span style="font-size:11.5px;color:var(--muted);">N2 / A16 SPR / A14 · Proprietary In-House vs. Taiwan Co-Developed vs. Tier-1 Vendors</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
-        <a class="back-link" href="./TSMC_GigaFab_Benchmark.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a>
+        <a class="back-link" data-raw-md="1" href="./TSMC_GigaFab_Benchmark.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a>
         <button class="modal-close" id="btn-dossier-close" aria-label="Close TSMC dossier">×</button>
       </div>
     </div>
@@ -2363,9 +2363,16 @@ async function openDossierModal() {
   try {
     const res = await fetch('./TSMC_GigaFab_Benchmark.md', { cache: 'no-cache' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const md = (await res.text()).replace(/\s+\{#[a-z0-9-]+\}\s*$/gm, '');
-    body.innerHTML = window.marked ? window.marked.parse(md) : `<pre>${escapeHtml(md)}</pre>`;
-    body.querySelectorAll('a[href^="http"]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+    const md = await res.text();
+    if (window.SemiDossier) {
+      const { html, headingIds } = window.SemiDossier.renderMdWithAnchors(md);
+      body.innerHTML = html;
+      window.SemiDossier.applyHeadingIdsAndMath(body, headingIds);
+      window.SemiDossier.rebaseLinks(body, './TSMC_GigaFab_Benchmark.md');
+    } else {
+      body.innerHTML = window.marked ? window.marked.parse(md.replace(/\s+\{#[a-z0-9-]+\}\s*$/gm, '')) : `<pre>${escapeHtml(md)}</pre>`;
+      body.querySelectorAll('a[href^="http"]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+    }
     dossierLoaded = true;
   } catch (err) {
     body.innerHTML = `<p style="color:#fca5a5;">Failed to load TSMC_GigaFab_Benchmark.md (${escapeHtml(err.message)})</p>`;

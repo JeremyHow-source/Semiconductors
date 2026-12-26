@@ -146,6 +146,49 @@
     @media (max-width: 860px) {
       .semi-nav-grid { grid-template-columns: 1fr; }
     }
+    /* Shared In-App Styled Markdown Dossier / Full-Read Reader */
+    .semi-md-backdrop {
+      position: fixed; inset: 0; z-index: 10010; display: none;
+      align-items: center; justify-content: center; padding: 18px;
+      background: rgba(3, 10, 24, 0.82); backdrop-filter: blur(10px);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    .semi-md-backdrop.open { display: flex; }
+    .semi-md-card {
+      width: 100%; max-width: 940px; height: 86vh; display: flex; flex-direction: column;
+      background: #081529; border: 1px solid rgba(56,189,248,0.52); border-radius: 14px;
+      box-shadow: 0 28px 72px rgba(0,0,0,0.8); overflow: hidden; color: #dbeafe;
+    }
+    .semi-md-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px; background: #0c213f; border-bottom: 1px solid rgba(56,189,248,0.26);
+    }
+    .semi-md-head-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .semi-md-head-left strong { font-size: 14.5px; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .semi-md-head-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .semi-md-btn {
+      padding: 5px 9px; border-radius: 7px; border: 1px solid rgba(56,189,248,0.38);
+      background: rgba(14,42,74,0.8); color: #bae6fd; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; text-decoration: none; white-space: nowrap;
+    }
+    .semi-md-btn:hover { background: rgba(56,189,248,0.24); color: #fff; }
+    .semi-md-body {
+      flex: 1; overflow-y: auto; padding: 20px 24px; font-size: 13.5px; line-height: 1.65; color: #dbeafe;
+    }
+    .semi-md-body h1 { font-size: 19px; color: #f8fafc; margin: 0 0 10px; }
+    .semi-md-body h2 { font-size: 15.5px; color: #6ee7b7; margin: 18px 0 8px; padding-bottom: 5px; border-bottom: 1px solid rgba(56,189,248,0.22); }
+    .semi-md-body h3 { font-size: 14px; color: #7dd3fc; margin: 14px 0 6px; }
+    .semi-md-body p { margin: 0 0 10px; }
+    .semi-md-body ul, .semi-md-body ol { margin: 0 0 12px 20px; }
+    .semi-md-body li { margin-bottom: 5px; }
+    .semi-md-body blockquote { border-left: 3px solid #34d399; background: rgba(16,185,129,0.09); padding: 9px 13px; border-radius: 6px; margin: 0 0 12px; color: #d1fae5; font-size: 12.5px; }
+    .semi-md-body table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12.2px; }
+    .semi-md-body th, .semi-md-body td { border: 1px solid rgba(56,189,248,0.25); padding: 8px 10px; text-align: left; vertical-align: top; }
+    .semi-md-body th { background: rgba(14,42,74,0.85); color: #7dd3fc; }
+    .semi-md-body code { background: rgba(56,189,248,0.14); padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12px; color: #bae6fd; }
+    .semi-md-body pre { background: #050f20; border: 1px solid rgba(56,189,248,0.25); padding: 12px; border-radius: 8px; overflow-x: auto; margin-bottom: 12px; }
+    .semi-md-body a { color: #38bdf8; text-decoration: underline; text-underline-offset: 2px; }
+    .semi-md-body a:hover { color: #6ee7b7; }
   `;
   document.head.appendChild(style);
 
@@ -252,4 +295,263 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountTrigger);
   else mountTrigger();
+
+  // =========================================================================
+  // UNIFIED MARKDOWN LINK REBASER & IN-APP STYLED DOSSIER READER (SemiDossier)
+  // Fixes relative link resolution when a .md file in a subdirectory (e.g.
+  // wafer-fab/dossiers/*.md) is rendered inside a parent HTML page, AND opens
+  // cross-linked .md dossiers/guides in a styled Markdown+KaTeX reader modal.
+  // =========================================================================
+  let markedLoaderPromise = null;
+  function ensureMarkedLoaded() {
+    if (window.marked) return Promise.resolve(window.marked);
+    if (markedLoaderPromise) return markedLoaderPromise;
+    markedLoaderPromise = new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = rootPrefix + 'vendor/marked/marked.min.js';
+      s.onload = () => resolve(window.marked || null);
+      s.onerror = () => resolve(null);
+      document.head.appendChild(s);
+    });
+    return markedLoaderPromise;
+  }
+
+  let katexLoaderPromise = null;
+  function ensureKatexLoaded() {
+    if (window.renderMathInElement) return Promise.resolve(true);
+    if (katexLoaderPromise) return katexLoaderPromise;
+    katexLoaderPromise = new Promise((resolve) => {
+      if (!document.querySelector('link[href*="katex.min.css"]')) {
+        const lk = document.createElement('link');
+        lk.rel = 'stylesheet';
+        lk.href = rootPrefix + 'vendor/katex/katex.min.css';
+        document.head.appendChild(lk);
+      }
+      const loadAuto = () => {
+        const ar = document.createElement('script');
+        ar.src = rootPrefix + 'vendor/katex/contrib/auto-render.min.js';
+        ar.onload = () => resolve(true);
+        ar.onerror = () => resolve(false);
+        document.head.appendChild(ar);
+      };
+      if (window.katex) { loadAuto(); return; }
+      const ks = document.createElement('script');
+      ks.src = rootPrefix + 'vendor/katex/katex.min.js';
+      ks.onload = loadAuto;
+      ks.onerror = () => resolve(false);
+      document.head.appendChild(ks);
+    });
+    return katexLoaderPromise;
+  }
+
+  function renderMdWithAnchors(mdText) {
+    const headingIds = [];
+    const cleaned = String(mdText || '').replace(/^(#{1,6})\s+(.+?)\s+\{#([a-z0-9-]+)\}\s*$/gm, (_, hashes, title, id) => {
+      headingIds.push({ title: title.trim(), id });
+      return `${hashes} ${title}`;
+    });
+    // Protect $...$ and $$...$$ math blocks before marked.parse so underscores aren't turned into <em>
+    const mathBlocks = [];
+    const protectedMd = cleaned.replace(/\$\$[\s\S]*?\$\$|\$[^\$\n]+?\$/g, (m) => {
+      const token = `@@SEMI_MATH_${mathBlocks.length}@@`;
+      mathBlocks.push(m);
+      return token;
+    });
+    let html = window.marked ? window.marked.parse(protectedMd) : `<pre style="white-space:pre-wrap">${cleaned.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</pre>`;
+    html = html.replace(/@@SEMI_MATH_(\d+)@@/g, (_, idx) => {
+      const raw = mathBlocks[Number(idx)] || '';
+      return raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    });
+    return { html, headingIds };
+  }
+
+  function applyHeadingIdsAndMath(container, headingIds) {
+    if (headingIds && headingIds.length) {
+      container.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((hEl) => {
+        const plain = hEl.textContent.trim();
+        const match = headingIds.find((x) => plain.includes(x.title.replace(/`|\*/g, '').slice(0, 18)));
+        if (match) hEl.id = match.id;
+      });
+    }
+    if (window.renderMathInElement) {
+      try {
+        window.renderMathInElement(container, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      } catch (e) { /* keep raw text fallback */ }
+    }
+  }
+
+  function isLocalMarkdownUrl(resolvedUrl) {
+    try {
+      const u = new URL(resolvedUrl, window.location.href);
+      return u.origin === window.location.origin && /\.md$/i.test(u.pathname);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function rebaseLinks(container, sourceFileUrl, opts = {}) {
+    if (!container || !sourceFileUrl) return;
+    let baseUrl;
+    try {
+      baseUrl = new URL(sourceFileUrl, window.location.href);
+    } catch (_) {
+      return;
+    }
+    const onLocalMd = opts.onLocalMdClick || ((url, title) => openDossierUrl(url, title, true));
+
+    // Rebase relative images if not already absolute/root-resolved
+    if (opts.rebaseImages !== false) {
+      container.querySelectorAll('img[src]').forEach((img) => {
+        const raw = img.getAttribute('src');
+        if (!raw || /^(https?:|data:|blob:|\/)/i.test(raw)) return;
+        try { img.src = new URL(raw, baseUrl).href; } catch (_) {}
+      });
+    }
+
+    container.querySelectorAll('a[href]').forEach((a) => {
+      if (a.dataset.rawMd === '1') return;
+      const raw = (a.getAttribute('href') || '').trim();
+      if (!raw || raw.startsWith('javascript:') || raw.startsWith('mailto:')) return;
+      if (raw.startsWith('#')) {
+        a.addEventListener('click', (e) => {
+          const id = decodeURIComponent(raw.slice(1));
+          const target = container.querySelector(`[id="${CSS.escape(id)}"]`) || document.getElementById(id);
+          if (target) {
+            e.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+        return;
+      }
+      if (/^https?:\/\//i.test(raw)) {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        return;
+      }
+      let resolved;
+      try {
+        resolved = new URL(raw, baseUrl);
+      } catch (_) {
+        return;
+      }
+      a.href = resolved.href;
+      if (isLocalMarkdownUrl(resolved.href)) {
+        a.removeAttribute('target');
+        a.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+          e.preventDefault();
+          onLocalMd(resolved.href, a.textContent.trim() || resolved.pathname.split('/').pop());
+        });
+      }
+    });
+  }
+
+  // Global in-app styled Markdown modal (for cross-dossier links & .md links on lab pages)
+  const mdBackdrop = document.createElement('div');
+  mdBackdrop.className = 'semi-md-backdrop';
+  mdBackdrop.id = 'semi-md-modal';
+  mdBackdrop.setAttribute('role', 'dialog');
+  mdBackdrop.setAttribute('aria-modal', 'true');
+  mdBackdrop.setAttribute('aria-label', 'Engineering Dossier Reader');
+  mdBackdrop.innerHTML = `
+    <div class="semi-md-card">
+      <div class="semi-md-head">
+        <div class="semi-md-head-left">
+          <button type="button" class="semi-md-btn" id="semi-md-back" style="display:none;">← Back</button>
+          <strong id="semi-md-title">Engineering Dossier</strong>
+        </div>
+        <div class="semi-md-head-right">
+          <a class="semi-md-btn" id="semi-md-raw" data-raw-md="1" href="#" target="_blank" rel="noopener noreferrer">Raw .md ↗</a>
+          <button type="button" class="semi-nav-close" id="semi-md-close" aria-label="Close dossier reader">×</button>
+        </div>
+      </div>
+      <div class="semi-md-body" id="semi-md-body">Loading document…</div>
+    </div>
+  `;
+  document.body.appendChild(mdBackdrop);
+
+  const mdHistory = [];
+  async function openDossierUrl(mdUrl, title, pushHistory = false) {
+    const resolved = new URL(mdUrl, window.location.href);
+    const hash = resolved.hash ? resolved.hash.slice(1) : '';
+    const fetchUrl = resolved.origin + resolved.pathname + resolved.search;
+
+    const currentUrl = mdBackdrop.dataset.currentUrl;
+    if (pushHistory && currentUrl && currentUrl !== fetchUrl && mdBackdrop.classList.contains('open')) {
+      mdHistory.push({ url: currentUrl, title: document.getElementById('semi-md-title').textContent });
+    } else if (!mdBackdrop.classList.contains('open')) {
+      mdHistory.length = 0;
+    }
+
+    mdBackdrop.dataset.currentUrl = fetchUrl;
+    mdBackdrop.classList.add('open');
+    document.getElementById('semi-md-back').style.display = mdHistory.length ? 'inline-flex' : 'none';
+    document.getElementById('semi-md-title').textContent = title || resolved.pathname.split('/').pop();
+    const rawLink = document.getElementById('semi-md-raw');
+    rawLink.href = fetchUrl;
+
+    const body = document.getElementById('semi-md-body');
+    body.innerHTML = 'Loading engineering document…';
+    body.scrollTop = 0;
+    try {
+      await Promise.all([ensureMarkedLoaded(), ensureKatexLoaded()]);
+      const res = await fetch(fetchUrl, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const mdText = await res.text();
+      const { html, headingIds } = renderMdWithAnchors(mdText);
+      body.innerHTML = html;
+      applyHeadingIdsAndMath(body, headingIds);
+      rebaseLinks(body, fetchUrl, {
+        onLocalMdClick: (nextUrl, nextTitle) => openDossierUrl(nextUrl, nextTitle, true),
+      });
+      if (hash) {
+        setTimeout(() => {
+          const target = body.querySelector(`[id="${CSS.escape(hash)}"]`);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 40);
+      }
+    } catch (err) {
+      body.innerHTML = `<p style="color:#fca5a5;">Could not load ${fetchUrl} (${err.message}). <a data-raw-md="1" href="${fetchUrl}" target="_blank" rel="noopener noreferrer">Open raw file ↗</a></p>`;
+    }
+  }
+
+  document.getElementById('semi-md-back').addEventListener('click', () => {
+    const prev = mdHistory.pop();
+    if (prev) openDossierUrl(prev.url, prev.title, false);
+  });
+  function closeMdModal() { mdBackdrop.classList.remove('open'); }
+  document.getElementById('semi-md-close').addEventListener('click', closeMdModal);
+  mdBackdrop.addEventListener('click', (e) => { if (e.target === mdBackdrop) closeMdModal(); });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mdBackdrop.classList.contains('open')) closeMdModal();
+  });
+
+  // Intercept direct same-origin .md links on regular pages (e.g. CMP/index.html, Failure/video_lab/index.html)
+  // so visitors get a styled rendered dossier instead of raw plain-text markdown.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || a.dataset.rawMd === '1' || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (a.closest('#dossier-body, #research-body, #semi-md-body')) return;
+    const raw = (a.getAttribute('href') || '').trim();
+    if (!raw || raw.startsWith('#') || raw.startsWith('javascript:') || raw.startsWith('mailto:')) return;
+    let resolved;
+    try { resolved = new URL(raw, window.location.href); } catch (_) { return; }
+    if (isLocalMarkdownUrl(resolved.href)) {
+      e.preventDefault();
+      openDossierUrl(resolved.href, a.textContent.replace(/→|↗/g, '').trim(), true);
+    }
+  });
+
+  window.SemiDossier = {
+    open: openDossierUrl,
+    rebaseLinks,
+    renderMdWithAnchors,
+    applyHeadingIdsAndMath,
+  };
 })();

@@ -859,7 +859,7 @@
         <span style="font-size:11.5px;color:var(--muted);">25 Tavily-Verified Technical Sources + Repository Handbooks &amp; Companies PDF</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
-        <a class="nav-link" href="./CMP_Research_and_Architecture.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a>
+        <a class="nav-link" data-raw-md="1" href="./CMP_Research_and_Architecture.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a>
         <button class="modal-close" id="btn-research-close" aria-label="Close research reader">×</button>
       </div>
     </div>
@@ -1790,6 +1790,9 @@ async function openResearchReader(sectionId) {
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
       });
+      if (window.SemiDossier) {
+        window.SemiDossier.rebaseLinks(body, './CMP_Research_and_Architecture.md');
+      }
       researchLoaded = true;
     } catch (err) {
       body.innerHTML = `<p style="color:#fca5a5;">Could not fetch CMP_Research_and_Architecture.md (${esc(err.message)}). Open <a href="./CMP_Research_and_Architecture.md" target="_blank">raw markdown</a> directly.</p>`;

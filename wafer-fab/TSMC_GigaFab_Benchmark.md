@@ -58,11 +58,19 @@ While TSMC buys core front-end patterning and etch engines from Tier-1 global ve
 
 ---
 
-## 4. Linked Repository Materials {#sec-repo-links}
+## 4. Linked Equipment Studio Dossiers & Repository Materials {#sec-repo-links}
 
-- [3D Microelectronic Packaging Notes — TSMC CoWoS, InFO-PoP, Hybrid Bonding & TSV](../index.html?book=3d)
-- [Interactive 300mm CMP Lab — 7 Switchable OEMs, Full Exploded USD & 6 Chemical Slurries](./cmp-lab.html)
-- [Manual Hand Cross-Section & Polishing Video Lab (Part 1 & Part 2 SEM/FIB)](../Failure/video_lab/index.html?part=part1)
-- [Hitachi Semiconductor Analysis & CD-SEM Handbook](../index.html?book=hitachi)
-- [Bruker QUANTAX EDS Advanced Training](../index.html?book=bruker-eds) · [Oxford AZtec EDS (TEM) Real-Time Aid](../AZtec_EDS_TEM/real_time_aid/index.html)
-- [Companies Behind Semiconductor Supply Chain PDF (GitHub)](https://github.com/JeremyHow-source/Semiconductors/blob/main/Companies%20behind%20semiconductor%20supply%20chain.pdf)
+- **Interactive Internal Equipment Studios & Dossiers (All 5 Zones):**
+  - Zone 1 EUV & CNT Pellicle: [Launch Studio](./studio.html?module=euv) · [Zone 1 Dossier](./dossiers/euv_litho.md)
+  - Zone 2A GAA & Cryo HAR Etch: [Launch Studio](./studio.html?module=etch) · [Zone 2A Dossier](./dossiers/plasma_etch.md)
+  - Zone 2B ALD Gate-Wrap & SABRE 3D: [Launch Studio](./studio.html?module=dep) · [Zone 2B Dossier](./dossiers/deposition_ald.md)
+  - Zone 3A 7-OEM 300mm CMP Polisher: [Launch 3D CMP Studio](./cmp-lab.html) · [25-Source CMP Architecture Dossier](./CMP_Research_and_Architecture.md) · [CMP 60 FPS Defect Lab](../CMP/index.html)
+  - Zone 3B Wet Clean & Marangoni Dry: [Launch Studio](./studio.html?module=clean) · [Zone 3B Dossier](./dossiers/wet_clean.md)
+  - Zone 4 CD-SEM, AI ADC & Multi-Level OHT: [Launch Studio](./studio.html?module=metro) · [Zone 4 Dossier](./dossiers/metrology_amhs.md)
+  - Zone 5 TSMC 3DFabric™ (SoIC-X / CoWoS-L) & SMP: [Launch Studio](./studio.html?module=packaging) · [Zone 5 Dossier](./dossiers/tsmc_3dfabric.md)
+- **Repository Handbooks & Video Labs:**
+  - [3D Microelectronic Packaging Notes — TSMC CoWoS, InFO-PoP, Hybrid Bonding & TSV](../index.html?book=3d)
+  - [Manual Hand Cross-Section & Polishing Video Lab (Part 1 & Part 2 SEM/FIB)](../Failure/video_lab/index.html?part=part1)
+  - [Hitachi Semiconductor Analysis & CD-SEM Handbook](../index.html?book=hitachi)
+  - [Bruker QUANTAX EDS Advanced Training](../index.html?book=bruker-eds) · [Oxford AZtec EDS (TEM) Real-Time Aid](../AZtec_EDS_TEM/real_time_aid/index.html)
+  - [Companies Behind Semiconductor Supply Chain PDF (GitHub)](https://github.com/JeremyHow-source/Semiconductors/blob/main/Companies%20behind%20semiconductor%20supply%20chain.pdf)

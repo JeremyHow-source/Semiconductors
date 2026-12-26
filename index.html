@@ -3239,6 +3239,10 @@ function renderMarkdownContent(container, mdText) {
     // Delegated smooth-scroll click listener for all internal TOC anchor links
     const mdBody = container.querySelector('.markdown-body');
     if (mdBody) {
+      if (window.SemiDossier && activeBook && mdFilePaths[activeBook]) {
+        const srcMd = (currentLang === 'zh' && mdFilePathsZh[activeBook]) ? mdFilePathsZh[activeBook] : mdFilePaths[activeBook];
+        window.SemiDossier.rebaseLinks(mdBody, srcMd, { rebaseImages: false });
+      }
       mdBody.addEventListener('click', function(e) {
         const link = e.target.closest('a');
         if (!link) return;
